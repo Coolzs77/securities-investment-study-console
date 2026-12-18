@@ -63,6 +63,11 @@ async function runTests() {
   const headerCode = fs.readFileSync(path.join(ROOT_DIR, 'src/components/Header.tsx'), 'utf-8');
   assert(headerCode.includes('证券投资学') && !headerCode.includes('国际金融'), 'Header uses 证券投资学 title');
   assert(!/<header[^>]*\bborder-b\b/.test(headerCode), 'Header element has no bottom border (seamless chrome)');
+  assert(headerCode.includes('sec-brand-bg') && headerCode.includes('polyline'), 'Header renders K-line trend brand SVG logo');
+
+  assert(fs.existsSync(path.join(ROOT_DIR, 'public/favicon.svg')), 'File exists: public/favicon.svg');
+  const htmlCode = fs.readFileSync(path.join(ROOT_DIR, 'index.html'), 'utf-8');
+  assert(htmlCode.includes('./favicon.svg') && !htmlCode.includes("rect width='20' height='12'"), 'index.html wires ./favicon.svg without legacy banknote icon');
 
   const appCode = fs.readFileSync(path.join(ROOT_DIR, 'src/App.tsx'), 'utf-8');
   assert(appCode.includes('sec_inv_nav_state') && !appCode.includes('if_nav_state'), 'App uses sec_inv_* storage keys');

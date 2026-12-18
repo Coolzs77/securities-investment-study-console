@@ -1,6 +1,6 @@
 # 《证券投资学》备考控制台 (Securities Investment Study Console)
 
-[![Version](https://img.shields.io/badge/version-1.1.0-blue.svg)](file:///e:/workspace/securities-investment-study-console/package.json)
+[![Version](https://img.shields.io/badge/version-1.1.1-blue.svg)](file:///e:/workspace/securities-investment-study-console/package.json)
 [![Updated](https://img.shields.io/badge/updated-2026--12--18-teal.svg)](file:///e:/workspace/securities-investment-study-console/DEV_JOURNAL.md)
 [![React](https://img.shields.io/badge/React-18.3.1-61dafb.svg)](https://react.dev/)
 [![Vite](https://img.shields.io/badge/Vite-6.4.6-646cff.svg)](https://vitejs.dev/)
@@ -105,5 +105,6 @@ npm run deploy
 
 | 版本 | 日期 | 变更摘要 |
 | :--- | :--- | :--- |
+| **v1.1.1** | 2026-12-18 | 将浏览器标签页 Favicon（[`public/favicon.svg`](file:///e:/workspace/securities-investment-study-console/public/favicon.svg)）与左上角导航栏 Logo 统一升级为“K 线与上升趋势折线”SVG 徽标，替换旧版内联钞票 Favicon 与“证”字方块 |
 | **v1.1.0** | 2026-12-18 | 对齐最新期末五大题型与分值（单选 20×1.5=30、判断 10×1.5=15、简答 2×7=14、计算 2×13=26、综合分析 1×15=15）；彻底移除名词解释、多选题与论述题；为计算题与综合分析题新增“底层逻辑直觉 / 计算器按键步骤与防踩坑提示 / 审题切入视角”理解型教学模块，标注允许携带计算器；升级本地存储至 `sec_inv_study_state_v2` 并保留 `v1` 自动迁移 |
 | **v1.0.0** | 2026-12-16 | 完成《证券投资学》8 章速记（67 题）、第 6 章重点估值案例精讲（14 题）、6 大专项题库及 100 分模考控制台构建、双端 E2E 验收与 GitHub Pages 部署 |

@@ -182,8 +182,27 @@ export const Header: React.FC<HeaderProps> = ({
         {/* Left: Brand Title */}
         <div className="flex items-center gap-2 min-w-0 shrink-0">
           <div className="flex items-center gap-2 shrink-0">
-            <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-tr from-sky-600 to-blue-500 text-white flex items-center justify-center font-bold text-base sm:text-lg clay-button-shadow select-none shrink-0">
-              证
+            <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl clay-button-shadow overflow-hidden select-none shrink-0">
+              <svg viewBox="0 0 64 64" className="w-full h-full block" aria-hidden="true">
+                <defs>
+                  <linearGradient id="sec-brand-bg" x1="0" y1="64" x2="64" y2="0" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stopColor="#0f2942" />
+                    <stop offset="100%" stopColor="#0369a1" />
+                  </linearGradient>
+                </defs>
+                <rect x="1" y="1" width="62" height="62" rx="14" fill="url(#sec-brand-bg)" stroke="rgba(255,255,255,0.16)" strokeWidth="1.5" />
+                <line x1="10" y1="22" x2="54" y2="22" stroke="rgba(255,255,255,0.12)" strokeWidth="1" />
+                <line x1="10" y1="36" x2="54" y2="36" stroke="rgba(255,255,255,0.12)" strokeWidth="1" />
+                <line x1="10" y1="50" x2="54" y2="50" stroke="rgba(255,255,255,0.12)" strokeWidth="1" />
+                <line x1="16.5" y1="26" x2="16.5" y2="48" stroke="#34d399" strokeWidth="2.4" strokeLinecap="round" />
+                <rect x="13" y="31" width="7" height="12" rx="1.5" fill="#34d399" />
+                <line x1="30.5" y1="18" x2="30.5" y2="43" stroke="#fb7185" strokeWidth="2.4" strokeLinecap="round" />
+                <rect x="27" y="23" width="7" height="14" rx="1.5" fill="#fb7185" />
+                <line x1="44.5" y1="12" x2="44.5" y2="34" stroke="#f43f5e" strokeWidth="2.4" strokeLinecap="round" />
+                <rect x="41" y="16" width="7" height="13" rx="1.5" fill="#f43f5e" />
+                <polyline points="11,47 23,37 32,40 53,15" fill="none" stroke="#fbbf24" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" />
+                <polyline points="45.5,15 53,15 53,22.5" fill="none" stroke="#fbbf24" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
             </div>
             <h1 className="text-base sm:text-xl font-bold tracking-tight text-slate-900 dark:text-white whitespace-nowrap">
               证券投资学

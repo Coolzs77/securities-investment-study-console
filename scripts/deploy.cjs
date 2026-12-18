@@ -106,7 +106,7 @@ async function main() {
   }
 
   execSync('git add -A', { cwd: rootDir, stdio: 'inherit' });
-  const commitMsg = process.env.DEPLOY_COMMIT_MSG || 'feat(v1.1.0): align new 100-pt exam blueprint, comprehension-first calc/comp & remove terminology';
+  const commitMsg = process.env.DEPLOY_COMMIT_MSG || 'feat(v1.1.1): update website favicon and header logo to K-line trend emblem';
   try {
     execSync(`git commit -m "${commitMsg}"`, {
       cwd: rootDir,

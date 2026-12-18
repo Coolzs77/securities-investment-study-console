@@ -64,6 +64,11 @@ def main():
         wait_server(URL)
         print("[OK] Preview server listening on 4173")
 
+        with urllib.request.urlopen(URL + "favicon.svg", timeout=5) as fav_resp:
+            fav_body = fav_resp.read().decode("utf-8", errors="ignore")
+            assert fav_resp.status == 200 and "<svg" in fav_body and "kline-fav-bg" in fav_body, "Invalid favicon.svg response"
+        print("[PASS] /favicon.svg returned HTTP 200 with K-line SVG")
+
         # 1. Desktop E2E (1440x900)
         driver = make_driver(1440, 900)
         try:
@@ -73,6 +78,7 @@ def main():
 
             h1_text = driver.find_element(By.CSS_SELECTOR, "header h1").text.strip()
             assert h1_text == "证券投资学", f"Expected header h1 '证券投资学', got {h1_text!r}"
+            assert len(driver.find_elements(By.CSS_SELECTOR, "header svg")) > 0, "Expected brand SVG logo in header"
 
             header_btns = driver.find_elements(By.CSS_SELECTOR, "header button")
             assert len(header_btns) > 0

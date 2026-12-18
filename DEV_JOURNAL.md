@@ -230,3 +230,85 @@ sequenceDiagram
    python scripts/e2e_verify.py
    ```
    - 实际输出：退出码 0；桌面 1440×900 与移动 375×812（`asideWidth: 44, gapPx: 0, h1Height: 24, scrollWidth == innerWidth`）所有断言通过，应用自身 `0 app SEVERE console errors`，更新后截图已保存至 [`docs/images/`](file:///e:/workspace/securities-investment-study-console/docs/images/) 并完成子代理视觉复检。
+
+
+---
+
+## 第 3 轮 [2026-12-18 19:59]：统一网站 Favicon 与左上角品牌 Logo 为 K 线上升趋势徽标
+
+### 1. 本轮需求与目标 (User Intent & Goal)
+- **原始诉求背景**：用户提出“修改网站的图标”，经选项确认后明确两点目标：
+  1. 图案主题采用**K 线与上升趋势折线**（贴合《证券投资学》课程属性与量价技术分析主题）；
+  2. 作用范围同时覆盖**浏览器标签页 Favicon**（替换 [`index.html`](file:///e:/workspace/securities-investment-study-console/index.html) 原先残余的内联钞票图标）与**页面左上角导航栏 Brand Logo**（替换 [`src/components/Header.tsx`](file:///e:/workspace/securities-investment-study-console/src/components/Header.tsx) 原先的蓝色“证”字方块），并同步重新部署至 GitHub Pages。
+
+### 2. 核心技术实现与代码改动 (Implementation & Changes)
+- **新建静态 SVG 图标资源**：[`public/favicon.svg`](file:///e:/workspace/securities-investment-study-console/public/favicon.svg)
+  - 采用 `64×64` 标准视口与圆角矩形（`rx="14"`），背景使用深海军蓝到天蓝斜向渐变（`#0f2942 -> #0369a1`）并叠加低透明度横格参考线；
+  - 绘制 3 根错落排布的 A 股风格 K 线蜡烛图（左阴线薄荷绿 `#34d399`、中阳线珊瑚红 `#fb7185`、右高位阳线玫瑰红 `#f43f5e`，含圆角线帽影线），上方叠加斜向右上方的亮金色上升趋势折线与箭头（`#fbbf24`）。
+- **接入 HTML Favicon 与移动端图标**：[`index.html`](file:///e:/workspace/securities-investment-study-console/index.html)
+  - 移除原先第 13 行内联 `data:image/svg+xml` 钞票图案 `<link rel="icon">`，改用 `./favicon.svg` 作为主 Favicon 与 `apple-touch-icon` 引用，保证在 Vite `base: '/securities-investment-study-console/'` 子路径部署与本地预览下均可正确解析。
+- **重构左上角导航栏 Logo**：[`src/components/Header.tsx`](file:///e:/workspace/securities-investment-study-console/src/components/Header.tsx)
+  - 将原先 `w-8 h-8 sm:w-9 sm:h-9` 的「证」字纯色方块替换为同款矢量 K 线上升趋势内联 `<svg>`（使用独立 `<linearGradient id="sec-brand-bg">`，设置 `aria-hidden="true"`，由紧邻的 `<h1>证券投资学</h1>` 承担无障碍标题语义），保持 `h-14` 顶栏高度与零底边框（seamless chrome）规范不变。
+- **扩展自动化检验门禁**：
+  - [`verify_suite.mjs`](file:///e:/workspace/securities-investment-study-console/verify_suite.mjs)：新增对 `public/favicon.svg` 存在性、`index.html` 引用 `./favicon.svg` 且无旧版钞票 SVG 残留、以及 `Header.tsx` 包含 K 线趋势 SVG 的断言（总断言数由 42 增至 45）。
+  - [`scripts/e2e_verify.py`](file:///e:/workspace/securities-investment-study-console/scripts/e2e_verify.py)：新增 `/favicon.svg` HTTP 200 及 SVG 内容在线请求断言与 `header svg` 渲染校验。
+
+### 3. 遇到问题、根因分析与解决方案 (Issues, RCA & Fixes)
+- **潜在风险规避 1：SVG `<linearGradient>` `id` 跨文档冲突与子路径解析问题**
+  - **分析**：若内联 `<svg>` 与外部 SVG 或多个相同组件共用通用 `id="bg"`，在部分浏览器同页多 SVG 渲染下易发生渐变引用错乱；同时 GitHub Pages 托管于 `/securities-investment-study-console/` 子目录，绝对路径 `/favicon.svg` 会指向域名根路径而 404。
+  - **解法**：外部文件使用 `id="kline-fav-bg"`，Header 组件内联 SVG 使用独立 `id="sec-brand-bg"`；HTML 中使用相对路径 `./favicon.svg`，Vite 打包构建自动将其拷贝至 `dist/favicon.svg` 并随子目录正常响应。
+- **本轮实测未遇到阻塞性失败**：静态断言（45/45）、TypeScript 编译、Vite 构建及双端无头 Chrome 验收一次通过，且外部字体 CDN 在本轮测试中也全部正常响应（0 告警）。
+
+### 4. 架构与机制演进图 (Architectural Evolution Diagram)
+
+```mermaid
+flowchart LR
+    Design["K 线与上升趋势设计规范<br/>(64×64 viewBox · 3 根蜡烛图 + 金色上升折线)"] --> Public["public/favicon.svg<br/>(id='kline-fav-bg')"]
+    Design --> HeaderComp["src/components/Header.tsx<br/>(id='sec-brand-bg')"]
+
+    Public -->|"Vite static copy"| DistFav["dist/favicon.svg"]
+    Public -->|"相对路径 ./favicon.svg"| Html["index.html<br/>icon & apple-touch-icon"]
+    Html --> DistHtml["dist/index.html"]
+    HeaderComp -->|"JSX 内联矢量渲染"| HeaderUI["桌面/移动端 h-14 顶栏左侧"]
+```
+
+**图 1 解析（双端图标同源资产分发链路）**：
+- **核心流向与节点拆解**：浏览器标签页图标与页面左上角品牌 Logo 遵循同一套 `64×64` K 线与金色趋势线几何坐标。`public/favicon.svg` 经 Vite 静态复制直接落盘为 `dist/favicon.svg` 供浏览器标签页与书签抓取；`Header.tsx` 则通过内联 JSX `<svg>` 首帧同步绘制，避免额外网络图片请求导致的 Logo 闪烁。
+- **底层架构收益**：既消除了旧版钞票 SVG 与“证”字方块视觉割裂的问题，又通过 `./favicon.svg` 相对路径保证本地开发（`:5173`）、预览（`:4173`）和 GitHub Pages 子路径下图标资源 100% 命中。
+
+```mermaid
+flowchart TD
+    QA["1. verify_suite.mjs (45项静态契约)"] --> CheckFiles["断言 public/favicon.svg 存在<br/>且 index.html 无旧钞票 SVG"]
+    CheckFiles --> Build["2. tsc --noEmit + vite build"]
+    Build --> E2E["3. scripts/e2e_verify.py"]
+    E2E --> HttpFav["请求 /favicon.svg 返回 200 且含 kline-fav-bg"]
+    E2E --> Shots["生成 desktop_recitation_ch6.png & mobile_recitation.png"]
+    Shots --> Subagent["4. 只读子代理视觉复检<br/>确认桌面 1440px 与移动 375px 清晰居中无裁剪"]
+```
+
+**图 2 解析（图标改动多级验收闭环）**：
+- **核心流向与节点拆解**：图标改动落地后依次经过文件契约检查、生产打包、本地预览服务器真实 HTTP 抓取 `/favicon.svg`、双端 DOM 校验，最终由只读子代理直接读取渲染截图完成像素级清晰度与对齐验收。
+- **底层架构收益**：静态存在性检查、HTTP 状态验证与实机截图人工视觉审计三层互补，确保 SVG 不存在破图、尺寸压缩失真或挤压标题换行的问题。
+
+### 5. 优化改进与体验打磨 (Improvements & Enhancements)
+- **桌面与移动像素级适配**：内联图标沿用 `w-8 h-8 sm:w-9 sm:h-9 rounded-xl clay-button-shadow`，在移动端 `375px` 视口下与 `1.125rem/1rem` 标题垂直居中对齐（`h1Height: 24px`、`gapPx: 0`、`scrollWidth: 512 == innerWidth`），保持零横向溢出。
+- **语义化版本联动**：[`package.json`](file:///e:/workspace/securities-investment-study-console/package.json)、[`README.md`](file:///e:/workspace/securities-investment-study-console/README.md) 徽章与 Changelog 同步迭代至 `v1.1.1`。
+
+### 6. 验证结果与可复现方法 (Verification & Reproduction)
+以下命令均在 `e:\workspace\securities-investment-study-console` 根目录实际运行并通过：
+1. **静态结构与图标契约校验**：
+   ```powershell
+   node verify_suite.mjs
+   ```
+   - 实际输出：`Summary: 45 passed, 0 failed.`（包含 `Header renders K-line trend brand SVG logo`、`File exists: public/favicon.svg`、`index.html wires ./favicon.svg without legacy banknote icon`）。
+2. **TypeScript 类型检查与 Vite 生产构建**：
+   ```powershell
+   npx tsc --noEmit
+   npm run build
+   ```
+   - 实际输出：均以退出码 `0` 结束，生成 `dist/index.html` 与 `dist/favicon.svg`。
+3. **无头 Chrome 端到端回归与视觉复检**：
+   ```powershell
+   python scripts/e2e_verify.py
+   ```
+   - 实际输出：`[PASS] /favicon.svg returned HTTP 200 with K-line SVG`，桌面端 `1440×900` 与移动端 `375×812` 全断言通过且 `0 app SEVERE console errors`；只读视觉审计子代理检视 [`desktop_recitation_ch6.png`](file:///e:/workspace/securities-investment-study-console/docs/images/desktop_recitation_ch6.png) 与 [`mobile_recitation.png`](file:///e:/workspace/securities-investment-study-console/docs/images/mobile_recitation.png)，确认新 K 线上升趋势图标在桌面与移动端均清晰锐利、垂直居中、无裁切重叠。
