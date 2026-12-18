@@ -1,4 +1,4 @@
-// TypeScript interfaces for Securities Investment Study Console
+// TypeScript interfaces for Securities Investment Study Console (New Exam Blueprint: 30+15+14+26+15=100)
 
 export interface ChapterMeta {
   id: number;
@@ -20,24 +20,21 @@ export interface UserMasteryState {
   starred: number[];
   // Completed case & valuation精讲 question IDs
   homeworkCompleted: number[];
-  // Terminology memorized & starred IDs (1..38)
-  termMemorized: number[];
-  termStarred?: number[];
   // Practice single-choice memorized & starred IDs
   choiceMemorized?: number[];
   choiceStarred?: number[];
-  // Practice multiple-choice memorized & starred IDs
-  multiChoiceMemorized?: number[];
-  multiChoiceStarred?: number[];
+  // Practice true/false memorized & starred IDs
+  tfMemorized?: number[];
+  tfStarred?: number[];
   // Practice short-answer memorized & starred IDs
   shortMemorized?: number[];
   shortStarred?: number[];
-  // Practice case-analysis memorized & starred IDs
-  caseMemorized?: number[];
-  caseStarred?: number[];
-  // Practice essay memorized & starred IDs
-  essayMemorized?: number[];
-  essayStarred?: number[];
+  // Practice calculation memorized & starred IDs
+  calcMemorized?: number[];
+  calcStarred?: number[];
+  // Practice comprehensive-analysis memorized & starred IDs
+  compMemorized?: number[];
+  compStarred?: number[];
   // User exam records
   examHistory: ExamRecord[];
 }
@@ -65,18 +62,6 @@ export interface HomeworkQuestion {
   keywords?: string[];
 }
 
-export interface TerminologyQuestion {
-  id: number; // 1 to 38
-  term: string;
-  definition: string;
-  nature?: string;
-  functionOrFeature?: string;
-  totalPoints?: number;
-  chapterId: number;
-  chapterTitle: string;
-  source?: string;
-}
-
 export interface SingleChoiceQuestion {
   id: number;
   stem: string;
@@ -88,23 +73,17 @@ export interface SingleChoiceQuestion {
   };
   correctKey: 'A' | 'B' | 'C' | 'D';
   rationale: string;
-  points: number; // 1 pt
+  points: number; // 1.5 pt
   chapterId: number;
   recitationQuestionId?: number;
 }
 
-export interface MultipleChoiceQuestion {
+export interface TrueFalseQuestion {
   id: number;
-  stem: string;
-  options: {
-    A: string;
-    B: string;
-    C: string;
-    D: string;
-  };
-  correctKeys: ('A' | 'B' | 'C' | 'D')[]; // at least 2 keys
-  rationale: string;
-  points: number; // 2 pt
+  statement: string;
+  isCorrect: boolean;
+  explanation: string;
+  points: number; // 1.5 pt
   chapterId: number;
   recitationQuestionId?: number;
 }
@@ -119,7 +98,7 @@ export interface ShortAnswerQuestion {
   title?: string;
   question: string;
   points?: number;
-  totalPoints: number; // 5 pt in official exam
+  totalPoints: number; // 7 pt in official exam
   chapterId: number;
   standardAnswer?: string;
   sampleAnswer: string;
@@ -127,78 +106,62 @@ export interface ShortAnswerQuestion {
   rubricPoints: ShortAnswerRubric[];
 }
 
-export interface CaseAnalysisSubQuestion {
+export interface CalculationQuestion {
+  id: number;
+  title: string;
+  chapterId: number;
+  question: string;
+  intuition: string; // 底层逻辑与直觉理解（拒绝纯背公式）
+  calculatorTip: string; // 参数拆解与计算器按法/防坑提示
+  sampleAnswer: string;
+  rubricPoints: ShortAnswerRubric[];
+  totalPoints: number; // 13 pt
+  recitationQuestionId?: number;
+}
+
+export interface ComprehensiveSubQuestion {
   label: string; // e.g. "(1)"
   prompt: string;
-  points: number; // e.g. 5, 10, 10
+  points: number;
   sampleAnswer: string;
   rubricPoints: ShortAnswerRubric[];
 }
 
-export interface CaseAnalysisQuestion {
+export interface ComprehensiveAnalysisQuestion {
   id: number;
   title: string;
   chapterId: number;
-  background: string;
-  subQuestions: CaseAnalysisSubQuestion[];
-  totalPoints: number; // 25 pt
-}
-
-export interface EssayRubricPart {
-  dimension: string;
-  score: number;
-  criterion: string;
-}
-
-export interface EssayRubricDimension {
-  desc: string;
-  score: number;
-}
-
-export interface EssayQuestion {
-  id: number;
-  chapterId?: number;
-  topicCategory: 'fundamental-analysis' | 'technical-analysis' | 'macro-industry' | 'valuation-strategy';
-  title: string;
-  question: string;
-  points?: number; // 10 pt in official exam
-  totalPoints: number;
   chapterRange: string;
-  standardOutline?: string;
-  sampleAnswer: string;
-  rubrics?: EssayRubricPart[];
-  rubric: {
-    theory: EssayRubricDimension;
-    mechanism: EssayRubricDimension;
-    practice: EssayRubricDimension;
-    conclusion: EssayRubricDimension;
-  };
+  background: string;
+  thinkingApproach: string; // 审题切入视角与逻辑框架（重理解）
+  subQuestions: ComprehensiveSubQuestion[];
+  totalPoints: number; // 15 pt
 }
 
 export interface ExamPaper {
   id: string;
   createdAt: number;
   durationMinutes: number; // 120
-  singleChoices: SingleChoiceQuestion[]; // 20 * 1 = 20 pt
-  multipleChoices: MultipleChoiceQuestion[]; // 10 * 2 = 20 pt
-  shortAnswers: ShortAnswerQuestion[]; // 5 * 5 = 25 pt
-  caseAnalysis: CaseAnalysisQuestion; // 1 * 25 = 25 pt
-  essay: EssayQuestion; // 1 * 10 = 10 pt
+  singleChoices: SingleChoiceQuestion[]; // 20 * 1.5 = 30 pt
+  trueFalse: TrueFalseQuestion[]; // 10 * 1.5 = 15 pt
+  shortAnswers: ShortAnswerQuestion[]; // 2 * 7 = 14 pt
+  calculations: CalculationQuestion[]; // 2 * 13 = 26 pt
+  comprehensive: ComprehensiveAnalysisQuestion; // 1 * 15 = 15 pt
   totalPoints: number; // 100
 }
 
 export interface ExamUserAnswers {
   singleChoices: Record<number, 'A' | 'B' | 'C' | 'D'>;
-  multipleChoices: Record<number, ('A' | 'B' | 'C' | 'D')[]>;
+  trueFalse: Record<number, boolean>;
   shortAnswers: Record<number, string>;
-  caseSubAnswers: Record<number, string>; // subQuestion index -> answer text
-  essay: Record<number, string>;
+  calculations: Record<number, string>;
+  comprehensiveSubAnswers: Record<number, string>; // subQuestion index -> answer text
 }
 
 export interface ExamUserScores {
   shortAnswerScores: Record<number, Record<number, boolean>>;
-  caseSubScores: Record<number, Record<number, boolean>>; // subIdx -> rubricIdx -> checked
-  essayScores: { theory: number; mechanism: number; practice: number; conclusion: number };
+  calcScores: Record<number, Record<number, boolean>>;
+  compSubScores: Record<number, Record<number, boolean>>;
 }
 
 export interface ExamRecord {
@@ -208,10 +171,10 @@ export interface ExamRecord {
   score: number;
   details: {
     singleChoiceScore: number;
-    multipleChoiceScore: number;
+    trueFalseScore: number;
     shortAnswerScore: number;
-    caseAnalysisScore: number;
-    essayScore: number;
+    calculationScore: number;
+    comprehensiveScore: number;
   };
 }
 

@@ -25,12 +25,14 @@ async function runTests() {
     'src/data/chapters.ts',
     'src/data/recitation.ts',
     'src/data/homework.ts',
-    'src/data/terminology.ts',
     'src/data/singleChoiceBank.ts',
-    'src/data/multipleChoiceBank.ts',
+    'src/data/trueFalseBank.ts',
     'src/data/subjectiveBank.ts',
+    'src/data/calculationBank.ts',
+    'src/data/comprehensiveBank.ts',
     'src/data/examData.ts',
     'src/data/keywords.ts',
+    'src/hooks/useStudyState.ts',
     'src/services/syncService.ts',
     'src/components/common/MarkdownViewer.tsx',
     'src/components/common/ClayQuestionNav.tsx',
@@ -50,6 +52,14 @@ async function runTests() {
     assert(fs.existsSync(path.join(ROOT_DIR, file)), `File exists: ${file}`);
   }
 
+  const obsoleteFiles = [
+    'src/data/terminology.ts',
+    'src/data/multipleChoiceBank.ts',
+  ];
+  for (const file of obsoleteFiles) {
+    assert(!fs.existsSync(path.join(ROOT_DIR, file)), `Obsolete file removed: ${file}`);
+  }
+
   const headerCode = fs.readFileSync(path.join(ROOT_DIR, 'src/components/Header.tsx'), 'utf-8');
   assert(headerCode.includes('证券投资学') && !headerCode.includes('国际金融'), 'Header uses 证券投资学 title');
   assert(!/<header[^>]*\bborder-b\b/.test(headerCode), 'Header element has no bottom border (seamless chrome)');
@@ -58,6 +68,9 @@ async function runTests() {
   assert(appCode.includes('sec_inv_nav_state') && !appCode.includes('if_nav_state'), 'App uses sec_inv_* storage keys');
   assert(appCode.includes('<RightSidebar'), 'RightSidebar mounted in App');
 
+  const hookCode = fs.readFileSync(path.join(ROOT_DIR, 'src/hooks/useStudyState.ts'), 'utf-8');
+  assert(hookCode.includes('sec_inv_study_state_v2'), 'useStudyState upgraded to v2 key');
+
   const mdCode = fs.readFileSync(path.join(ROOT_DIR, 'src/components/common/MarkdownViewer.tsx'), 'utf-8');
   assert(mdCode.includes('SECURITIES_KEYWORDS') && mdCode.includes('katex'), 'MarkdownViewer uses SECURITIES_KEYWORDS and KaTeX');
   assert(mdCode.includes('根据讲义'), 'MarkdownViewer supports Tier 4 根据讲义 lines');
@@ -65,27 +78,33 @@ async function runTests() {
   const leftCode = fs.readFileSync(path.join(ROOT_DIR, 'src/components/LeftSidebar.tsx'), 'utf-8');
   assert(leftCode.includes('案例与估值精讲') && !leftCode.includes('平时作业本'), 'LeftSidebar uses 案例与估值精讲');
 
+  const rightCode = fs.readFileSync(path.join(ROOT_DIR, 'src/components/RightSidebar.tsx'), 'utf-8');
+  assert(!rightCode.includes('terminology') && !rightCode.includes('名词'), 'RightSidebar removed obsolete 名词 tab');
+  assert(rightCode.includes("'题号'") && rightCode.includes("'大纲'"), 'RightSidebar keeps 2 tabs (题号 | 大纲)');
+
   const practiceCode = fs.readFileSync(path.join(ROOT_DIR, 'src/components/PracticeCanvas.tsx'), 'utf-8');
   assert(
     practiceCode.includes("'choice'") &&
-      practiceCode.includes("'multi'") &&
-      practiceCode.includes("'terms'") &&
+      practiceCode.includes("'tf'") &&
       practiceCode.includes("'short'") &&
-      practiceCode.includes("'case'") &&
-      practiceCode.includes("'essay'"),
-    'PracticeCanvas has all 6 tabs (choice, multi, terms, short, case, essay)'
+      practiceCode.includes("'calc'") &&
+      practiceCode.includes("'comp'") &&
+      !practiceCode.includes("'terms'") &&
+      !practiceCode.includes("'multi'"),
+    'PracticeCanvas has 5 aligned tabs (choice, tf, short, calc, comp) without terms/multi'
   );
   assert(!practiceCode.includes('题)'), 'PracticeCanvas tabs do not contain redundant (N题) counts');
 
   const mockCode = fs.readFileSync(path.join(ROOT_DIR, 'src/components/MockExamCanvas.tsx'), 'utf-8');
   assert(
     mockCode.includes('sec-choice') &&
-      mockCode.includes('sec-multi') &&
+      mockCode.includes('sec-tf') &&
       mockCode.includes('sec-short') &&
-      mockCode.includes('sec-case') &&
-      mockCode.includes('sec-essay'),
-    'MockExamCanvas has all 5 official section anchors'
+      mockCode.includes('sec-calc') &&
+      mockCode.includes('sec-comp'),
+    'MockExamCanvas has all 5 official section anchors (sec-choice, sec-tf, sec-short, sec-calc, sec-comp)'
   );
+  assert(mockCode.includes('允许携带计算器'), 'MockExamCanvas displays calculator permission notice');
 
   const cssCode = fs.readFileSync(path.join(ROOT_DIR, 'src/index.css'), 'utf-8');
   assert(cssCode.includes('.paper-canvas::before') && cssCode.includes('.paper-canvas > header'), 'index.css enforces 3-zone SVG texture and header z-index guardrails');

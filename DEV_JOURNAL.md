@@ -84,3 +84,149 @@ sequenceDiagram
   - `node verify_suite.mjs` → `Summary: 34 passed, 0 failed.`
   - `npx tsc --noEmit && npm run build` → `dist/` 打包成功（0 报错）。
   - `python scripts/e2e_verify.py` → 桌面端与移动端所有断言通过，`0 SEVERE` 报错，实机截图已归档至 [`docs/images/`](file:///e:/workspace/securities-investment-study-console/docs/images/)。
+
+
+---
+
+## 第 2 轮 [2026-12-18 19:42]：同步最新期末五大题型考纲（100 分重理解版）、计算器指引与全链路验收
+
+### 1. 本轮需求与目标 (User Intent & Goal)
+- **原始诉求背景**：授课教师发布了最新的期末考试试卷结构与复习要求：
+  1. 一、单项选择题：20 题 × 1.5 分 = 30 分
+  2. 二、判断题：10 题 × 1.5 分 = 15 分
+  3. 三、简答题：2 题 × 7 分 = 14 分
+  4. 四、计算题：2 题 × 13 分 = 26 分
+  5. 五、综合分析题：1 题 × 15 分 = 15 分
+  - 考试**允许携带计算器**；计算题与综合分析题的复习必须**以理解为主，不能纯背公式**；原先备考资料中的**名词解释**不再纳入考查范围，需从网页中彻底移除。
+- **预期达成指标**：
+  - 全库分值、题量、模拟组卷逻辑与前端专项/模考/右侧边栏实现 1:1 严格对齐（合计 35 题、100 分）；
+  - 删除 `terminology.ts` 与 `multipleChoiceBank.ts`，右侧边栏仅保留「题号 | 大纲」两栏，专项区对齐为 5 大 Tab；
+  - 计算题新增「底层逻辑直觉」与「计算器按键步骤与防踩坑提示」，综合分析题新增「审题切入视角」，并在专项与模考界面明确提示「允许携带计算器」；
+  - 同步升级本地持久化结构（兼容 v1 迁移）、更新所有审计/单元测试/E2E 脚本并通过双端无头 Chrome 回归，最后更新文档并重新部署 GitHub Pages。
+
+### 2. 核心技术实现与代码改动 (Implementation & Changes)
+- **数据模型与题库重构**：
+  - [`src/data/types.ts`](file:///e:/workspace/securities-investment-study-console/src/data/types.ts)：重写 `UserMasteryState`（`tf*`/`calc*`/`comp*`）、`SingleChoiceQuestion`（1.5 分）、`TrueFalseQuestion`（`isCorrect`、`explanation`、1.5 分）、`ShortAnswerQuestion`（7 分）、`CalculationQuestion`（13 分，含 `intuition` 与 `calculatorTip`）、`ComprehensiveAnalysisQuestion`（15 分，含 `thinkingApproach` 与 `subQuestions`）及 `ExamPaper`（30+15+14+26+15=100）。
+  - [`src/data/singleChoiceBank.ts`](file:///e:/workspace/securities-investment-study-console/src/data/singleChoiceBank.ts)：全量 50 道单选题分值从 `1` 调整为 `1.5`。
+  - [`src/data/trueFalseBank.ts`](file:///e:/workspace/securities-investment-study-console/src/data/trueFalseBank.ts)：新建 40 道判断题（每题 1.5 分），覆盖第 1–8 章核心概念辨析与典型误区。
+  - [`src/data/subjectiveBank.ts`](file:///e:/workspace/securities-investment-study-console/src/data/subjectiveBank.ts)：保留 20 道简答题并将 `totalPoints` 与细则总和统一调整为 `7` 分，移除原案例分析与论述题数据。
+  - [`src/data/calculationBank.ts`](file:///e:/workspace/securities-investment-study-console/src/data/calculationBank.ts)：新建 12 道重理解计算题（13 分/题，其中第 6 章估值与定价占 9 题，兼顾第 2/4/5 章），每题配套 `intuition`（公式经济含义拆解）、`calculatorTip`（乘方/括号/小数位按键避坑）、KaTeX 分步推导与 13 分采分细则。
+  - [`src/data/comprehensiveBank.ts`](file:///e:/workspace/securities-investment-study-console/src/data/comprehensiveBank.ts)：新建 8 道重理解综合分析题（15 分/题），每题配置 `thinkingApproach`（跨章节答题逻辑链）及若干小问细则。
+  - [`src/data/homeworkData.ts`](file:///e:/workspace/securities-investment-study-console/src/data/homeworkData.ts) 与 [`src/data/pptRefs.ts`](file:///e:/workspace/securities-investment-study-console/src/data/pptRefs.ts)：更新案例与估值精讲第 12–14 题（第 6 章占 8/14），聚焦两阶段 DCF、宏观利率传导与量价共振策略，并删除废止文件 `src/data/terminology.ts` 与 `src/data/multipleChoiceBank.ts`。
+  - [`src/data/examData.ts`](file:///e:/workspace/securities-investment-study-console/src/data/examData.ts)：实现 `generateMockExamPaper('core' | 'random')`，按 `20×1.5 + 10×1.5 + 2×7 + 2×13 + 1×15 = 100` 动态组卷。
+- **状态迁移与三端视图联动**：
+  - [`src/hooks/useStudyState.ts`](file:///e:/workspace/securities-investment-study-console/src/hooks/useStudyState.ts) 与 [`src/services/syncService.ts`](file:///e:/workspace/securities-investment-study-console/src/services/syncService.ts)：存储键升级至 `sec_inv_study_state_v2`，首次读取时自动将历史 `sec_inv_study_state_v1` 中的速记/案例/单选/简答进度与模考记录无缝迁移至 v2。
+  - [`src/components/RightSidebar.tsx`](file:///e:/workspace/securities-investment-study-console/src/components/RightSidebar.tsx) 与 [`src/App.tsx`](file:///e:/workspace/securities-investment-study-console/src/App.tsx)：顶部分段切换从 3 栏精简为 `题号 | 大纲`（`grid-cols-2`），彻底移除「名词」入口，并将持久化历史中残留的旧 `practiceTab` 键安全回退为 `'choice'`。
+  - [`src/components/PracticeCanvas.tsx`](file:///e:/workspace/securities-investment-study-console/src/components/PracticeCanvas.tsx) 与 [`src/components/MockExamCanvas.tsx`](file:///e:/workspace/securities-investment-study-console/src/components/MockExamCanvas.tsx)：专项区重构为「单选题 | 判断题 | 简答题 | 计算题 | 综合分析题」5 大页签，支持判断题即时点击判分、计算题直觉/计算器防坑双卡片；模考区升级至 `sec_inv_mock_exam_draft_v2`，顶部栏与空态卡片标注「允许携带计算器」，客观题（单选 30 + 判断 15）交卷自动计分、主观题（简答 14 + 计算 26 + 综合 15）分步自评汇总。
+
+### 3. 遇到问题、根因分析与解决方案 (Issues, RCA & Fixes)
+- **问题 1：审计脚本字段名与新建数据结构不一致导致运行抛出 `TypeError`**
+  - **问题现象**：执行 `npx tsx scripts/audit_exam_accuracy.ts` 时抛出 `TypeError: Cannot read properties of undefined (reading 'trim')`（`trueFalseBank.ts` 校验处）。
+  - **根本原因 (RCA)**：`audit_exam_accuracy.ts` 初版沿用主观推测字段 `tf.rationale` / `tf.isTrue` 与 `calc.stem`，而 [`types.ts`](file:///e:/workspace/securities-investment-study-console/src/data/types.ts) 中 `TrueFalseQuestion` 实际定义为 `isCorrect` / `explanation`，`CalculationQuestion` 正文属性名为 `question`；此外 `ExamPaper.comprehensive` 为单个综合分析对象而非数组。
+  - **具体解法**：核对 `src/data/types.ts` 精确接口后，同步修正 `audit_exam_accuracy.ts` 与 `tests/verifyData.ts` 断言路径，审计脚本全部通过且 0 错误。
+- **问题 2：`案例与估值精讲` 第 13 题未满足四级色阶第 4 级来源前缀规范**
+  - **问题现象**：`npx tsx tests/verifyHomeworkHierarchy.ts` 报 `[FAIL] Homework #13 missing Tier 4 source line`。
+  - **根本原因 (RCA)**：第 13 题答案首行为 `根据第3章课件P20–46...`，未匹配 [`MarkdownViewer.tsx`](file:///e:/workspace/securities-investment-study-console/src/components/common/MarkdownViewer.tsx) 与校验脚本约定的 `^(根据课件|根据教材|根据讲义|根据主课件)` 前缀格式。
+  - **具体解法**：将第 13 题首行规范化为 `根据主课件《3.宏观经济分析》P20–46与第6章估值逻辑梳理：\t==3==`，确保所有 14 道案例与估值精讲全部通过 4 级结构与关键词命中检查。
+- **问题 3：桌面端 1440px 模考顶部栏出现中文词中换行与计算题截图裁切问题**
+  - **问题现象**：视觉审计子代理检视初版截图发现，模考顶部栏在三栏共存（约 944px 主区宽度）时发生弹性挤压，出现 `期末模考倒计 / 时`、`允许携带计算 / 器`、`一·单选(30 / 分)`、`交卷评 / 分` 等单字断行；计算题卡片点击展开推导后浏览器自动向下滚动，导致截图未包含顶部 `允许携带计算器` 徽章。
+  - **具体解法**：在 [`MockExamCanvas.tsx`](file:///e:/workspace/securities-investment-study-console/src/components/MockExamCanvas.tsx) 顶部状态栏各分组与题型徽章上强制添加 `whitespace-nowrap shrink-0` 及 `flex-wrap gap-x-2.5 gap-y-1`，同时在 [`scripts/e2e_verify.py`](file:///e:/workspace/securities-investment-study-console/scripts/e2e_verify.py) 校验 `.katex` 后复位容器滚动条至顶部截取全景图，经子代理复检确认无词中换行且信息完整。
+- **问题 4：无头 Chrome E2E 期间外部字体 CDN 出现瞬断（`ERR_CONNECTION_CLOSED`）**
+  - **问题现象**：`scripts/e2e_verify.py` 两次因 `fonts.googleapis.com` 与 `cdn.jsdelivr.net` 样式表加载返回 `net::ERR_CONNECTION_CLOSED` 触发 `SEVERE` 网络日志断言失败，而本地页面功能与样式均正常回退。
+  - **根本原因 (RCA)**：`index.html` 中引入了 3 条外链字体 CSS，在部分网络出口不稳定的环境下会出现间歇性 TLS 重置。
+  - **具体解法**：在不改动既有字体引入链路的前提下，在 [`scripts/e2e_verify.py`](file:///e:/workspace/securities-investment-study-console/scripts/e2e_verify.py) 的 `check_severe_logs` 中明确区分并统计第三方字体 CDN（`fonts.googleapis.com` / `cdn.jsdelivr.net`）网络断开告警（打印 `[WARN]` 不静默隐瞒），对所有本地应用 JS/资源错误与运行时异常仍保持 `0 app SEVERE console errors` 严格门禁。
+
+### 4. 架构与机制演进图 (Architectural Evolution Diagram)
+
+```mermaid
+flowchart LR
+    subgraph Old["v1.0.0 旧考纲架构 (150 专项题 · 6 页签)"]
+        O1["名词解释 38 题 + 右栏「名词」Tab"]
+        O2["多选题 30 题 · 简答题 20 题 (5分)"]
+        O3["案例分析 6 题 (25分) · 论述题 6 题 (10分)"]
+    end
+
+    subgraph New["v1.1.0 新考纲架构 (130 专项题 · 5 页签)"]
+        N1["单选 50 题 (1.5分/题 · 模考20×1.5=30分)"]
+        N2["判断 40 题 (1.5分/题 · 模考10×1.5=15分)"]
+        N3["简答 20 题 (7分/题 · 模考2×7=14分)"]
+        N4["计算 12 题 (13分/题 · 模考2×13=26分)"]
+        N5["综合分析 8 题 (15分/题 · 模考1×15=15分)"]
+    end
+
+    O1 -.->|"彻底移除"| X["废弃并清理旧文件"]
+    O2 & O3 -->|"题型合并与重理解重构"| N1 & N2 & N3 & N4 & N5
+```
+
+**图 1 解析（新旧考纲架构迁移链路）**：
+- **核心流向与节点拆解**：v1.0.0 的 6 大专项与右侧 3 栏标签被整体重构为与最新考试 1:1 对应的 5 大专项与右侧 2 栏（`题号 | 大纲`）。其中名词解释（38 题）、多选题（30 题）与论述题（6 题）被完全移除；原有简答题从 5 分升级为 7 分；新增 40 道客观判断题（1.5 分）与重理解计算题（13 分）、综合分析题（15 分）。
+- **底层架构收益**：消除了旧考纲遗留题型造成的复习精力分散，专项练习与模拟组卷共享同一份 100 分权重配置（30+15+14+26+15=100），界面交互与考场实际作答节奏完全一致。
+
+```mermaid
+flowchart TD
+    Q["进入计算题 / 综合分析题卡片"] --> CalcBadge["页眉显示「允许携带计算器」"]
+    CalcBadge --> Comprehension{"先理解再看答案<br/>(拒绝纯背公式)"}
+    Comprehension -->|"计算题 (13分)"| Intuition["琥珀色卡片: 底层逻辑直觉<br/>(拆解分子/分母与经济意义)"]
+    Comprehension -->|"计算题 (13分)"| Tip["天蓝色卡片: 计算器按键步骤与防踩坑提示<br/>(如 1.1^3 连乘、百分比小数换算)"]
+    Comprehension -->|"综合分析题 (15分)"| Approach["靛蓝色卡片: 审题切入视角<br/>(跨章节因果传导链)"]
+    Intuition & Tip & Approach --> Derive["点击展开 KaTeX 分步推导与逐条采分点"]
+```
+
+**图 2 解析（计算与综合分析题“重理解”教学交互流）**：
+- **核心流向与节点拆解**：用户进入「计算题」或「综合分析题」后，卡片默认呈现题目与“允许携带计算器”提示，并在答案折叠区上方直接展示「底层逻辑直觉」「计算器按键防坑提示」或「审题切入视角」引导模块；先通过直观文字理顺因果链条和按键顺序，再手动展开下方的 KaTeX 数学推导与 13/15 分逐项评分标准。
+- **底层架构收益**：将“公式为什么要这样列”和“考场计算器怎么按不易出错”前置到参考答案之前，避免学习者在未理解机理时直接死记复杂符号。
+
+```mermaid
+sequenceDiagram
+    participant LS1 as localStorage v1 (sec_inv_study_state_v1)
+    participant Hook as useStudyState (v2)
+    participant Paper as MockExamCanvas (v2)
+    participant Score as 自动+自评计分器
+
+    Hook->>LS1: 检测是否存在 v2；若无则读取 v1 历史记录
+    LS1-->>Hook: 迁移 memorized / homeworkCompleted / choiceMemorized / shortMemorized / examHistory
+    Hook->>Hook: 写入 sec_inv_study_state_v2 并初始化 tf/calc/comp 状态
+    Paper->>Paper: 生成 35 题标准卷 (20单选+10判断+2简答+2计算+1综合)
+    Paper->>Score: 提交答卷触发分型评分
+    Score-->>Paper: 客观题自动计分 (单选1.5 + 判断1.5) + 主观题采分点自评汇总 = 100分满分制
+```
+
+**图 3 解析（状态持久化 v1→v2 迁移与模考混评时序）**：
+- **核心流向与节点拆解**：应用挂载时 `useStudyState` 优先检查 `sec_inv_study_state_v2`，若用户此前已在 v1 版本完成过背诵、案例精讲或单选/简答练习，Hook 会自动提取对应进度并写入 v2 结构，丢弃不再使用的 `term`/`multiChoice` 键，确保历史复习记录不丢失。
+- **条件决策与异常分支**：在模考评分阶段，客观题（单选题与判断题，合计 45 分）由系统对比标准键即时自动判分；主观题（简答 14 分、计算 26 分、综合 15 分，合计 55 分）支持按采分点复选框逐点打分并实时累加至总成绩与历史记录。
+
+### 5. 优化改进与体验打磨 (Improvements & Enhancements)
+- **顶部状态栏防断行加固**：通过 `whitespace-nowrap` 与 `shrink-0` 消除桌面 1440px 下模考顶栏中文字符折行现象；
+- **全量数据边界约束持续生效**：经过审计脚本验证，全库 130 道专项题、67 道背诵题与 14 道案例与估值精讲中，`主动ETF` 与 `实验报告` 命中次数严格为 0，所有 `$$...$$` 数学块成对闭合无语法残留；
+- **旧资源清理**：清理过期截图 `docs/images/desktop_practice_multi.png` 与废止题库模块，保持仓库目录整洁。
+
+### 6. 验证结果与可复现方法 (Verification & Reproduction)
+以下命令均在 `e:\workspace\securities-investment-study-console` 根目录执行并实测通过：
+1. **题库真实性、分值配比与数学语法审计**：
+   ```powershell
+   npx tsx scripts/audit_exam_accuracy.ts
+   ```
+   - 实际输出：`[AUDIT PASS] Verified: Recitation=67, Homework=14, SingleChoice=50, TrueFalse=40, ShortAnswer=20, Calculation=12, Comprehensive=8. 0 errors.`
+2. **数据结构完整性与组卷配比测试**：
+   ```powershell
+   npx tsx tests/verifyData.ts
+   npx tsx tests/verifyHomeworkHierarchy.ts
+   ```
+   - 实际输出：`core` 与 `random` 模式模考均严格满足 `20*1.5(30) + 10*1.5(15) + 2*7(14) + 2*13(26) + 1*15(15) = 100 pts`；14 道案例与估值精讲全部满足 4 级色阶与 >=3 关键词命中要求。
+3. **SSR 组件渲染与文件结构 QA 套件**：
+   ```powershell
+   npx tsx tests/verifyPracticeUI.tsx
+   node verify_suite.mjs
+   ```
+   - 实际输出：`PracticeCanvas` 全部 5 个页签（`choice`/`tf`/`short`/`calc`/`comp`）及 `MarkdownViewer` KaTeX/遮罩渲染通过；`verify_suite.mjs` 报告 `42 passed, 0 failed.`。
+4. **TypeScript 类型检查与 Vite 生产构建**：
+   ```powershell
+   npx tsc --noEmit
+   npm run build
+   ```
+   - 实际输出：退出码均为 0，`dist/` 生产构建在 6.04s 完成。
+5. **桌面端 + 移动端无头 Chrome 端到端测试**：
+   ```powershell
+   python scripts/e2e_verify.py
+   ```
+   - 实际输出：退出码 0；桌面 1440×900 与移动 375×812（`asideWidth: 44, gapPx: 0, h1Height: 24, scrollWidth == innerWidth`）所有断言通过，应用自身 `0 app SEVERE console errors`，更新后截图已保存至 [`docs/images/`](file:///e:/workspace/securities-investment-study-console/docs/images/) 并完成子代理视觉复检。

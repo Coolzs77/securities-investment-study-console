@@ -60,7 +60,7 @@ async function main() {
     console.log(`📦 Creating new public repository: ${repoName}...`);
     const createRes = await requestGitHub('/user/repos', 'POST', token, {
       name: repoName,
-      description: '《证券投资学》全书速记、案例与估值精讲、6大题型专项与期末100分全真模考控制台 (React 18 + Vite + TypeScript)',
+      description: '《证券投资学》全书速记、案例与估值精讲、5大题型专项与期末100分全真模考控制台 (React 18 + Vite + TypeScript)',
       homepage: `https://${repoOwner.toLowerCase()}.github.io/${repoName}/`,
       private: false,
       has_issues: true,
@@ -106,8 +106,9 @@ async function main() {
   }
 
   execSync('git add -A', { cwd: rootDir, stdio: 'inherit' });
+  const commitMsg = process.env.DEPLOY_COMMIT_MSG || 'feat(v1.1.0): align new 100-pt exam blueprint, comprehension-first calc/comp & remove terminology';
   try {
-    execSync('git commit -m "feat: initial release of Securities Investment Study Console & 100-pt Mock Exam"', {
+    execSync(`git commit -m "${commitMsg}"`, {
       cwd: rootDir,
       stdio: 'inherit'
     });

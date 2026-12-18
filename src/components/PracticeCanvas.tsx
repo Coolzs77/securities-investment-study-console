@@ -1,27 +1,27 @@
 import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import {
   CheckCircle2,
-  Circle,
-  CheckSquare,
-  Square,
+  XCircle,
   Check,
   X,
   RotateCcw,
+  Lightbulb,
+  Calculator,
+  Compass,
 } from 'lucide-react';
 import {
-  TerminologyQuestion,
   SingleChoiceQuestion,
-  MultipleChoiceQuestion,
+  TrueFalseQuestion,
   ShortAnswerQuestion,
-  CaseAnalysisQuestion,
-  EssayQuestion,
+  CalculationQuestion,
+  ComprehensiveAnalysisQuestion,
 } from '../data/types';
 import { chaptersMeta } from '../data/chapters';
 import { MarkdownViewer, MathText } from './common/MarkdownViewer';
 import { ClayQuestionNav } from './common/ClayQuestionNav';
 import { useBookPageTurn } from '../hooks/useBookPageTurn';
 
-export type PracticeTab = 'choice' | 'multi' | 'terms' | 'short' | 'case' | 'essay';
+export type PracticeTab = 'choice' | 'tf' | 'short' | 'calc' | 'comp';
 export type StatusFilter = 'all' | 'unmemorized' | 'memorized' | 'starred';
 
 function useFilteredTabIndex<T extends { id: number }>(
@@ -88,96 +88,82 @@ function useFilteredTabIndex<T extends { id: number }>(
 
 interface PracticeCanvasProps {
   searchQuery?: string;
-  terms: TerminologyQuestion[];
   singleChoices: SingleChoiceQuestion[];
-  multipleChoices: MultipleChoiceQuestion[];
+  trueFalseList: TrueFalseQuestion[];
   shortAnswers: ShortAnswerQuestion[];
-  caseAnalyses: CaseAnalysisQuestion[];
-  essays: EssayQuestion[];
-  termMemorized: number[];
-  onToggleTermMemorized: (id: number) => void;
-  termStarred?: number[];
-  onToggleTermStarred?: (id: number) => void;
+  calculations: CalculationQuestion[];
+  comprehensiveList: ComprehensiveAnalysisQuestion[];
   choiceMemorized?: number[];
   onToggleChoiceMemorized?: (id: number) => void;
   choiceStarred?: number[];
   onToggleChoiceStarred?: (id: number) => void;
-  multiChoiceMemorized?: number[];
-  onToggleMultiChoiceMemorized?: (id: number) => void;
-  multiChoiceStarred?: number[];
-  onToggleMultiChoiceStarred?: (id: number) => void;
+  tfMemorized?: number[];
+  onToggleTfMemorized?: (id: number) => void;
+  tfStarred?: number[];
+  onToggleTfStarred?: (id: number) => void;
   shortMemorized?: number[];
   onToggleShortMemorized?: (id: number) => void;
   shortStarred?: number[];
   onToggleShortStarred?: (id: number) => void;
-  caseMemorized?: number[];
-  onToggleCaseMemorized?: (id: number) => void;
-  caseStarred?: number[];
-  onToggleCaseStarred?: (id: number) => void;
-  essayMemorized?: number[];
-  onToggleEssayMemorized?: (id: number) => void;
-  essayStarred?: number[];
-  onToggleEssayStarred?: (id: number) => void;
-  currentTermIndex?: number;
-  onJumpToTermIndex?: (idx: number) => void;
+  calcMemorized?: number[];
+  onToggleCalcMemorized?: (id: number) => void;
+  calcStarred?: number[];
+  onToggleCalcStarred?: (id: number) => void;
+  compMemorized?: number[];
+  onToggleCompMemorized?: (id: number) => void;
+  compStarred?: number[];
+  onToggleCompStarred?: (id: number) => void;
   currentChoiceIndex?: number;
   onJumpToChoiceIndex?: (idx: number) => void;
-  currentMultiChoiceIndex?: number;
-  onJumpToMultiChoiceIndex?: (idx: number) => void;
+  currentTfIndex?: number;
+  onJumpToTfIndex?: (idx: number) => void;
   currentShortIndex?: number;
   onJumpToShortIndex?: (idx: number) => void;
-  currentCaseIndex?: number;
-  onJumpToCaseIndex?: (idx: number) => void;
-  currentEssayIndex?: number;
-  onJumpToEssayIndex?: (idx: number) => void;
+  currentCalcIndex?: number;
+  onJumpToCalcIndex?: (idx: number) => void;
+  currentCompIndex?: number;
+  onJumpToCompIndex?: (idx: number) => void;
   activePracticeTab?: PracticeTab;
   onPracticeTabChange?: (tab: PracticeTab) => void;
 }
 
 export const PracticeCanvas: React.FC<PracticeCanvasProps> = ({
   searchQuery = '',
-  terms,
   singleChoices,
-  multipleChoices,
+  trueFalseList,
   shortAnswers,
-  caseAnalyses,
-  essays,
-  termMemorized,
-  onToggleTermMemorized,
-  termStarred = [],
-  onToggleTermStarred = () => {},
+  calculations,
+  comprehensiveList,
   choiceMemorized = [],
   onToggleChoiceMemorized = () => {},
   choiceStarred = [],
   onToggleChoiceStarred = () => {},
-  multiChoiceMemorized = [],
-  onToggleMultiChoiceMemorized = () => {},
-  multiChoiceStarred = [],
-  onToggleMultiChoiceStarred = () => {},
+  tfMemorized = [],
+  onToggleTfMemorized = () => {},
+  tfStarred = [],
+  onToggleTfStarred = () => {},
   shortMemorized = [],
   onToggleShortMemorized = () => {},
   shortStarred = [],
   onToggleShortStarred = () => {},
-  caseMemorized = [],
-  onToggleCaseMemorized = () => {},
-  caseStarred = [],
-  onToggleCaseStarred = () => {},
-  essayMemorized = [],
-  onToggleEssayMemorized = () => {},
-  essayStarred = [],
-  onToggleEssayStarred = () => {},
-  currentTermIndex = 0,
-  onJumpToTermIndex,
+  calcMemorized = [],
+  onToggleCalcMemorized = () => {},
+  calcStarred = [],
+  onToggleCalcStarred = () => {},
+  compMemorized = [],
+  onToggleCompMemorized = () => {},
+  compStarred = [],
+  onToggleCompStarred = () => {},
   currentChoiceIndex,
   onJumpToChoiceIndex,
-  currentMultiChoiceIndex,
-  onJumpToMultiChoiceIndex,
+  currentTfIndex,
+  onJumpToTfIndex,
   currentShortIndex,
   onJumpToShortIndex,
-  currentCaseIndex,
-  onJumpToCaseIndex,
-  currentEssayIndex,
-  onJumpToEssayIndex,
+  currentCalcIndex,
+  onJumpToCalcIndex,
+  currentCompIndex,
+  onJumpToCompIndex,
   activePracticeTab,
   onPracticeTabChange,
 }) => {
@@ -215,15 +201,6 @@ export const PracticeCanvas: React.FC<PracticeCanvasProps> = ({
   );
 
   // Search-matched lists
-  const searchTerms = useMemo(() => {
-    if (!normalizedQuery) return terms;
-    return terms.filter((t) =>
-      [t.term, t.definition, t.chapterTitle, t.source]
-        .filter(Boolean)
-        .some((v) => v!.toLowerCase().includes(normalizedQuery))
-    );
-  }, [terms, normalizedQuery]);
-
   const searchChoices = useMemo(() => {
     if (!normalizedQuery) return singleChoices;
     return singleChoices.filter((q) =>
@@ -233,14 +210,12 @@ export const PracticeCanvas: React.FC<PracticeCanvasProps> = ({
     );
   }, [singleChoices, normalizedQuery]);
 
-  const searchMultiChoices = useMemo(() => {
-    if (!normalizedQuery) return multipleChoices;
-    return multipleChoices.filter((q) =>
-      [q.stem, q.options.A, q.options.B, q.options.C, q.options.D, q.rationale]
-        .filter(Boolean)
-        .some((v) => v!.toLowerCase().includes(normalizedQuery))
+  const searchTfs = useMemo(() => {
+    if (!normalizedQuery) return trueFalseList;
+    return trueFalseList.filter((q) =>
+      [q.statement, q.explanation].filter(Boolean).some((v) => v.toLowerCase().includes(normalizedQuery))
     );
-  }, [multipleChoices, normalizedQuery]);
+  }, [trueFalseList, normalizedQuery]);
 
   const searchShortAnswers = useMemo(() => {
     if (!normalizedQuery) return shortAnswers;
@@ -251,75 +226,52 @@ export const PracticeCanvas: React.FC<PracticeCanvasProps> = ({
     );
   }, [shortAnswers, normalizedQuery]);
 
-  const searchCases = useMemo(() => {
-    if (!normalizedQuery) return caseAnalyses;
-    return caseAnalyses.filter((q) =>
+  const searchCalcs = useMemo(() => {
+    if (!normalizedQuery) return calculations;
+    return calculations.filter((q) =>
+      [q.title, q.question, q.intuition, q.calculatorTip, q.sampleAnswer]
+        .filter(Boolean)
+        .some((v) => v.toLowerCase().includes(normalizedQuery))
+    );
+  }, [calculations, normalizedQuery]);
+
+  const searchComps = useMemo(() => {
+    if (!normalizedQuery) return comprehensiveList;
+    return comprehensiveList.filter((q) =>
       [
         q.title,
         q.background,
+        q.thinkingApproach,
         ...q.subQuestions.map((sq) => `${sq.prompt} ${sq.sampleAnswer}`),
       ]
         .filter(Boolean)
         .some((v) => v.toLowerCase().includes(normalizedQuery))
     );
-  }, [caseAnalyses, normalizedQuery]);
-
-  const searchEssays = useMemo(() => {
-    if (!normalizedQuery) return essays;
-    return essays.filter((q) =>
-      [q.title, q.question, q.sampleAnswer, q.standardOutline]
-        .filter(Boolean)
-        .some((v) => v!.toLowerCase().includes(normalizedQuery))
-    );
-  }, [essays, normalizedQuery]);
+  }, [comprehensiveList, normalizedQuery]);
 
   // Filtered lists
-  const filteredTerms = useMemo(
-    () => searchTerms.filter((q) => matchesStatus(q.id, termMemorized, termStarred)),
-    [searchTerms, matchesStatus, termMemorized, termStarred]
-  );
   const filteredChoices = useMemo(
     () => searchChoices.filter((q) => matchesStatus(q.id, choiceMemorized, choiceStarred)),
     [searchChoices, matchesStatus, choiceMemorized, choiceStarred]
   );
-  const filteredMultiChoices = useMemo(
-    () => searchMultiChoices.filter((q) => matchesStatus(q.id, multiChoiceMemorized, multiChoiceStarred)),
-    [searchMultiChoices, matchesStatus, multiChoiceMemorized, multiChoiceStarred]
+  const filteredTfs = useMemo(
+    () => searchTfs.filter((q) => matchesStatus(q.id, tfMemorized, tfStarred)),
+    [searchTfs, matchesStatus, tfMemorized, tfStarred]
   );
   const filteredShortAnswers = useMemo(
     () => searchShortAnswers.filter((q) => matchesStatus(q.id, shortMemorized, shortStarred)),
     [searchShortAnswers, matchesStatus, shortMemorized, shortStarred]
   );
-  const filteredCases = useMemo(
-    () => searchCases.filter((q) => matchesStatus(q.id, caseMemorized, caseStarred)),
-    [searchCases, matchesStatus, caseMemorized, caseStarred]
+  const filteredCalcs = useMemo(
+    () => searchCalcs.filter((q) => matchesStatus(q.id, calcMemorized, calcStarred)),
+    [searchCalcs, matchesStatus, calcMemorized, calcStarred]
   );
-  const filteredEssays = useMemo(
-    () => searchEssays.filter((q) => matchesStatus(q.id, essayMemorized, essayStarred)),
-    [searchEssays, matchesStatus, essayMemorized, essayStarred]
-  );
-
-  // Term drill state
-  const [isFlipped, setIsFlipped] = useState<boolean>(false);
-  const {
-    activeIdx: activeTermIdx,
-    setActiveIdx: setTermIdx,
-    currentItem: currentTerm,
-  } = useFilteredTabIndex(
-    terms,
-    filteredTerms,
-    currentTermIndex,
-    onJumpToTermIndex,
-    statusFilter,
-    resetStatusFilter
+  const filteredComps = useMemo(
+    () => searchComps.filter((q) => matchesStatus(q.id, compMemorized, compStarred)),
+    [searchComps, matchesStatus, compMemorized, compStarred]
   );
 
-  const handleSetTermIdx = (idx: number) => {
-    setTermIdx(idx);
-    setIsFlipped(false);
-  };
-
-  // Single choice drill state
+  // Single choice state
   const {
     activeIdx: choiceIdx,
     setActiveIdx: setChoiceIdx,
@@ -334,50 +286,32 @@ export const PracticeCanvas: React.FC<PracticeCanvasProps> = ({
   );
   const [selectedOption, setSelectedOption] = useState<'A' | 'B' | 'C' | 'D' | null>(null);
   const [showChoiceExplanation, setShowChoiceExplanation] = useState<boolean>(false);
-
   useEffect(() => {
     setSelectedOption(null);
     setShowChoiceExplanation(false);
   }, [choiceIdx, currentChoice?.id]);
 
-  // Multiple choice drill state
+  // True/False state
   const {
-    activeIdx: multiIdx,
-    setActiveIdx: setMultiIdx,
-    currentItem: currentMulti,
+    activeIdx: tfIdx,
+    setActiveIdx: setTfIdx,
+    currentItem: currentTf,
   } = useFilteredTabIndex(
-    multipleChoices,
-    filteredMultiChoices,
-    currentMultiChoiceIndex,
-    onJumpToMultiChoiceIndex,
+    trueFalseList,
+    filteredTfs,
+    currentTfIndex,
+    onJumpToTfIndex,
     statusFilter,
     resetStatusFilter
   );
-  const [selectedMultiKeys, setSelectedMultiKeys] = useState<('A' | 'B' | 'C' | 'D')[]>([]);
-  const [showMultiResult, setShowMultiResult] = useState<boolean>(false);
-
+  const [selectedTf, setSelectedTf] = useState<boolean | null>(null);
+  const [showTfExplanation, setShowTfExplanation] = useState<boolean>(false);
   useEffect(() => {
-    setSelectedMultiKeys([]);
-    setShowMultiResult(false);
-  }, [multiIdx, currentMulti?.id]);
+    setSelectedTf(null);
+    setShowTfExplanation(false);
+  }, [tfIdx, currentTf?.id]);
 
-  const toggleMultiOption = (optKey: 'A' | 'B' | 'C' | 'D') => {
-    if (showMultiResult) return;
-    setSelectedMultiKeys((prev) =>
-      prev.includes(optKey) ? prev.filter((k) => k !== optKey) : [...prev, optKey]
-    );
-  };
-
-  const submitMultiChoice = () => {
-    setShowMultiResult(true);
-  };
-
-  const resetMultiChoice = () => {
-    setSelectedMultiKeys([]);
-    setShowMultiResult(false);
-  };
-
-  // Short answer drill state
+  // Short answer state
   const {
     activeIdx: shortIdx,
     setActiveIdx: setShortIdx,
@@ -395,47 +329,49 @@ export const PracticeCanvas: React.FC<PracticeCanvasProps> = ({
     setShowShortAnswer(false);
   }, [shortIdx, currentShort?.id]);
 
-  // Case analysis drill state
+  // Calculation state
   const {
-    activeIdx: caseIdx,
-    setActiveIdx: setCaseIdx,
-    currentItem: currentCase,
+    activeIdx: calcIdx,
+    setActiveIdx: setCalcIdx,
+    currentItem: currentCalc,
   } = useFilteredTabIndex(
-    caseAnalyses,
-    filteredCases,
-    currentCaseIndex,
-    onJumpToCaseIndex,
+    calculations,
+    filteredCalcs,
+    currentCalcIndex,
+    onJumpToCalcIndex,
     statusFilter,
     resetStatusFilter
   );
-  const [showCaseAnswer, setShowCaseAnswer] = useState<boolean>(false);
+  const [showCalcAnswer, setShowCalcAnswer] = useState<boolean>(false);
+  const [showCalcIntuition, setShowCalcIntuition] = useState<boolean>(true);
   useEffect(() => {
-    setShowCaseAnswer(false);
-  }, [caseIdx, currentCase?.id]);
+    setShowCalcAnswer(false);
+  }, [calcIdx, currentCalc?.id]);
 
-  // Essay drill state
+  // Comprehensive analysis state
   const {
-    activeIdx: essayIdx,
-    setActiveIdx: setEssayIdx,
-    currentItem: currentEssay,
+    activeIdx: compIdx,
+    setActiveIdx: setCompIdx,
+    currentItem: currentComp,
   } = useFilteredTabIndex(
-    essays,
-    filteredEssays,
-    currentEssayIndex,
-    onJumpToEssayIndex,
+    comprehensiveList,
+    filteredComps,
+    currentCompIndex,
+    onJumpToCompIndex,
     statusFilter,
     resetStatusFilter
   );
-  const [showEssayAnswer, setShowEssayAnswer] = useState<boolean>(false);
+  const [showCompAnswer, setShowCompAnswer] = useState<boolean>(false);
+  const [showCompApproach, setShowCompApproach] = useState<boolean>(true);
   useEffect(() => {
-    setShowEssayAnswer(false);
-  }, [essayIdx, currentEssay?.id]);
+    setShowCompAnswer(false);
+  }, [compIdx, currentComp?.id]);
 
   useEffect(() => {
     setCopied(false);
-  }, [activeTab, activeTermIdx, choiceIdx, multiIdx, shortIdx, caseIdx, essayIdx]);
+  }, [activeTab, choiceIdx, tfIdx, shortIdx, calcIdx, compIdx]);
 
-  // Keyboard navigation across all 6 tabs
+  // Keyboard navigation across all 5 tabs
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (['INPUT', 'TEXTAREA', 'SELECT'].includes((e.target as HTMLElement).tagName)) return;
@@ -461,46 +397,25 @@ export const PracticeCanvas: React.FC<PracticeCanvasProps> = ({
             onToggleChoiceStarred(currentChoice.id);
           }
         }
-      } else if (activeTab === 'multi') {
+      } else if (activeTab === 'tf') {
         if (e.key === 'j' || e.key === 'J' || e.key === 'ArrowLeft') {
           e.preventDefault();
-          setMultiIdx((p) => Math.max(0, p - 1));
+          setTfIdx((p) => Math.max(0, p - 1));
         } else if (e.key === 'k' || e.key === 'K' || e.key === 'ArrowRight') {
           e.preventDefault();
-          setMultiIdx((p) => Math.min(Math.max(0, filteredMultiChoices.length - 1), p + 1));
+          setTfIdx((p) => Math.min(Math.max(0, filteredTfs.length - 1), p + 1));
         } else if (e.code === 'Space') {
           e.preventDefault();
-          setShowMultiResult((p) => !p);
+          setShowTfExplanation((p) => !p);
         } else if (e.key === 'm' || e.key === 'M') {
-          if (currentMulti) {
+          if (currentTf) {
             e.preventDefault();
-            onToggleMultiChoiceMemorized(currentMulti.id);
+            onToggleTfMemorized(currentTf.id);
           }
         } else if (e.key === 's' || e.key === 'S') {
-          if (currentMulti) {
+          if (currentTf) {
             e.preventDefault();
-            onToggleMultiChoiceStarred(currentMulti.id);
-          }
-        }
-      } else if (activeTab === 'terms') {
-        if (e.code === 'Space') {
-          e.preventDefault();
-          setIsFlipped((prev) => !prev);
-        } else if (e.key === 'j' || e.key === 'J' || e.key === 'ArrowLeft') {
-          e.preventDefault();
-          handleSetTermIdx(Math.max(0, activeTermIdx - 1));
-        } else if (e.key === 'k' || e.key === 'K' || e.key === 'ArrowRight') {
-          e.preventDefault();
-          handleSetTermIdx(Math.min(Math.max(0, filteredTerms.length - 1), activeTermIdx + 1));
-        } else if (e.key === 'm' || e.key === 'M') {
-          if (currentTerm) {
-            e.preventDefault();
-            onToggleTermMemorized(currentTerm.id);
-          }
-        } else if (e.key === 's' || e.key === 'S') {
-          if (currentTerm) {
-            e.preventDefault();
-            onToggleTermStarred(currentTerm.id);
+            onToggleTfStarred(currentTf.id);
           }
         }
       } else if (activeTab === 'short') {
@@ -524,46 +439,46 @@ export const PracticeCanvas: React.FC<PracticeCanvasProps> = ({
             onToggleShortStarred(currentShort.id);
           }
         }
-      } else if (activeTab === 'case') {
+      } else if (activeTab === 'calc') {
         if (e.key === 'j' || e.key === 'J' || e.key === 'ArrowLeft') {
           e.preventDefault();
-          setCaseIdx((p) => Math.max(0, p - 1));
+          setCalcIdx((p) => Math.max(0, p - 1));
         } else if (e.key === 'k' || e.key === 'K' || e.key === 'ArrowRight') {
           e.preventDefault();
-          setCaseIdx((p) => Math.min(Math.max(0, filteredCases.length - 1), p + 1));
+          setCalcIdx((p) => Math.min(Math.max(0, filteredCalcs.length - 1), p + 1));
         } else if (e.code === 'Space') {
           e.preventDefault();
-          setShowCaseAnswer((p) => !p);
+          setShowCalcAnswer((p) => !p);
         } else if (e.key === 'm' || e.key === 'M') {
-          if (currentCase) {
+          if (currentCalc) {
             e.preventDefault();
-            onToggleCaseMemorized(currentCase.id);
+            onToggleCalcMemorized(currentCalc.id);
           }
         } else if (e.key === 's' || e.key === 'S') {
-          if (currentCase) {
+          if (currentCalc) {
             e.preventDefault();
-            onToggleCaseStarred(currentCase.id);
+            onToggleCalcStarred(currentCalc.id);
           }
         }
-      } else if (activeTab === 'essay') {
+      } else if (activeTab === 'comp') {
         if (e.key === 'j' || e.key === 'J' || e.key === 'ArrowLeft') {
           e.preventDefault();
-          setEssayIdx((p) => Math.max(0, p - 1));
+          setCompIdx((p) => Math.max(0, p - 1));
         } else if (e.key === 'k' || e.key === 'K' || e.key === 'ArrowRight') {
           e.preventDefault();
-          setEssayIdx((p) => Math.min(Math.max(0, filteredEssays.length - 1), p + 1));
+          setCompIdx((p) => Math.min(Math.max(0, filteredComps.length - 1), p + 1));
         } else if (e.code === 'Space') {
           e.preventDefault();
-          setShowEssayAnswer((p) => !p);
+          setShowCompAnswer((p) => !p);
         } else if (e.key === 'm' || e.key === 'M') {
-          if (currentEssay) {
+          if (currentComp) {
             e.preventDefault();
-            onToggleEssayMemorized(currentEssay.id);
+            onToggleCompMemorized(currentComp.id);
           }
         } else if (e.key === 's' || e.key === 'S') {
-          if (currentEssay) {
+          if (currentComp) {
             e.preventDefault();
-            onToggleEssayStarred(currentEssay.id);
+            onToggleCompStarred(currentComp.id);
           }
         }
       }
@@ -575,29 +490,24 @@ export const PracticeCanvas: React.FC<PracticeCanvasProps> = ({
     activeTab,
     filteredChoices.length,
     currentChoice,
-    filteredMultiChoices.length,
-    currentMulti,
-    filteredTerms.length,
-    currentTerm,
-    activeTermIdx,
+    filteredTfs.length,
+    currentTf,
     filteredShortAnswers.length,
     currentShort,
-    filteredCases.length,
-    currentCase,
-    filteredEssays.length,
-    currentEssay,
+    filteredCalcs.length,
+    currentCalc,
+    filteredComps.length,
+    currentComp,
     onToggleChoiceMemorized,
     onToggleChoiceStarred,
-    onToggleMultiChoiceMemorized,
-    onToggleMultiChoiceStarred,
-    onToggleTermMemorized,
-    onToggleTermStarred,
+    onToggleTfMemorized,
+    onToggleTfStarred,
     onToggleShortMemorized,
     onToggleShortStarred,
-    onToggleCaseMemorized,
-    onToggleCaseStarred,
-    onToggleEssayMemorized,
-    onToggleEssayStarred,
+    onToggleCalcMemorized,
+    onToggleCalcStarred,
+    onToggleCompMemorized,
+    onToggleCompStarred,
   ]);
 
   const activeTabMeta = useMemo(() => {
@@ -610,21 +520,13 @@ export const PracticeCanvas: React.FC<PracticeCanvasProps> = ({
           starred: choiceStarred,
           total: singleChoices.length,
         };
-      case 'multi':
+      case 'tf':
         return {
-          items: searchMultiChoices,
-          filtered: filteredMultiChoices,
-          memorized: multiChoiceMemorized,
-          starred: multiChoiceStarred,
-          total: multipleChoices.length,
-        };
-      case 'terms':
-        return {
-          items: searchTerms,
-          filtered: filteredTerms,
-          memorized: termMemorized,
-          starred: termStarred,
-          total: terms.length,
+          items: searchTfs,
+          filtered: filteredTfs,
+          memorized: tfMemorized,
+          starred: tfStarred,
+          total: trueFalseList.length,
         };
       case 'short':
         return {
@@ -634,22 +536,22 @@ export const PracticeCanvas: React.FC<PracticeCanvasProps> = ({
           starred: shortStarred,
           total: shortAnswers.length,
         };
-      case 'case':
+      case 'calc':
         return {
-          items: searchCases,
-          filtered: filteredCases,
-          memorized: caseMemorized,
-          starred: caseStarred,
-          total: caseAnalyses.length,
+          items: searchCalcs,
+          filtered: filteredCalcs,
+          memorized: calcMemorized,
+          starred: calcStarred,
+          total: calculations.length,
         };
-      case 'essay':
+      case 'comp':
       default:
         return {
-          items: searchEssays,
-          filtered: filteredEssays,
-          memorized: essayMemorized,
-          starred: essayStarred,
-          total: essays.length,
+          items: searchComps,
+          filtered: filteredComps,
+          memorized: compMemorized,
+          starred: compStarred,
+          total: comprehensiveList.length,
         };
     }
   }, [
@@ -659,31 +561,26 @@ export const PracticeCanvas: React.FC<PracticeCanvasProps> = ({
     choiceMemorized,
     choiceStarred,
     singleChoices.length,
-    searchMultiChoices,
-    filteredMultiChoices,
-    multiChoiceMemorized,
-    multiChoiceStarred,
-    multipleChoices.length,
-    searchTerms,
-    filteredTerms,
-    termMemorized,
-    termStarred,
-    terms.length,
+    searchTfs,
+    filteredTfs,
+    tfMemorized,
+    tfStarred,
+    trueFalseList.length,
     searchShortAnswers,
     filteredShortAnswers,
     shortMemorized,
     shortStarred,
     shortAnswers.length,
-    searchCases,
-    filteredCases,
-    caseMemorized,
-    caseStarred,
-    caseAnalyses.length,
-    searchEssays,
-    filteredEssays,
-    essayMemorized,
-    essayStarred,
-    essays.length,
+    searchCalcs,
+    filteredCalcs,
+    calcMemorized,
+    calcStarred,
+    calculations.length,
+    searchComps,
+    filteredComps,
+    compMemorized,
+    compStarred,
+    comprehensiveList.length,
   ]);
 
   const activeStats = {
@@ -712,11 +609,10 @@ export const PracticeCanvas: React.FC<PracticeCanvasProps> = ({
 
   const tabItems: { id: PracticeTab; label: string }[] = [
     { id: 'choice', label: '单选题' },
-    { id: 'multi', label: '多选题' },
-    { id: 'terms', label: '名词解释' },
+    { id: 'tf', label: '判断题' },
     { id: 'short', label: '简答题' },
-    { id: 'case', label: '案例分析' },
-    { id: 'essay', label: '论述题' },
+    { id: 'calc', label: '计算题' },
+    { id: 'comp', label: '综合分析题' },
   ];
 
   const filterPills: { id: StatusFilter; label: string; count: number }[] = [
@@ -729,28 +625,24 @@ export const PracticeCanvas: React.FC<PracticeCanvasProps> = ({
   const activeBookKey =
     activeTab === 'choice'
       ? `choice-${currentChoice?.id ?? 0}`
-      : activeTab === 'multi'
-      ? `multi-${currentMulti?.id ?? 0}`
-      : activeTab === 'terms'
-      ? `terms-${currentTerm?.id ?? 0}`
+      : activeTab === 'tf'
+      ? `tf-${currentTf?.id ?? 0}`
       : activeTab === 'short'
       ? `short-${currentShort?.id ?? 0}`
-      : activeTab === 'case'
-      ? `case-${currentCase?.id ?? 0}`
-      : `essay-${currentEssay?.id ?? 0}`;
+      : activeTab === 'calc'
+      ? `calc-${currentCalc?.id ?? 0}`
+      : `comp-${currentComp?.id ?? 0}`;
 
   const activeBookIdx =
     activeTab === 'choice'
       ? choiceIdx
-      : activeTab === 'multi'
-      ? multiIdx
-      : activeTab === 'terms'
-      ? activeTermIdx
+      : activeTab === 'tf'
+      ? tfIdx
       : activeTab === 'short'
       ? shortIdx
-      : activeTab === 'case'
-      ? caseIdx
-      : essayIdx;
+      : activeTab === 'calc'
+      ? calcIdx
+      : compIdx;
 
   const bookTurnClass = useBookPageTurn(activeBookKey, activeBookIdx);
 
@@ -762,18 +654,9 @@ export const PracticeCanvas: React.FC<PracticeCanvasProps> = ({
     </div>
   );
 
-  // Check exact match for active multiple choice
-  const isMultiExactCorrect = useMemo(() => {
-    if (!currentMulti) return false;
-    if (selectedMultiKeys.length !== currentMulti.correctKeys.length) return false;
-    const sortedSel = [...selectedMultiKeys].sort().join('');
-    const sortedCor = [...currentMulti.correctKeys].sort().join('');
-    return sortedSel === sortedCor;
-  }, [currentMulti, selectedMultiKeys]);
-
   return (
     <div className="flex-1 flex flex-col h-full bg-transparent overflow-hidden select-text">
-      {/* Top Mode Sub-Tabs (No redundant counts inside tabs) */}
+      {/* Top Mode Sub-Tabs (1:1 aligned with official 5 exam question types) */}
       <div className="bg-transparent border-b border-stone-300/70 dark:border-stone-800 px-4 pt-2.5 pb-2 flex flex-col gap-2 shrink-0">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div
@@ -870,7 +753,7 @@ export const PracticeCanvas: React.FC<PracticeCanvasProps> = ({
         </div>
       )}
 
-      {/* Tab 1: Single Choice */}
+      {/* Tab 1: Single Choice (1.5 pt) */}
       {activeTab === 'choice' && currentChoice && (
         <div className="flex-1 flex flex-col overflow-hidden">
           <div className="px-3 pt-3 sm:px-5 sm:pt-4 shrink-0">
@@ -911,6 +794,9 @@ export const PracticeCanvas: React.FC<PracticeCanvasProps> = ({
                       单选题 #{currentChoice.id}
                     </span>
                     <span>{getChapterTitle(currentChoice.chapterId)}</span>
+                    <span className="font-mono font-bold text-amber-700 dark:text-amber-400">
+                      {currentChoice.points} 分
+                    </span>
                   </div>
                 </div>
 
@@ -978,7 +864,7 @@ export const PracticeCanvas: React.FC<PracticeCanvasProps> = ({
                         </span>
                         {selectedOption && (
                           <span className={selectedOption === currentChoice.correctKey ? 'text-emerald-600' : 'text-rose-600'}>
-                            （{selectedOption === currentChoice.correctKey ? '回答正确' : `你选择了 ${selectedOption}`}）
+                            （{selectedOption === currentChoice.correctKey ? `回答正确 +${currentChoice.points}分` : `你选择了 ${selectedOption}`}）
                           </span>
                         )}
                       </div>
@@ -996,35 +882,35 @@ export const PracticeCanvas: React.FC<PracticeCanvasProps> = ({
         </div>
       )}
 
-      {/* Tab 2: Multiple Choice */}
-      {activeTab === 'multi' && currentMulti && (
+      {/* Tab 2: True / False (1.5 pt) */}
+      {activeTab === 'tf' && currentTf && (
         <div className="flex-1 flex flex-col overflow-hidden">
           <div className="px-3 pt-3 sm:px-5 sm:pt-4 shrink-0">
             <ClayQuestionNav
-              key="multi"
-              currentIndex={multiIdx}
-              totalFiltered={filteredMultiChoices.length}
-              onPrev={() => setMultiIdx((p) => Math.max(0, p - 1))}
-              onNext={() => setMultiIdx((p) => Math.min(Math.max(0, filteredMultiChoices.length - 1), p + 1))}
-              onJumpToIndex={(idx) => setMultiIdx(idx)}
-              allItemIds={filteredMultiChoices.map((q) => q.id)}
-              completedItemIds={multiChoiceMemorized}
-              starredItemIds={multiChoiceStarred}
-              isMemorized={multiChoiceMemorized.includes(currentMulti.id)}
-              onToggleMemorized={() => onToggleMultiChoiceMemorized(currentMulti.id)}
+              key="tf"
+              currentIndex={tfIdx}
+              totalFiltered={filteredTfs.length}
+              onPrev={() => setTfIdx((p) => Math.max(0, p - 1))}
+              onNext={() => setTfIdx((p) => Math.min(Math.max(0, filteredTfs.length - 1), p + 1))}
+              onJumpToIndex={(idx) => setTfIdx(idx)}
+              allItemIds={filteredTfs.map((q) => q.id)}
+              completedItemIds={tfMemorized}
+              starredItemIds={tfStarred}
+              isMemorized={tfMemorized.includes(currentTf.id)}
+              onToggleMemorized={() => onToggleTfMemorized(currentTf.id)}
               actionLabel="掌握"
-              isStarred={multiChoiceStarred.includes(currentMulti.id)}
-              onToggleStar={() => onToggleMultiChoiceStarred(currentMulti.id)}
-              revealed={showMultiResult}
-              onToggleRevealed={() => setShowMultiResult((p) => !p)}
-              toggleLabel="判定"
+              isStarred={tfStarred.includes(currentTf.id)}
+              onToggleStar={() => onToggleTfStarred(currentTf.id)}
+              revealed={showTfExplanation}
+              onToggleRevealed={() => setShowTfExplanation((p) => !p)}
+              toggleLabel="解析"
               onCopy={() => {
                 triggerCopy(
-                  `【多选题 #${currentMulti.id}】${currentMulti.stem}\nA. ${currentMulti.options.A}\nB. ${currentMulti.options.B}\nC. ${currentMulti.options.C}\nD. ${currentMulti.options.D}\n正确答案：${currentMulti.correctKeys.join('')}\n解析：${currentMulti.rationale}`
+                  `【判断题 #${currentTf.id}】${currentTf.statement}\n答案：${currentTf.isCorrect ? '正确' : '错误'}\n解析：${currentTf.explanation}`
                 );
               }}
               isCopied={copied}
-              modeBadge="多选题"
+              modeBadge="判断题"
             />
           </div>
 
@@ -1034,195 +920,85 @@ export const PracticeCanvas: React.FC<PracticeCanvasProps> = ({
                 <div className="book-marginalia flex flex-wrap items-center justify-between gap-2 text-xs text-stone-600 dark:text-stone-400">
                   <div className="flex items-center gap-3">
                     <span className="font-mono font-bold text-stone-800 dark:text-stone-200">
-                      多选题 #{currentMulti.id}
+                      判断题 #{currentTf.id}
                     </span>
-                    <span>{getChapterTitle(currentMulti.chapterId)}</span>
-                    <span className="font-mono font-semibold text-amber-700 dark:text-amber-400">
-                      2 分（全选对得分）
+                    <span>{getChapterTitle(currentTf.chapterId)}</span>
+                    <span className="font-mono font-bold text-amber-700 dark:text-amber-400">
+                      {currentTf.points} 分
                     </span>
                   </div>
                 </div>
 
-                <div className="space-y-4">
-                  <h3 className="text-[1.16em] font-bold text-slate-900 dark:text-white leading-relaxed">
-                    <span className="font-mono mr-1.5">{multiIdx + 1}.</span>
-                    <MathText text={currentMulti.stem} />
+                <div className="space-y-6 my-auto">
+                  <h3 className="text-[1.18em] font-bold text-slate-900 dark:text-white leading-relaxed">
+                    <span className="font-mono mr-1.5">{tfIdx + 1}.</span>
+                    <MathText text={currentTf.statement} />
                   </h3>
 
-                  <div className="grid grid-cols-1 gap-2.5">
-                    {(['A', 'B', 'C', 'D'] as const).map((optKey) => {
-                      const isSelected = selectedMultiKeys.includes(optKey);
-                      const isCorrectOpt = currentMulti.correctKeys.includes(optKey);
+                  <div className="grid grid-cols-2 gap-3 max-w-md">
+                    {([
+                      { val: true, label: '正确', icon: CheckCircle2 },
+                      { val: false, label: '错误', icon: XCircle },
+                    ] as const).map((btn) => {
+                      const Icon = btn.icon;
+                      const isSelected = selectedTf === btn.val;
+                      const isRightChoice = currentTf.isCorrect === btn.val;
+                      const showResult = selectedTf !== null || showTfExplanation;
 
-                      let rowClass =
-                        'border-stone-300/80 dark:border-stone-700 hover:border-indigo-400 hover:bg-indigo-500/5';
-                      let badgeClass = 'bg-stone-200/70 dark:bg-stone-800 text-stone-700 dark:text-stone-300';
-
-                      if (showMultiResult) {
-                        if (isCorrectOpt && isSelected) {
-                          rowClass = 'border-emerald-500 bg-emerald-500/10 text-emerald-900 dark:text-emerald-100';
-                          badgeClass = 'bg-emerald-600 text-white';
-                        } else if (isCorrectOpt && !isSelected) {
-                          rowClass = 'border-amber-500 border-dashed bg-amber-500/10 text-amber-900 dark:text-amber-100';
-                          badgeClass = 'bg-amber-600 text-white';
-                        } else if (!isCorrectOpt && isSelected) {
-                          rowClass = 'border-rose-500 bg-rose-500/10 text-rose-900 dark:text-rose-100';
-                          badgeClass = 'bg-rose-600 text-white';
+                      let btnClass =
+                        'border-stone-300/80 dark:border-stone-700 hover:border-sky-400 hover:bg-sky-500/5 text-stone-700 dark:text-stone-200';
+                      if (showResult) {
+                        if (isRightChoice) {
+                          btnClass = 'border-emerald-500 bg-emerald-500/15 text-emerald-800 dark:text-emerald-200 font-bold';
+                        } else if (isSelected && !isRightChoice) {
+                          btnClass = 'border-rose-500 bg-rose-500/15 text-rose-800 dark:text-rose-200 font-bold';
                         }
-                      } else if (isSelected) {
-                        rowClass = 'border-indigo-500 bg-indigo-500/10';
-                        badgeClass = 'bg-indigo-600 text-white';
                       }
 
                       return (
                         <button
-                          key={optKey}
+                          key={String(btn.val)}
                           type="button"
-                          onClick={() => toggleMultiOption(optKey)}
-                          className={`w-full text-left px-4 py-3 rounded-lg border transition flex items-start gap-3 cursor-pointer ${rowClass}`}
+                          onClick={() => {
+                            setSelectedTf(btn.val);
+                            setShowTfExplanation(true);
+                          }}
+                          className={`px-4 py-3 rounded-lg border transition flex items-center justify-center gap-2 text-sm font-semibold cursor-pointer ${btnClass}`}
                         >
-                          <span className="mt-0.5 text-indigo-600 dark:text-indigo-400 shrink-0">
-                            {isSelected ? (
-                              <CheckSquare className="w-4 h-4" />
-                            ) : (
-                              <Square className="w-4 h-4 text-stone-400" />
-                            )}
-                          </span>
-                          <span className={`w-6 h-6 rounded-md flex items-center justify-center font-mono text-xs font-bold shrink-0 ${badgeClass}`}>
-                            {optKey}
-                          </span>
-                          <span className="flex-1 text-[0.98em] leading-relaxed">
-                            <MathText text={currentMulti.options[optKey]} />
-                          </span>
-                          {showMultiResult && isCorrectOpt && !isSelected && (
-                            <span className="text-[11px] font-bold text-amber-700 dark:text-amber-300 shrink-0 mt-0.5">
-                              漏选
-                            </span>
-                          )}
-                          {showMultiResult && isCorrectOpt && isSelected && (
-                            <Check className="w-4 h-4 text-emerald-600 shrink-0 mt-1" />
-                          )}
-                          {showMultiResult && !isCorrectOpt && isSelected && (
-                            <X className="w-4 h-4 text-rose-600 shrink-0 mt-1" />
-                          )}
+                          <Icon className="w-4 h-4" />
+                          <span>{btn.label}</span>
                         </button>
                       );
                     })}
                   </div>
 
-                  <div className="flex flex-wrap items-center gap-3 pt-1">
-                    {!showMultiResult ? (
-                      <button
-                        type="button"
-                        onClick={submitMultiChoice}
-                        className="px-4 py-2 rounded-md bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition cursor-pointer"
-                      >
-                        提交判定（已选 {selectedMultiKeys.sort().join('') || '无'}）
-                      </button>
-                    ) : (
-                      <button
-                        type="button"
-                        onClick={resetMultiChoice}
-                        className="px-4 py-2 rounded-md border border-stone-300 dark:border-stone-700 text-stone-700 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800 text-xs font-bold transition cursor-pointer"
-                      >
-                        重选再练
-                      </button>
-                    )}
-                  </div>
-
-                  {showMultiResult && (
+                  {(selectedTf !== null || showTfExplanation) && (
                     <div className="pt-4 border-t border-dashed border-stone-300/80 dark:border-stone-700/80 space-y-2">
-                      <div className="flex flex-wrap items-center gap-2 text-xs font-bold">
-                        <span className="text-emerald-700 dark:text-emerald-400">
-                          标准答案：{currentMulti.correctKeys.join('')}
+                      <div className="flex items-center gap-2 text-xs font-bold">
+                        <span className={currentTf.isCorrect ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}>
+                          标准答案：{currentTf.isCorrect ? '正确 (✓)' : '错误 (✗)'}
                         </span>
-                        {selectedMultiKeys.length > 0 && (
-                          <span className={isMultiExactCorrect ? 'text-emerald-600' : 'text-rose-600'}>
-                            （{isMultiExactCorrect ? '全对 +2分' : `已选 ${[...selectedMultiKeys].sort().join('')}，未全对`}）
+                        {selectedTf !== null && (
+                          <span className={selectedTf === currentTf.isCorrect ? 'text-emerald-600' : 'text-rose-600'}>
+                            （{selectedTf === currentTf.isCorrect ? `判断正确 +${currentTf.points}分` : '判断有误，注意易错概念'}）
                           </span>
                         )}
                       </div>
                       <div className="text-[0.96em] leading-relaxed text-slate-700 dark:text-slate-300">
-                        <MathText text={currentMulti.rationale} />
+                        <MathText text={currentTf.explanation} />
                       </div>
                     </div>
                   )}
                 </div>
 
-                {renderCardFooter(currentMulti.chapterId)}
+                {renderCardFooter(currentTf.chapterId)}
               </article>
             </div>
           </div>
         </div>
       )}
 
-      {/* Tab 3: Terminology Flashcards */}
-      {activeTab === 'terms' && currentTerm && (
-        <div className="flex-1 flex flex-col overflow-hidden">
-          <div className="px-3 pt-3 sm:px-5 sm:pt-4 shrink-0">
-            <ClayQuestionNav
-              key="terms"
-              currentIndex={activeTermIdx}
-              totalFiltered={filteredTerms.length}
-              onPrev={() => handleSetTermIdx(Math.max(0, activeTermIdx - 1))}
-              onNext={() => handleSetTermIdx(Math.min(Math.max(0, filteredTerms.length - 1), activeTermIdx + 1))}
-              onJumpToIndex={handleSetTermIdx}
-              allItemIds={filteredTerms.map((t) => t.id)}
-              completedItemIds={termMemorized}
-              starredItemIds={termStarred}
-              isMemorized={termMemorized.includes(currentTerm.id)}
-              onToggleMemorized={() => onToggleTermMemorized(currentTerm.id)}
-              actionLabel="掌握"
-              isStarred={termStarred.includes(currentTerm.id)}
-              onToggleStar={() => onToggleTermStarred(currentTerm.id)}
-              revealed={isFlipped}
-              onToggleRevealed={() => setIsFlipped((p) => !p)}
-              toggleLabel="定义"
-              onCopy={() => {
-                triggerCopy(`【${currentTerm.term}】\n${currentTerm.definition}`);
-              }}
-              isCopied={copied}
-              modeBadge="名词解释"
-            />
-          </div>
-
-          <div className="flex-1 overflow-y-auto p-4 md:p-8 flex flex-col items-center">
-            <div className="book-stage w-full max-w-4xl my-auto">
-              <article
-                onClick={() => setIsFlipped((prev) => !prev)}
-                className={`book-page ${bookTurnClass} w-full min-h-[320px] p-6 sm:p-9 flex flex-col justify-between cursor-pointer select-none group`}
-              >
-                <div className="book-marginalia flex items-center justify-between text-xs text-stone-600 dark:text-stone-400">
-                  <span className="font-mono font-bold text-stone-800 dark:text-stone-200">
-                    名词 #{currentTerm.id}
-                  </span>
-                  <span>{currentTerm.source || currentTerm.chapterTitle}</span>
-                </div>
-
-                <div className="my-auto py-8 text-center space-y-5">
-                  <h2 className="text-[1.45em] sm:text-[1.65em] font-bold text-slate-900 dark:text-white tracking-wide">
-                    {currentTerm.term}
-                  </h2>
-
-                  {!isFlipped ? (
-                    <p className="text-xs text-stone-500 dark:text-stone-400">
-                      点击纸页或按 Space 键查看标准定义
-                    </p>
-                  ) : (
-                    <div className="pt-5 border-t border-dashed border-stone-300/80 dark:border-stone-700/80 text-left max-w-2xl mx-auto">
-                      <MarkdownViewer content={currentTerm.definition} maskKeywords={false} />
-                    </div>
-                  )}
-                </div>
-
-                {renderCardFooter(currentTerm.chapterId, currentTerm.chapterTitle)}
-              </article>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Tab 4: Short Answers */}
+      {/* Tab 3: Short Answers (7 pt) */}
       {activeTab === 'short' && currentShort && (
         <div className="flex-1 flex flex-col overflow-hidden">
           <div className="px-3 pt-3 sm:px-5 sm:pt-4 shrink-0">
@@ -1285,7 +1061,7 @@ export const PracticeCanvas: React.FC<PracticeCanvasProps> = ({
                       className="w-full py-4 border-y border-dashed border-stone-300/80 dark:border-stone-700/80 text-center cursor-pointer hover:bg-stone-50/40 dark:hover:bg-stone-800/30 transition"
                     >
                       <span className="text-sm text-stone-600 dark:text-stone-400 font-medium">
-                        展开规范参考答案与采分点
+                        展开规范参考答案与 7 分采分点
                       </span>
                     </button>
                   ) : (
@@ -1326,36 +1102,172 @@ export const PracticeCanvas: React.FC<PracticeCanvasProps> = ({
         </div>
       )}
 
-      {/* Tab 5: Case Analysis */}
-      {activeTab === 'case' && currentCase && (
+      {/* Tab 4: Calculation (13 pt, comprehension-first + calculator tip) */}
+      {activeTab === 'calc' && currentCalc && (
         <div className="flex-1 flex flex-col overflow-hidden">
           <div className="px-3 pt-3 sm:px-5 sm:pt-4 shrink-0">
             <ClayQuestionNav
-              key="case"
-              currentIndex={caseIdx}
-              totalFiltered={filteredCases.length}
-              onPrev={() => setCaseIdx((p) => Math.max(0, p - 1))}
-              onNext={() => setCaseIdx((p) => Math.min(Math.max(0, filteredCases.length - 1), p + 1))}
-              onJumpToIndex={(idx) => setCaseIdx(idx)}
-              allItemIds={filteredCases.map((q) => q.id)}
-              completedItemIds={caseMemorized}
-              starredItemIds={caseStarred}
-              isMemorized={caseMemorized.includes(currentCase.id)}
-              onToggleMemorized={() => onToggleCaseMemorized(currentCase.id)}
+              key="calc"
+              currentIndex={calcIdx}
+              totalFiltered={filteredCalcs.length}
+              onPrev={() => setCalcIdx((p) => Math.max(0, p - 1))}
+              onNext={() => setCalcIdx((p) => Math.min(Math.max(0, filteredCalcs.length - 1), p + 1))}
+              onJumpToIndex={(idx) => setCalcIdx(idx)}
+              allItemIds={filteredCalcs.map((q) => q.id)}
+              completedItemIds={calcMemorized}
+              starredItemIds={calcStarred}
+              isMemorized={calcMemorized.includes(currentCalc.id)}
+              onToggleMemorized={() => onToggleCalcMemorized(currentCalc.id)}
               actionLabel="掌握"
-              isStarred={caseStarred.includes(currentCase.id)}
-              onToggleStar={() => onToggleCaseStarred(currentCase.id)}
-              revealed={showCaseAnswer}
-              onToggleRevealed={() => setShowCaseAnswer((p) => !p)}
-              toggleLabel="解答"
+              isStarred={calcStarred.includes(currentCalc.id)}
+              onToggleStar={() => onToggleCalcStarred(currentCalc.id)}
+              revealed={showCalcAnswer}
+              onToggleRevealed={() => setShowCalcAnswer((p) => !p)}
+              toggleLabel="推导"
               onCopy={() => {
-                const subText = currentCase.subQuestions
-                  .map((sq) => `${sq.label} ${sq.prompt}\n${sq.sampleAnswer}`)
-                  .join('\n\n');
-                triggerCopy(`【案例分析 #${currentCase.id}】${currentCase.title}\n${currentCase.background}\n\n${subText}`);
+                triggerCopy(
+                  `【计算题 #${currentCalc.id}】${currentCalc.title}\n${currentCalc.question}\n\n底层直觉：${currentCalc.intuition}\n计算器提示：${currentCalc.calculatorTip}\n\n参考推导：\n${currentCalc.sampleAnswer}`
+                );
               }}
               isCopied={copied}
-              modeBadge="案例分析"
+              modeBadge="计算题"
+            />
+          </div>
+
+          <div className="flex-1 overflow-y-auto p-4 md:p-8 flex flex-col items-center">
+            <div className="book-stage w-full max-w-4xl my-auto">
+              <article className={`book-page ${bookTurnClass} w-full min-h-[320px] p-6 sm:p-9 flex flex-col justify-between gap-6`}>
+                <div className="book-marginalia flex flex-wrap items-center justify-between gap-2 text-xs text-stone-600 dark:text-stone-400">
+                  <div className="flex flex-wrap items-center gap-3">
+                    <span className="font-mono font-bold text-stone-800 dark:text-stone-200">
+                      计算题 #{currentCalc.id}
+                    </span>
+                    <span>{getChapterTitle(currentCalc.chapterId)}</span>
+                    <span className="font-mono font-bold text-amber-700 dark:text-amber-400">
+                      {currentCalc.totalPoints} 分 · 允许携带计算器
+                    </span>
+                  </div>
+                </div>
+
+                <div className="space-y-5">
+                  <div className="text-xs font-bold text-indigo-600 dark:text-indigo-400">
+                    {currentCalc.title}
+                  </div>
+                  <h3 className="text-[1.16em] font-bold text-slate-900 dark:text-white leading-relaxed">
+                    <span className="font-mono mr-1.5">{calcIdx + 1}.</span>
+                    <MathText text={currentCalc.question} />
+                  </h3>
+
+                  {/* Comprehension Intuition & Calculator Tip Panel */}
+                  <div className="space-y-2.5">
+                    <div className="flex items-center justify-between">
+                      <button
+                        type="button"
+                        onClick={() => setShowCalcIntuition((p) => !p)}
+                        className="inline-flex items-center gap-1.5 text-xs font-bold text-amber-700 dark:text-amber-300 hover:underline cursor-pointer"
+                      >
+                        <Lightbulb className="w-3.5 h-3.5" />
+                        <span>{showCalcIntuition ? '收起原理直觉与计算器防坑' : '查看原理直觉与计算器防坑'}</span>
+                      </button>
+                    </div>
+
+                    {showCalcIntuition && (
+                      <div className="grid grid-cols-1 gap-2.5 text-xs leading-relaxed">
+                        <div className="p-3.5 rounded-lg bg-amber-500/10 border border-amber-500/30 text-stone-800 dark:text-stone-200 space-y-1">
+                          <div className="font-bold text-amber-800 dark:text-amber-300 flex items-center gap-1.5">
+                            <Lightbulb className="w-3.5 h-3.5" />
+                            <span>底层逻辑直觉（先理解，拒绝死背公式）</span>
+                          </div>
+                          <div><MathText text={currentCalc.intuition} /></div>
+                        </div>
+
+                        <div className="p-3.5 rounded-lg bg-sky-500/10 border border-sky-500/30 text-stone-800 dark:text-stone-200 space-y-1">
+                          <div className="font-bold text-sky-800 dark:text-sky-300 flex items-center gap-1.5">
+                            <Calculator className="w-3.5 h-3.5" />
+                            <span>计算器按键步骤与防踩坑提示</span>
+                          </div>
+                          <div><MathText text={currentCalc.calculatorTip} /></div>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+
+                  {!showCalcAnswer ? (
+                    <button
+                      type="button"
+                      onClick={() => setShowCalcAnswer(true)}
+                      className="w-full py-4 border-y border-dashed border-stone-300/80 dark:border-stone-700/80 text-center cursor-pointer hover:bg-stone-50/40 dark:hover:bg-stone-800/30 transition"
+                    >
+                      <span className="text-sm text-stone-600 dark:text-stone-400 font-medium">
+                        展开分步计算推导与 13 分采分点
+                      </span>
+                    </button>
+                  ) : (
+                    <div className="space-y-5">
+                      <hr className="book-divider" />
+                      <MarkdownViewer content={currentCalc.sampleAnswer} />
+                      <hr className="book-divider" />
+                      <div className="space-y-2">
+                        <div className="text-xs font-bold text-amber-700 dark:text-amber-300">
+                          分步采分点（共 {currentCalc.totalPoints} 分）
+                        </div>
+                        <div className="divide-y divide-dashed divide-stone-300/70 dark:divide-stone-700/70">
+                          {currentCalc.rubricPoints.map((r, rIdx) => (
+                            <div key={rIdx} className="flex items-start justify-between gap-3 py-2 text-xs sm:text-sm">
+                              <span className="flex-1 text-stone-700 dark:text-stone-300">
+                                <span className="font-mono font-bold text-amber-600 mr-1.5">{rIdx + 1}.</span>
+                                <MathText text={r.point} />
+                              </span>
+                              <span className="shrink-0 font-mono font-bold text-amber-700 dark:text-amber-300">
+                                {r.score} 分
+                              </span>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                {renderCardFooter(currentCalc.chapterId)}
+              </article>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Tab 5: Comprehensive Analysis (15 pt, comprehension-first) */}
+      {activeTab === 'comp' && currentComp && (
+        <div className="flex-1 flex flex-col overflow-hidden">
+          <div className="px-3 pt-3 sm:px-5 sm:pt-4 shrink-0">
+            <ClayQuestionNav
+              key="comp"
+              currentIndex={compIdx}
+              totalFiltered={filteredComps.length}
+              onPrev={() => setCompIdx((p) => Math.max(0, p - 1))}
+              onNext={() => setCompIdx((p) => Math.min(Math.max(0, filteredComps.length - 1), p + 1))}
+              onJumpToIndex={(idx) => setCompIdx(idx)}
+              allItemIds={filteredComps.map((q) => q.id)}
+              completedItemIds={compMemorized}
+              starredItemIds={compStarred}
+              isMemorized={compMemorized.includes(currentComp.id)}
+              onToggleMemorized={() => onToggleCompMemorized(currentComp.id)}
+              actionLabel="掌握"
+              isStarred={compStarred.includes(currentComp.id)}
+              onToggleStar={() => onToggleCompStarred(currentComp.id)}
+              revealed={showCompAnswer}
+              onToggleRevealed={() => setShowCompAnswer((p) => !p)}
+              toggleLabel="解析"
+              onCopy={() => {
+                const subText = currentComp.subQuestions
+                  .map((sq) => `${sq.label} ${sq.prompt}\n${sq.sampleAnswer}`)
+                  .join('\n\n');
+                triggerCopy(
+                  `【综合分析题 #${currentComp.id}】${currentComp.title}\n${currentComp.background}\n\n审题切入视角：${currentComp.thinkingApproach}\n\n${subText}`
+                );
+              }}
+              isCopied={copied}
+              modeBadge="综合分析题"
             />
           </div>
 
@@ -1365,26 +1277,42 @@ export const PracticeCanvas: React.FC<PracticeCanvasProps> = ({
                 <div className="book-marginalia flex flex-wrap items-center justify-between gap-2 text-xs text-stone-600 dark:text-stone-400">
                   <div className="flex items-center gap-3">
                     <span className="font-mono font-bold text-stone-800 dark:text-stone-200">
-                      案例分析 #{currentCase.id}
+                      综合分析 #{currentComp.id}
                     </span>
-                    <span>{getChapterTitle(currentCase.chapterId)}</span>
+                    <span>{currentComp.chapterRange}</span>
                     <span className="font-mono font-bold text-amber-700 dark:text-amber-400">
-                      {currentCase.totalPoints} 分
+                      {currentComp.totalPoints} 分
                     </span>
                   </div>
                 </div>
 
                 <div className="space-y-5">
                   <h3 className="text-[1.2em] font-bold text-slate-900 dark:text-white leading-relaxed">
-                    {currentCase.title}
+                    {currentComp.title}
                   </h3>
 
                   <div className="p-4 rounded-lg bg-stone-100/70 dark:bg-stone-900/50 border border-stone-300/70 dark:border-stone-700/70 text-[0.98em] leading-relaxed text-slate-800 dark:text-slate-200">
-                    <MathText text={currentCase.background} />
+                    <MathText text={currentComp.background} />
+                  </div>
+
+                  <div>
+                    <button
+                      type="button"
+                      onClick={() => setShowCompApproach((p) => !p)}
+                      className="inline-flex items-center gap-1.5 text-xs font-bold text-indigo-700 dark:text-indigo-300 hover:underline cursor-pointer mb-2"
+                    >
+                      <Compass className="w-3.5 h-3.5" />
+                      <span>{showCompApproach ? '收起审题切入视角（重理解框架）' : '展开审题切入视角（重理解框架）'}</span>
+                    </button>
+                    {showCompApproach && (
+                      <div className="p-3.5 rounded-lg bg-indigo-500/10 border border-indigo-500/30 text-xs leading-relaxed text-stone-800 dark:text-stone-200">
+                        <MathText text={currentComp.thinkingApproach} />
+                      </div>
+                    )}
                   </div>
 
                   <div className="space-y-4">
-                    {currentCase.subQuestions.map((sq, sIdx) => (
+                    {currentComp.subQuestions.map((sq, sIdx) => (
                       <div
                         key={sIdx}
                         className="pb-4 border-b border-dashed border-stone-300/70 dark:border-stone-700/70 last:border-b-0 last:pb-0 space-y-3"
@@ -1396,7 +1324,7 @@ export const PracticeCanvas: React.FC<PracticeCanvasProps> = ({
                           <MathText text={sq.prompt} />
                         </div>
 
-                        {showCaseAnswer && (
+                        {showCompAnswer && (
                           <div className="pl-3 border-l-2 border-emerald-500/60 space-y-3">
                             <MarkdownViewer content={sq.sampleAnswer} />
                             <div className="space-y-1 pt-2 border-t border-dashed border-stone-300/60 dark:border-stone-700/60">
@@ -1416,115 +1344,20 @@ export const PracticeCanvas: React.FC<PracticeCanvasProps> = ({
                     ))}
                   </div>
 
-                  {!showCaseAnswer && (
+                  {!showCompAnswer && (
                     <button
                       type="button"
-                      onClick={() => setShowCaseAnswer(true)}
+                      onClick={() => setShowCompAnswer(true)}
                       className="w-full py-4 border-y border-dashed border-stone-300/80 dark:border-stone-700/80 text-center cursor-pointer hover:bg-stone-50/40 dark:hover:bg-stone-800/30 transition"
                     >
                       <span className="text-sm text-stone-600 dark:text-stone-400 font-medium">
-                        展开分步计算过程与采分点
+                        展开分问逻辑解析与 15 分采分点
                       </span>
                     </button>
                   )}
                 </div>
 
-                {renderCardFooter(currentCase.chapterId)}
-              </article>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Tab 6: Essays */}
-      {activeTab === 'essay' && currentEssay && (
-        <div className="flex-1 flex flex-col overflow-hidden">
-          <div className="px-3 pt-3 sm:px-5 sm:pt-4 shrink-0">
-            <ClayQuestionNav
-              key="essay"
-              currentIndex={essayIdx}
-              totalFiltered={filteredEssays.length}
-              onPrev={() => setEssayIdx((p) => Math.max(0, p - 1))}
-              onNext={() => setEssayIdx((p) => Math.min(Math.max(0, filteredEssays.length - 1), p + 1))}
-              onJumpToIndex={(idx) => setEssayIdx(idx)}
-              allItemIds={filteredEssays.map((q) => q.id)}
-              completedItemIds={essayMemorized}
-              starredItemIds={essayStarred}
-              isMemorized={essayMemorized.includes(currentEssay.id)}
-              onToggleMemorized={() => onToggleEssayMemorized(currentEssay.id)}
-              actionLabel="掌握"
-              isStarred={essayStarred.includes(currentEssay.id)}
-              onToggleStar={() => onToggleEssayStarred(currentEssay.id)}
-              revealed={showEssayAnswer}
-              onToggleRevealed={() => setShowEssayAnswer((p) => !p)}
-              toggleLabel="提纲"
-              onCopy={() => {
-                triggerCopy(`【论述题 #${currentEssay.id}】${currentEssay.title}\n${currentEssay.question}\n\n${currentEssay.sampleAnswer}`);
-              }}
-              isCopied={copied}
-              modeBadge="论述题"
-            />
-          </div>
-
-          <div className="flex-1 overflow-y-auto p-4 md:p-8 flex flex-col items-center">
-            <div className="book-stage w-full max-w-4xl my-auto">
-              <article className={`book-page ${bookTurnClass} w-full min-h-[320px] p-6 sm:p-9 flex flex-col justify-between gap-6`}>
-                <div className="book-marginalia flex flex-wrap items-center justify-between gap-2 text-xs text-stone-600 dark:text-stone-400">
-                  <div className="flex items-center gap-3">
-                    <span className="font-mono font-bold text-stone-800 dark:text-stone-200">
-                      论述题 #{currentEssay.id}
-                    </span>
-                    <span>{currentEssay.chapterRange}</span>
-                    <span className="font-mono font-bold text-amber-700 dark:text-amber-400">
-                      {currentEssay.totalPoints} 分
-                    </span>
-                  </div>
-                </div>
-
-                <div className="space-y-5">
-                  <div className="text-xs font-bold text-indigo-600 dark:text-indigo-400">
-                    {currentEssay.title}
-                  </div>
-                  <h3 className="text-[1.18em] font-bold text-slate-900 dark:text-white leading-relaxed">
-                    <span className="font-mono mr-1.5">{essayIdx + 1}.</span>
-                    <MathText text={currentEssay.question} />
-                  </h3>
-
-                  {!showEssayAnswer ? (
-                    <button
-                      type="button"
-                      onClick={() => setShowEssayAnswer(true)}
-                      className="w-full py-4 border-y border-dashed border-stone-300/80 dark:border-stone-700/80 text-center cursor-pointer hover:bg-stone-50/40 dark:hover:bg-stone-800/30 transition"
-                    >
-                      <span className="text-sm text-stone-600 dark:text-stone-400 font-medium">
-                        展开参考论述框架与四维评分标准
-                      </span>
-                    </button>
-                  ) : (
-                    <div className="space-y-5">
-                      <hr className="book-divider" />
-                      <MarkdownViewer content={currentEssay.sampleAnswer} />
-                      <hr className="book-divider" />
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                        {(['theory', 'mechanism', 'practice', 'conclusion'] as const).map((dim, idx) => {
-                          const labels = ['一、理论基础', '二、作用机制', '三、实证与联系', '四、结论与对策'];
-                          const d = currentEssay.rubric[dim];
-                          return (
-                            <div key={dim} className="p-3 rounded-lg border border-stone-300/70 dark:border-stone-700/70 space-y-1">
-                              <div className="flex items-center justify-between font-bold text-amber-700 dark:text-amber-300">
-                                <span>{labels[idx]}</span>
-                                <span className="font-mono">{d.score} 分</span>
-                              </div>
-                              <div className="text-stone-600 dark:text-stone-300 leading-relaxed">{d.desc}</div>
-                            </div>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  )}
-                </div>
-
-                {renderCardFooter(currentEssay.chapterId || 7, currentEssay.chapterRange)}
+                {renderCardFooter(currentComp.chapterId, currentComp.chapterRange)}
               </article>
             </div>
           </div>

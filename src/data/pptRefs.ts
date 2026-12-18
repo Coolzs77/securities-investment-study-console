@@ -81,9 +81,9 @@ export const HOMEWORK_PPT_REFS: Record<number, string> = {
   9: '课件c4_p11-12',
   10: '讲义p19-22',
   11: '课件c5_p20-49',
-  12: '讲义p5,7,32',
-  13: '讲义p25-26,32',
-  14: '讲义p12,15,33',
+  12: '课件c6_p48',
+  13: '课件c3_p20-46',
+  14: '讲义p12-15 / 课件c7-c8',
 };
 
 export function stripTrailingPptTag(text: string): string {

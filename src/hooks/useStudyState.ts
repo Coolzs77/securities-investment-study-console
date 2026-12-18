@@ -2,24 +2,23 @@ import { useState, useEffect, useCallback } from 'react';
 import { UserMasteryState, ExamRecord } from '../data/types';
 import { syncService } from '../services/syncService';
 
-const STORAGE_KEY = 'sec_inv_study_state_v1';
+const STORAGE_KEY = 'sec_inv_study_state_v2';
+const LEGACY_STORAGE_KEY = 'sec_inv_study_state_v1';
 
 const defaultState: UserMasteryState = {
   memorized: [],
   starred: [],
   homeworkCompleted: [],
-  termMemorized: [],
-  termStarred: [],
   choiceMemorized: [],
   choiceStarred: [],
-  multiChoiceMemorized: [],
-  multiChoiceStarred: [],
+  tfMemorized: [],
+  tfStarred: [],
   shortMemorized: [],
   shortStarred: [],
-  caseMemorized: [],
-  caseStarred: [],
-  essayMemorized: [],
-  essayStarred: [],
+  calcMemorized: [],
+  calcStarred: [],
+  compMemorized: [],
+  compStarred: [],
   examHistory: [],
 };
 
@@ -29,18 +28,16 @@ function normalizeState(parsed: Partial<UserMasteryState> | null | undefined): U
     memorized: Array.isArray(parsed.memorized) ? parsed.memorized : [],
     starred: Array.isArray(parsed.starred) ? parsed.starred : [],
     homeworkCompleted: Array.isArray(parsed.homeworkCompleted) ? parsed.homeworkCompleted : [],
-    termMemorized: Array.isArray(parsed.termMemorized) ? parsed.termMemorized : [],
-    termStarred: Array.isArray(parsed.termStarred) ? parsed.termStarred : [],
     choiceMemorized: Array.isArray(parsed.choiceMemorized) ? parsed.choiceMemorized : [],
     choiceStarred: Array.isArray(parsed.choiceStarred) ? parsed.choiceStarred : [],
-    multiChoiceMemorized: Array.isArray(parsed.multiChoiceMemorized) ? parsed.multiChoiceMemorized : [],
-    multiChoiceStarred: Array.isArray(parsed.multiChoiceStarred) ? parsed.multiChoiceStarred : [],
+    tfMemorized: Array.isArray(parsed.tfMemorized) ? parsed.tfMemorized : [],
+    tfStarred: Array.isArray(parsed.tfStarred) ? parsed.tfStarred : [],
     shortMemorized: Array.isArray(parsed.shortMemorized) ? parsed.shortMemorized : [],
     shortStarred: Array.isArray(parsed.shortStarred) ? parsed.shortStarred : [],
-    caseMemorized: Array.isArray(parsed.caseMemorized) ? parsed.caseMemorized : [],
-    caseStarred: Array.isArray(parsed.caseStarred) ? parsed.caseStarred : [],
-    essayMemorized: Array.isArray(parsed.essayMemorized) ? parsed.essayMemorized : [],
-    essayStarred: Array.isArray(parsed.essayStarred) ? parsed.essayStarred : [],
+    calcMemorized: Array.isArray(parsed.calcMemorized) ? parsed.calcMemorized : [],
+    calcStarred: Array.isArray(parsed.calcStarred) ? parsed.calcStarred : [],
+    compMemorized: Array.isArray(parsed.compMemorized) ? parsed.compMemorized : [],
+    compStarred: Array.isArray(parsed.compStarred) ? parsed.compStarred : [],
     examHistory: Array.isArray(parsed.examHistory) ? parsed.examHistory : [],
   };
 }
@@ -52,13 +49,26 @@ export function useStudyState() {
       if (stored) {
         return normalizeState(JSON.parse(stored));
       }
+      // Migrate core recitation & homework progress from v1 if present
+      const legacy = localStorage.getItem(LEGACY_STORAGE_KEY);
+      if (legacy) {
+        const parsedLegacy = JSON.parse(legacy);
+        return normalizeState({
+          memorized: parsedLegacy?.memorized,
+          starred: parsedLegacy?.starred,
+          homeworkCompleted: parsedLegacy?.homeworkCompleted,
+          choiceMemorized: parsedLegacy?.choiceMemorized,
+          choiceStarred: parsedLegacy?.choiceStarred,
+          shortMemorized: parsedLegacy?.shortMemorized,
+          shortStarred: parsedLegacy?.shortStarred,
+        });
+      }
     } catch (e) {
       console.error('Failed to load study state:', e);
     }
     return defaultState;
   });
 
-  // Save to localStorage & trigger sync on change
   useEffect(() => {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
@@ -69,7 +79,6 @@ export function useStudyState() {
     }
   }, [state]);
 
-  // Listen for BroadcastChannel updates from other tabs
   useEffect(() => {
     syncService.registerExternalUpdateHandler((incoming) => {
       setState((prev) => ({
@@ -84,9 +93,7 @@ export function useStudyState() {
       const isMem = prev.memorized.includes(id);
       return {
         ...prev,
-        memorized: isMem
-          ? prev.memorized.filter((item) => item !== id)
-          : [...prev.memorized, id],
+        memorized: isMem ? prev.memorized.filter((item) => item !== id) : [...prev.memorized, id],
       };
     });
   }, []);
@@ -96,9 +103,7 @@ export function useStudyState() {
       const isStar = prev.starred.includes(id);
       return {
         ...prev,
-        starred: isStar
-          ? prev.starred.filter((item) => item !== id)
-          : [...prev.starred, id],
+        starred: isStar ? prev.starred.filter((item) => item !== id) : [...prev.starred, id],
       };
     });
   }, []);
@@ -115,32 +120,19 @@ export function useStudyState() {
     });
   }, []);
 
-  const toggleTermMemorized = useCallback((id: number) => {
-    setState((prev) => {
-      const isDone = prev.termMemorized.includes(id);
-      return {
-        ...prev,
-        termMemorized: isDone
-          ? prev.termMemorized.filter((item) => item !== id)
-          : [...prev.termMemorized, id],
-      };
-    });
-  }, []);
-
   const toggleIdInField = useCallback(
     (
       field:
-        | 'termStarred'
         | 'choiceMemorized'
         | 'choiceStarred'
-        | 'multiChoiceMemorized'
-        | 'multiChoiceStarred'
+        | 'tfMemorized'
+        | 'tfStarred'
         | 'shortMemorized'
         | 'shortStarred'
-        | 'caseMemorized'
-        | 'caseStarred'
-        | 'essayMemorized'
-        | 'essayStarred',
+        | 'calcMemorized'
+        | 'calcStarred'
+        | 'compMemorized'
+        | 'compStarred',
       id: number
     ) => {
       setState((prev) => {
@@ -155,17 +147,16 @@ export function useStudyState() {
     []
   );
 
-  const toggleTermStarred = useCallback((id: number) => toggleIdInField('termStarred', id), [toggleIdInField]);
   const toggleChoiceMemorized = useCallback((id: number) => toggleIdInField('choiceMemorized', id), [toggleIdInField]);
   const toggleChoiceStarred = useCallback((id: number) => toggleIdInField('choiceStarred', id), [toggleIdInField]);
-  const toggleMultiChoiceMemorized = useCallback((id: number) => toggleIdInField('multiChoiceMemorized', id), [toggleIdInField]);
-  const toggleMultiChoiceStarred = useCallback((id: number) => toggleIdInField('multiChoiceStarred', id), [toggleIdInField]);
+  const toggleTfMemorized = useCallback((id: number) => toggleIdInField('tfMemorized', id), [toggleIdInField]);
+  const toggleTfStarred = useCallback((id: number) => toggleIdInField('tfStarred', id), [toggleIdInField]);
   const toggleShortMemorized = useCallback((id: number) => toggleIdInField('shortMemorized', id), [toggleIdInField]);
   const toggleShortStarred = useCallback((id: number) => toggleIdInField('shortStarred', id), [toggleIdInField]);
-  const toggleCaseMemorized = useCallback((id: number) => toggleIdInField('caseMemorized', id), [toggleIdInField]);
-  const toggleCaseStarred = useCallback((id: number) => toggleIdInField('caseStarred', id), [toggleIdInField]);
-  const toggleEssayMemorized = useCallback((id: number) => toggleIdInField('essayMemorized', id), [toggleIdInField]);
-  const toggleEssayStarred = useCallback((id: number) => toggleIdInField('essayStarred', id), [toggleIdInField]);
+  const toggleCalcMemorized = useCallback((id: number) => toggleIdInField('calcMemorized', id), [toggleIdInField]);
+  const toggleCalcStarred = useCallback((id: number) => toggleIdInField('calcStarred', id), [toggleIdInField]);
+  const toggleCompMemorized = useCallback((id: number) => toggleIdInField('compMemorized', id), [toggleIdInField]);
+  const toggleCompStarred = useCallback((id: number) => toggleIdInField('compStarred', id), [toggleIdInField]);
 
   const addExamRecord = useCallback((record: ExamRecord) => {
     setState((prev) => ({
@@ -187,18 +178,16 @@ export function useStudyState() {
     toggleMemorized,
     toggleStarred,
     toggleHomeworkCompleted,
-    toggleTermMemorized,
-    toggleTermStarred,
     toggleChoiceMemorized,
     toggleChoiceStarred,
-    toggleMultiChoiceMemorized,
-    toggleMultiChoiceStarred,
+    toggleTfMemorized,
+    toggleTfStarred,
     toggleShortMemorized,
     toggleShortStarred,
-    toggleCaseMemorized,
-    toggleCaseStarred,
-    toggleEssayMemorized,
-    toggleEssayStarred,
+    toggleCalcMemorized,
+    toggleCalcStarred,
+    toggleCompMemorized,
+    toggleCompStarred,
     addExamRecord,
     importState,
     resetAllProgress,

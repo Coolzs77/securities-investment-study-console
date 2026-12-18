@@ -1,22 +1,20 @@
-// 《证券投资学》专项题库与模拟组卷聚合导出模块
+// 《证券投资学》专项题库与模拟组卷聚合导出模块（最新5大题型）
 import * as examData from './examData';
 export * from './examData';
 
-export const termsBank = examData.terminologyList;
 export const singleChoiceBank = examData.singleChoiceQuestions;
-export const multipleChoiceBank = examData.multipleChoiceQuestions;
+export const trueFalseBank = examData.trueFalseQuestions;
 export const shortAnswerBank = examData.shortAnswerQuestions;
-export const caseAnalysisBank = examData.caseAnalysisQuestions;
-export const essayBank = examData.essayQuestions;
+export const calculationBank = examData.calculationQuestions;
+export const comprehensiveBank = examData.comprehensiveQuestions;
 export const generateExamPaper = examData.generateMockExamPaper;
 
 export const examQuestionBank = {
-  terms: examData.terminologyList,
   singleChoices: examData.singleChoiceQuestions,
-  multipleChoices: examData.multipleChoiceQuestions,
+  trueFalse: examData.trueFalseQuestions,
   shortAnswers: examData.shortAnswerQuestions,
-  caseAnalyses: examData.caseAnalysisQuestions,
-  essays: examData.essayQuestions,
+  calculations: examData.calculationQuestions,
+  comprehensive: examData.comprehensiveQuestions,
 };
 
 export default examData;

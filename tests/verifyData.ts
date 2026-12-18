@@ -2,12 +2,11 @@ import { chaptersMeta } from '../src/data/chapters';
 import { recitationQuestions } from '../src/data/recitation';
 import { homeworkQuestions } from '../src/data/homework';
 import {
-  terminologyList,
   singleChoiceQuestions,
-  multipleChoiceQuestions,
+  trueFalseQuestions,
   shortAnswerQuestions,
-  caseAnalysisQuestions,
-  essayQuestions,
+  calculationQuestions,
+  comprehensiveQuestions,
   generateMockExamPaper,
 } from '../src/data/examData';
 
@@ -22,10 +21,10 @@ function assert(cond: boolean, msg: string) {
   }
 }
 
-console.log('=== Verify 《证券投资学》 Data Integrity ===');
+console.log('=== Verify 《证券投资学》 Data Integrity (New 100-pt Blueprint) ===');
 
 assert(chaptersMeta.length === 8, `8 chapters defined (got ${chaptersMeta.length})`);
-assert(recitationQuestions.length >= 60, `Recitation questions count >= 60 (got ${recitationQuestions.length})`);
+assert(recitationQuestions.length === 67, `Recitation questions count === 67 (got ${recitationQuestions.length})`);
 
 recitationQuestions.forEach((q, idx) => {
   if (q.id !== idx + 1) {
@@ -38,29 +37,36 @@ const chSum = chaptersMeta.reduce((s, c) => s + c.totalQuestions, 0);
 assert(chSum === recitationQuestions.length, `Chapter sums (${chSum}) === recitationQuestions.length (${recitationQuestions.length})`);
 
 const ch6Hw = homeworkQuestions.filter((h) => h.chapterId === 6).length;
-assert(homeworkQuestions.length >= 12 && ch6Hw >= 6, `Case & Valuation Study bank (${homeworkQuestions.length} items) heavily covers Ch6 (${ch6Hw} items)`);
+assert(homeworkQuestions.length === 14 && ch6Hw === 8, `Case & Valuation Study bank (${homeworkQuestions.length} items) heavily covers Ch6 (${ch6Hw} items)`);
 
-assert(terminologyList.length === 38, `All 38 terminology items from Handout P27-P28 present (got ${terminologyList.length})`);
 assert(singleChoiceQuestions.length === 50, `Single choice count === 50 (got ${singleChoiceQuestions.length})`);
-assert(multipleChoiceQuestions.length === 30, `Multiple choice count === 30 (got ${multipleChoiceQuestions.length})`);
+assert(trueFalseQuestions.length === 40, `True/False count === 40 (got ${trueFalseQuestions.length})`);
 assert(shortAnswerQuestions.length === 20, `Short answer count === 20 (got ${shortAnswerQuestions.length})`);
-assert(caseAnalysisQuestions.length === 6, `Case analysis count === 6 (got ${caseAnalysisQuestions.length})`);
-assert(essayQuestions.length === 6, `Essay count === 6 (got ${essayQuestions.length})`);
+assert(calculationQuestions.length === 12, `Calculation count === 12 (got ${calculationQuestions.length})`);
+assert(comprehensiveQuestions.length === 8, `Comprehensive analysis count === 8 (got ${comprehensiveQuestions.length})`);
 
-for (const mode of ['2022-core', 'random'] as const) {
+for (const mode of ['core', 'random'] as const) {
   const paper = generateMockExamPaper(mode);
   const singlePts = paper.singleChoices.reduce((s, q) => s + q.points, 0);
-  const multiPts = paper.multipleChoices.reduce((s, q) => s + q.points, 0);
+  const tfPts = paper.trueFalse.reduce((s, q) => s + q.points, 0);
   const shortPts = paper.shortAnswers.reduce((s, q) => s + q.totalPoints, 0);
-  const casePts = paper.caseAnalysis.totalPoints;
-  const essayPts = paper.essay.totalPoints;
-  const total = singlePts + multiPts + shortPts + casePts + essayPts;
+  const calcPts = paper.calculations.reduce((s, q) => s + q.totalPoints, 0);
+  const compPts = paper.comprehensive.totalPoints;
+  const total = singlePts + tfPts + shortPts + calcPts + compPts;
   assert(
     paper.singleChoices.length === 20 &&
-      paper.multipleChoices.length === 10 &&
-      paper.shortAnswers.length === 5 &&
-      total === 100,
-    `Mock exam (${mode}): 20*1 + 10*2 + 5*5 + 1*25 + 1*10 = ${total} pts`
+      singlePts === 30 &&
+      paper.trueFalse.length === 10 &&
+      tfPts === 15 &&
+      paper.shortAnswers.length === 2 &&
+      shortPts === 14 &&
+      paper.calculations.length === 2 &&
+      calcPts === 26 &&
+      Boolean(paper.comprehensive) &&
+      compPts === 15 &&
+      total === 100 &&
+      paper.totalPoints === 100,
+    `Mock exam (${mode}): 20*1.5(${singlePts}) + 10*1.5(${tfPts}) + 2*7(${shortPts}) + 2*13(${calcPts}) + 1*15(${compPts}) = ${total} pts`
   );
 }
 

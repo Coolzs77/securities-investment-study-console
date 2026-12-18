@@ -27,14 +27,15 @@ const SyncModal = lazy(() =>
 import { chaptersMeta } from './data/chapters';
 import { recitationQuestions } from './data/recitation';
 import { homeworkQuestions } from './data/homework';
-import { terminologyList } from './data/terminology';
 import {
   singleChoiceQuestions,
-  multipleChoiceQuestions,
+  trueFalseQuestions,
   shortAnswerQuestions,
-  caseAnalysisQuestions,
-  essayQuestions,
+  calculationQuestions,
+  comprehensiveQuestions,
 } from './data/examData';
+
+const VALID_TABS = new Set(['choice', 'tf', 'short', 'calc', 'comp']);
 
 export function App() {
   const {
@@ -42,18 +43,16 @@ export function App() {
     toggleMemorized,
     toggleStarred,
     toggleHomeworkCompleted,
-    toggleTermMemorized,
-    toggleTermStarred,
     toggleChoiceMemorized,
     toggleChoiceStarred,
-    toggleMultiChoiceMemorized,
-    toggleMultiChoiceStarred,
+    toggleTfMemorized,
+    toggleTfStarred,
     toggleShortMemorized,
     toggleShortStarred,
-    toggleCaseMemorized,
-    toggleCaseStarred,
-    toggleEssayMemorized,
-    toggleEssayStarred,
+    toggleCalcMemorized,
+    toggleCalcStarred,
+    toggleCompMemorized,
+    toggleCompStarred,
     addExamRecord,
     importState,
   } = useStudyState();
@@ -75,20 +74,17 @@ export function App() {
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [activeFilter, setActiveFilter] = useState<'all' | 'memorized' | 'unmemorized' | 'starred'>('all');
   const [homeworkFilter, setHomeworkFilter] = useState<'all' | 'completed' | 'uncompleted' | 'starred'>('all');
-  const [practiceTab, setPracticeTab] = useState<'choice' | 'multi' | 'terms' | 'short' | 'case' | 'essay'>(
-    initialNavState.practiceTab || 'choice'
+  const [practiceTab, setPracticeTab] = useState<'choice' | 'tf' | 'short' | 'calc' | 'comp'>(
+    VALID_TABS.has(initialNavState.practiceTab) ? initialNavState.practiceTab : 'choice'
   );
 
   const [recitationIndex, setRecitationIndex] = useState<number>(initialNavState.recitationIndex || 0);
   const [homeworkIndex, setHomeworkIndex] = useState<number>(initialNavState.homeworkIndex || 0);
-  const [practiceTermIndex, setPracticeTermIndex] = useState<number>(initialNavState.practiceTermIndex || 0);
   const [practiceChoiceIndex, setPracticeChoiceIndex] = useState<number>(initialNavState.practiceChoiceIndex || 0);
-  const [practiceMultiChoiceIndex, setPracticeMultiChoiceIndex] = useState<number>(
-    initialNavState.practiceMultiChoiceIndex || 0
-  );
+  const [practiceTfIndex, setPracticeTfIndex] = useState<number>(initialNavState.practiceTfIndex || 0);
   const [practiceShortIndex, setPracticeShortIndex] = useState<number>(initialNavState.practiceShortIndex || 0);
-  const [practiceCaseIndex, setPracticeCaseIndex] = useState<number>(initialNavState.practiceCaseIndex || 0);
-  const [practiceEssayIndex, setPracticeEssayIndex] = useState<number>(initialNavState.practiceEssayIndex || 0);
+  const [practiceCalcIndex, setPracticeCalcIndex] = useState<number>(initialNavState.practiceCalcIndex || 0);
+  const [practiceCompIndex, setPracticeCompIndex] = useState<number>(initialNavState.practiceCompIndex || 0);
 
   useEffect(() => {
     try {
@@ -100,12 +96,11 @@ export function App() {
           practiceTab,
           recitationIndex,
           homeworkIndex,
-          practiceTermIndex,
           practiceChoiceIndex,
-          practiceMultiChoiceIndex,
+          practiceTfIndex,
           practiceShortIndex,
-          practiceCaseIndex,
-          practiceEssayIndex,
+          practiceCalcIndex,
+          practiceCompIndex,
         })
       );
     } catch {
@@ -117,12 +112,11 @@ export function App() {
     practiceTab,
     recitationIndex,
     homeworkIndex,
-    practiceTermIndex,
     practiceChoiceIndex,
-    practiceMultiChoiceIndex,
+    practiceTfIndex,
     practiceShortIndex,
-    practiceCaseIndex,
-    practiceEssayIndex,
+    practiceCalcIndex,
+    practiceCompIndex,
   ]);
 
   const [syncModalOpen, setSyncModalOpen] = useState<boolean>(false);
@@ -355,57 +349,10 @@ export function App() {
     setRecitationIndex(secIdx !== -1 ? secIdx : 0);
   }, []);
 
-  const handleJumpToPracticeTerm = useCallback((termId: number) => {
-    setCurrentMode('practice');
-    setPracticeTab('terms');
-    const idx = terminologyList.findIndex((t) => t.id === termId);
-    if (idx !== -1) setPracticeTermIndex(idx);
-  }, []);
-
   const safeRecitationIndex = Math.min(Math.max(0, recitationIndex), Math.max(0, filteredRecitationQuestions.length - 1));
   const safeHomeworkIndex = Math.min(Math.max(0, homeworkIndex), Math.max(0, filteredHomeworkQuestions.length - 1));
   const currentRecitationQ = filteredRecitationQuestions[safeRecitationIndex];
   const currentHomeworkQ = filteredHomeworkQuestions[safeHomeworkIndex];
-  const currentTerm = terminologyList[practiceTermIndex] || terminologyList[0];
-
-  const currentQuestionText = useMemo(() => {
-    if (currentMode === 'recitation' && currentRecitationQ) {
-      return `${currentRecitationQ.title}\n${currentRecitationQ.content}`;
-    }
-    if (currentMode === 'homework' && currentHomeworkQ) {
-      return `${currentHomeworkQ.question}\n${currentHomeworkQ.answer}`;
-    }
-    if (currentMode === 'practice') {
-      if (practiceTab === 'terms' && currentTerm) return `${currentTerm.term}\n${currentTerm.definition}`;
-      if (practiceTab === 'choice' && singleChoiceQuestions[practiceChoiceIndex]) {
-        return singleChoiceQuestions[practiceChoiceIndex].stem;
-      }
-      if (practiceTab === 'multi' && multipleChoiceQuestions[practiceMultiChoiceIndex]) {
-        return multipleChoiceQuestions[practiceMultiChoiceIndex].stem;
-      }
-      if (practiceTab === 'short' && shortAnswerQuestions[practiceShortIndex]) {
-        return shortAnswerQuestions[practiceShortIndex].question;
-      }
-      if (practiceTab === 'case' && caseAnalysisQuestions[practiceCaseIndex]) {
-        return caseAnalysisQuestions[practiceCaseIndex].background;
-      }
-      if (practiceTab === 'essay' && essayQuestions[practiceEssayIndex]) {
-        return essayQuestions[practiceEssayIndex].question;
-      }
-    }
-    return '';
-  }, [
-    currentMode,
-    currentRecitationQ,
-    currentHomeworkQ,
-    practiceTab,
-    currentTerm,
-    practiceChoiceIndex,
-    practiceMultiChoiceIndex,
-    practiceShortIndex,
-    practiceCaseIndex,
-    practiceEssayIndex,
-  ]);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -437,46 +384,36 @@ export function App() {
     homeworkCompletedList: state.homeworkCompleted,
     selectedHomeworkChapter: selectedChapterId,
     onSelectHomeworkChapter: handleSelectChapter,
-    terminologyList,
-    currentTermId: currentTerm?.id || 1,
-    onSelectTermId: (termId: number) => {
-      const tIdx = terminologyList.findIndex((t) => t.id === termId);
-      if (tIdx !== -1) setPracticeTermIndex(tIdx);
-    },
-    termMemorizedList: state.termMemorized,
-    termStarredList: state.termStarred || [],
     choiceMemorizedList: state.choiceMemorized || [],
     choiceStarredList: state.choiceStarred || [],
-    multiChoiceMemorizedList: state.multiChoiceMemorized || [],
-    multiChoiceStarredList: state.multiChoiceStarred || [],
+    tfMemorizedList: state.tfMemorized || [],
+    tfStarredList: state.tfStarred || [],
     shortMemorizedList: state.shortMemorized || [],
     shortStarredList: state.shortStarred || [],
-    caseMemorizedList: state.caseMemorized || [],
-    caseStarredList: state.caseStarred || [],
-    essayMemorizedList: state.essayMemorized || [],
-    essayStarredList: state.essayStarred || [],
+    calcMemorizedList: state.calcMemorized || [],
+    calcStarredList: state.calcStarred || [],
+    compMemorizedList: state.compMemorized || [],
+    compStarredList: state.compStarred || [],
     practiceTab,
     choiceCount: singleChoiceQuestions.length,
-    multiChoiceCount: multipleChoiceQuestions.length,
+    tfCount: trueFalseQuestions.length,
     shortCount: shortAnswerQuestions.length,
-    caseCount: caseAnalysisQuestions.length,
-    essayCount: essayQuestions.length,
+    calcCount: calculationQuestions.length,
+    compCount: comprehensiveQuestions.length,
     currentChoiceIndex: practiceChoiceIndex,
     onSelectChoiceIndex: setPracticeChoiceIndex,
-    currentMultiChoiceIndex: practiceMultiChoiceIndex,
-    onSelectMultiChoiceIndex: setPracticeMultiChoiceIndex,
+    currentTfIndex: practiceTfIndex,
+    onSelectTfIndex: setPracticeTfIndex,
     currentShortIndex: practiceShortIndex,
     onSelectShortIndex: setPracticeShortIndex,
-    currentCaseIndex: practiceCaseIndex,
-    onSelectCaseIndex: setPracticeCaseIndex,
-    currentEssayIndex: practiceEssayIndex,
-    onSelectEssayIndex: setPracticeEssayIndex,
+    currentCalcIndex: practiceCalcIndex,
+    onSelectCalcIndex: setPracticeCalcIndex,
+    currentCompIndex: practiceCompIndex,
+    onSelectCompIndex: setPracticeCompIndex,
     currentChapterId:
       currentMode === 'homework' ? currentHomeworkQ?.chapterId || 6 : currentRecitationQ?.chapterId || 1,
     currentSectionId: currentRecitationQ?.sectionId,
-    currentQuestionText,
     onSelectSection: handleJumpToSection,
-    onJumpToPracticeTerm: handleJumpToPracticeTerm,
     isCollapsed: rightSidebarCollapsed,
     onToggleCollapse: toggleRightSidebarCollapsed,
     chapters: chaptersMeta,
@@ -636,48 +573,41 @@ export function App() {
               }
             >
               <PracticeCanvas
-                terms={terminologyList}
-                currentTermIndex={practiceTermIndex}
-                onJumpToTermIndex={setPracticeTermIndex}
                 singleChoices={singleChoiceQuestions}
                 currentChoiceIndex={practiceChoiceIndex}
                 onJumpToChoiceIndex={setPracticeChoiceIndex}
-                multipleChoices={multipleChoiceQuestions}
-                currentMultiChoiceIndex={practiceMultiChoiceIndex}
-                onJumpToMultiChoiceIndex={setPracticeMultiChoiceIndex}
+                trueFalseList={trueFalseQuestions}
+                currentTfIndex={practiceTfIndex}
+                onJumpToTfIndex={setPracticeTfIndex}
                 shortAnswers={shortAnswerQuestions}
                 currentShortIndex={practiceShortIndex}
                 onJumpToShortIndex={setPracticeShortIndex}
-                caseAnalyses={caseAnalysisQuestions}
-                currentCaseIndex={practiceCaseIndex}
-                onJumpToCaseIndex={setPracticeCaseIndex}
-                essays={essayQuestions}
-                currentEssayIndex={practiceEssayIndex}
-                onJumpToEssayIndex={setPracticeEssayIndex}
-                termMemorized={state.termMemorized}
-                onToggleTermMemorized={toggleTermMemorized}
-                termStarred={state.termStarred || []}
-                onToggleTermStarred={toggleTermStarred}
+                calculations={calculationQuestions}
+                currentCalcIndex={practiceCalcIndex}
+                onJumpToCalcIndex={setPracticeCalcIndex}
+                comprehensiveList={comprehensiveQuestions}
+                currentCompIndex={practiceCompIndex}
+                onJumpToCompIndex={setPracticeCompIndex}
                 choiceMemorized={state.choiceMemorized || []}
                 onToggleChoiceMemorized={toggleChoiceMemorized}
                 choiceStarred={state.choiceStarred || []}
                 onToggleChoiceStarred={toggleChoiceStarred}
-                multiChoiceMemorized={state.multiChoiceMemorized || []}
-                onToggleMultiChoiceMemorized={toggleMultiChoiceMemorized}
-                multiChoiceStarred={state.multiChoiceStarred || []}
-                onToggleMultiChoiceStarred={toggleMultiChoiceStarred}
+                tfMemorized={state.tfMemorized || []}
+                onToggleTfMemorized={toggleTfMemorized}
+                tfStarred={state.tfStarred || []}
+                onToggleTfStarred={toggleTfStarred}
                 shortMemorized={state.shortMemorized || []}
                 onToggleShortMemorized={toggleShortMemorized}
                 shortStarred={state.shortStarred || []}
                 onToggleShortStarred={toggleShortStarred}
-                caseMemorized={state.caseMemorized || []}
-                onToggleCaseMemorized={toggleCaseMemorized}
-                caseStarred={state.caseStarred || []}
-                onToggleCaseStarred={toggleCaseStarred}
-                essayMemorized={state.essayMemorized || []}
-                onToggleEssayMemorized={toggleEssayMemorized}
-                essayStarred={state.essayStarred || []}
-                onToggleEssayStarred={toggleEssayStarred}
+                calcMemorized={state.calcMemorized || []}
+                onToggleCalcMemorized={toggleCalcMemorized}
+                calcStarred={state.calcStarred || []}
+                onToggleCalcStarred={toggleCalcStarred}
+                compMemorized={state.compMemorized || []}
+                onToggleCompMemorized={toggleCompMemorized}
+                compStarred={state.compStarred || []}
+                onToggleCompStarred={toggleCompStarred}
                 activePracticeTab={practiceTab}
                 onPracticeTabChange={setPracticeTab}
                 searchQuery={searchQuery}
@@ -695,10 +625,10 @@ export function App() {
             >
               <MockExamCanvas
                 singleChoicesBank={singleChoiceQuestions}
-                multipleChoicesBank={multipleChoiceQuestions}
+                trueFalseBank={trueFalseQuestions}
                 shortAnswersBank={shortAnswerQuestions}
-                caseAnalysesBank={caseAnalysisQuestions}
-                essaysBank={essayQuestions}
+                calculationsBank={calculationQuestions}
+                comprehensiveBank={comprehensiveQuestions}
                 onFinishExam={addExamRecord}
               />
             </Suspense>
