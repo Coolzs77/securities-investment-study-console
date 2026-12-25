@@ -13,6 +13,14 @@ import { ChapterMeta } from '../data/types';
 
 export type AppMode = 'recitation' | 'homework' | 'practice' | 'mock-exam';
 
+export interface LeftSidebarPracticeProgress {
+  tabLabel: string;
+  isObjectiveTab?: boolean;
+  items: { id: number; chapterId?: number; chapterRange?: string }[];
+  completedIds: number[];
+  wrongIds?: number[];
+}
+
 interface LeftSidebarProps {
   currentMode: AppMode;
   onSelectMode: (mode: AppMode) => void;
@@ -23,12 +31,25 @@ interface LeftSidebarProps {
   recitationQuestions: { id: number; chapterId: number }[];
   homeworkCompleted: number[];
   homeworkQuestions: { id: number; chapterId: number }[];
+  practiceProgress?: LeftSidebarPracticeProgress;
   className?: string;
   onCloseMobile?: () => void;
   isCollapsed?: boolean;
   onToggleCollapse?: () => void;
   onQuickFilter?: (target: 'pending' | 'done') => void;
   activeQuickFilter?: 'pending' | 'done' | null;
+}
+
+function matchesChapterItem(
+  item: { chapterId?: number; chapterRange?: string },
+  chId: number
+): boolean {
+  if (item.chapterId !== undefined) return item.chapterId === chId;
+  if (item.chapterRange) {
+    const numMatch = new RegExp(`第\\s*0?${chId}\\s*章|[^\\d]${chId}[^\\d]`).test(item.chapterRange);
+    return numMatch || item.chapterRange.includes(`第${chId}章`);
+  }
+  return false;
 }
 
 export const LeftSidebar: React.FC<LeftSidebarProps> = ({
@@ -41,6 +62,7 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({
   recitationQuestions,
   homeworkCompleted,
   homeworkQuestions,
+  practiceProgress,
   className = '',
   onCloseMobile,
   isCollapsed = false,
@@ -75,22 +97,45 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({
     },
   ];
 
-  // Helper to compute chapter stats
+  // Compute chapter stats for the active mode/tab
   const getChapterStats = (chId: number) => {
     if (currentMode === 'homework') {
       const qList = homeworkQuestions.filter((q) => q.chapterId === chId);
       const total = qList.length;
       const completed = qList.filter((q) => homeworkCompleted.includes(q.id)).length;
       const pct = total > 0 ? Math.round((completed / total) * 100) : 0;
-      return { completed, total, pct };
-    } else {
-      const qList = recitationQuestions.filter((q) => q.chapterId === chId);
-      const total = qList.length;
-      const completed = qList.filter((q) => memorizedList.includes(q.id)).length;
-      const pct = total > 0 ? Math.round((completed / total) * 100) : 0;
-      return { completed, total, pct };
+      return { completed, total, pct, correct: completed, wrong: 0, correctPct: pct, wrongPct: 0 };
     }
+    if (currentMode === 'practice' && practiceProgress) {
+      const qList = practiceProgress.items.filter((q) => matchesChapterItem(q, chId));
+      const total = qList.length;
+      const wrongSet = new Set(practiceProgress.wrongIds || []);
+      const wrong = qList.filter((q) => wrongSet.has(q.id)).length;
+      const correct = qList.filter(
+        (q) => practiceProgress.completedIds.includes(q.id) && !wrongSet.has(q.id)
+      ).length;
+      const completed = correct + wrong;
+      const pct = total > 0 ? Math.round((completed / total) * 100) : 0;
+      const correctPct = total > 0 ? Math.round((correct / total) * 100) : 0;
+      const wrongPct =
+        total > 0 ? Math.min(100 - correctPct, Math.round((wrong / total) * 100)) : 0;
+      return { completed, total, pct, correct, wrong, correctPct, wrongPct };
+    }
+    const qList = recitationQuestions.filter((q) => q.chapterId === chId);
+    const total = qList.length;
+    const completed = qList.filter((q) => memorizedList.includes(q.id)).length;
+    const pct = total > 0 ? Math.round((completed / total) * 100) : 0;
+    return { completed, total, pct, correct: completed, wrong: 0, correctPct: pct, wrongPct: 0 };
   };
+
+  const chapterHeaderLabel =
+    currentMode === 'homework'
+      ? '章节 · 案例精讲'
+      : currentMode === 'practice'
+      ? `章节 · ${practiceProgress?.tabLabel || '专项'}`
+      : currentMode === 'mock-exam'
+      ? '章节 · 速记总览'
+      : '章节 · 速记';
 
   const getChapterIcon = (chId: number) => {
     const icons = ['💰', '🏛️', '🌐', '🏭', '📊', '💎', '📐', '📈'];
@@ -99,9 +144,28 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({
 
   if (isCollapsed) {
     const isHomework = currentMode === 'homework';
-    const doneCount = isHomework ? homeworkCompleted.length : memorizedList.length;
-    const totalItems = isHomework ? homeworkQuestions.length : recitationQuestions.length;
+    const isPractice = currentMode === 'practice' && Boolean(practiceProgress);
+    const totalItems = isPractice
+      ? practiceProgress!.items.length
+      : isHomework
+      ? homeworkQuestions.length
+      : recitationQuestions.length;
+    const doneCount = isPractice
+      ? practiceProgress!.items.filter((q) => practiceProgress!.completedIds.includes(q.id)).length
+      : isHomework
+      ? homeworkCompleted.length
+      : memorizedList.length;
     const pendingCount = Math.max(0, totalItems - doneCount);
+    const pendingLabel = isPractice
+      ? `${practiceProgress!.tabLabel}${practiceProgress!.isObjectiveTab ? '未做' : '未掌握'} ${pendingCount} 题`
+      : isHomework
+      ? `未做 ${pendingCount} 题`
+      : `未背 ${pendingCount} 题`;
+    const doneLabel = isPractice
+      ? `${practiceProgress!.tabLabel}${practiceProgress!.isObjectiveTab ? '已做' : '已掌握'} ${doneCount} 题`
+      : isHomework
+      ? `已做 ${doneCount} 题`
+      : `已背 ${doneCount} 题`;
 
     return (
       <aside
@@ -142,46 +206,49 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({
           })}
         </div>
 
-        <div className="w-6 h-px bg-[var(--paper-border)] my-0.5" />
+        {/* Interactive Progress Filter Pills (hidden in mock-exam mode) */}
+        {currentMode !== 'mock-exam' && (
+          <>
+            <div className="w-6 h-px bg-[var(--paper-border)] my-0.5" />
+            <div className="flex flex-col items-center gap-2">
+              <button
+                type="button"
+                onClick={() => onQuickFilter?.('pending')}
+                aria-label={`筛选${pendingLabel}`}
+                aria-pressed={activeQuickFilter === 'pending'}
+                title={pendingLabel}
+                className={`w-8 sm:w-9 py-1.5 rounded-xl flex flex-col items-center justify-center gap-0.5 transition-all cursor-pointer focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-400/60 ${
+                  activeQuickFilter === 'pending'
+                    ? 'bg-rose-500 text-white shadow-md shadow-rose-500/25'
+                    : 'text-rose-500 dark:text-rose-400 hover:bg-stone-200/60 dark:hover:bg-stone-800/70'
+                }`}
+              >
+                <Clock className="w-3.5 h-3.5" />
+                <span className="text-[10px] font-mono font-bold leading-none tabular-nums">
+                  {pendingCount}
+                </span>
+              </button>
 
-        {/* Interactive Progress Filter Icon Badges */}
-        <div className="flex flex-col items-center gap-3">
-          <button
-            type="button"
-            onClick={() => onQuickFilter?.('pending')}
-            aria-label={isHomework ? `筛选未做 (${pendingCount} 题)` : `筛选未背 (${pendingCount} 题)`}
-            aria-pressed={activeQuickFilter === 'pending'}
-            title={isHomework ? `未做 ${pendingCount} 题` : `未背 ${pendingCount} 题`}
-            className={`relative w-8 h-8 sm:w-9 sm:h-9 rounded-xl flex items-center justify-center transition-colors cursor-pointer ${
-              activeQuickFilter === 'pending'
-                ? 'bg-rose-500/15 text-rose-600 dark:text-rose-400 ring-1 ring-rose-400/60'
-                : 'text-stone-500 dark:text-stone-400 hover:bg-stone-200/60 dark:hover:bg-stone-800/70'
-            }`}
-          >
-            <Clock className="w-4 h-4" />
-            <span className="absolute -top-1 -right-1 min-w-[16px] h-[16px] px-1 rounded-full bg-rose-500 text-white text-[9px] font-bold flex items-center justify-center tabular-nums">
-              {pendingCount}
-            </span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => onQuickFilter?.('done')}
-            aria-label={isHomework ? `筛选已做 (${doneCount} 题)` : `筛选已背 (${doneCount} 题)`}
-            aria-pressed={activeQuickFilter === 'done'}
-            title={isHomework ? `已做 ${doneCount} 题` : `已背 ${doneCount} 题`}
-            className={`relative w-8 h-8 sm:w-9 sm:h-9 rounded-xl flex items-center justify-center transition-colors cursor-pointer ${
-              activeQuickFilter === 'done'
-                ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 ring-1 ring-emerald-500/60'
-                : 'text-stone-500 dark:text-stone-400 hover:bg-stone-200/60 dark:hover:bg-stone-800/70'
-            }`}
-          >
-            <CheckCircle2 className="w-4 h-4" />
-            <span className="absolute -top-1 -right-1 min-w-[16px] h-[16px] px-1 rounded-full bg-emerald-600 text-white text-[9px] font-bold flex items-center justify-center tabular-nums">
-              {doneCount}
-            </span>
-          </button>
-        </div>
+              <button
+                type="button"
+                onClick={() => onQuickFilter?.('done')}
+                aria-label={`筛选${doneLabel}`}
+                aria-pressed={activeQuickFilter === 'done'}
+                title={doneLabel}
+                className={`w-8 sm:w-9 py-1.5 rounded-xl flex flex-col items-center justify-center gap-0.5 transition-all cursor-pointer focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-400/60 ${
+                  activeQuickFilter === 'done'
+                    ? 'bg-emerald-600 text-white shadow-md shadow-emerald-500/25'
+                    : 'text-emerald-600 dark:text-emerald-400 hover:bg-stone-200/60 dark:hover:bg-stone-800/70'
+                }`}
+              >
+                <CheckCircle2 className="w-3.5 h-3.5" />
+                <span className="text-[10px] font-mono font-bold leading-none tabular-nums">
+                  {doneCount}
+                </span>
+              </button>
+            </div>
+          </>
+        )}
       </aside>
     );
   }
@@ -242,7 +309,9 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({
       {/* Chapters Tree (Book TOC Rows) */}
       <div className="flex flex-col gap-2 flex-1 min-h-0">
         <div className="flex items-center justify-between px-1">
-          <span className="text-[11px] font-semibold text-stone-600 dark:text-stone-400">章节 ({chapters.length})</span>
+          <span className="text-[11px] font-semibold text-stone-600 dark:text-stone-400">
+            {chapterHeaderLabel}
+          </span>
           <button
             onClick={() => onSelectChapter(null)}
             className={`text-xs font-semibold transition-colors cursor-pointer ${
@@ -284,7 +353,7 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({
                   </div>
                   <span
                     className={`text-[11px] font-mono font-bold flex-shrink-0 tabular-nums ${
-                      stats.pct === 100
+                      stats.pct === 100 && stats.wrong === 0
                         ? 'text-emerald-700 dark:text-emerald-400'
                         : 'text-stone-600 dark:text-stone-400'
                     }`}
@@ -293,18 +362,24 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({
                   </span>
                 </div>
 
-                {/* 章节完成进度条 */}
-                <div className="w-full h-1 rounded-full bg-stone-300/70 dark:bg-stone-800 overflow-hidden">
-                  <div
-                    className={`h-full rounded-full transition-colors duration-300 ${
-                      stats.pct === 100
-                        ? 'bg-emerald-500'
-                        : stats.pct > 0
-                        ? 'bg-amber-600 dark:bg-amber-500'
-                        : 'bg-transparent'
-                    }`}
-                    style={{ width: `${stats.pct}%` }}
-                  />
+                {/* 章节完成进度条（绿=掌握/答对，红=错题） */}
+                <div className="w-full h-1 rounded-full bg-stone-300/70 dark:bg-stone-800 overflow-hidden flex">
+                  {stats.correctPct > 0 && (
+                    <div
+                      className={`h-full transition-all duration-300 ${
+                        stats.correctPct === 100 || stats.wrong > 0
+                          ? 'bg-emerald-500'
+                          : 'bg-amber-600 dark:bg-amber-500'
+                      }`}
+                      style={{ width: `${stats.correctPct}%` }}
+                    />
+                  )}
+                  {stats.wrongPct > 0 && (
+                    <div
+                      className="h-full bg-rose-500 transition-all duration-300"
+                      style={{ width: `${stats.wrongPct}%` }}
+                    />
+                  )}
                 </div>
               </button>
             );

@@ -35,6 +35,18 @@ export interface UserMasteryState {
   // Practice comprehensive-analysis memorized & starred IDs
   compMemorized?: number[];
   compStarred?: number[];
+  // Persisted objective answers & historical wrong counts (additive, preserved on redo/clear)
+  practiceChoiceAnswers?: Record<number, 'A' | 'B' | 'C' | 'D'>;
+  practiceChoiceWrongCounts?: Record<number, number>;
+  practiceTfAnswers?: Record<number, boolean>;
+  practiceTfWrongCounts?: Record<number, number>;
+  practiceAttempted?: {
+    choice?: number[];
+    tf?: number[];
+    short?: number[];
+    calc?: number[];
+    comp?: number[];
+  };
   // User exam records
   examHistory: ExamRecord[];
 }

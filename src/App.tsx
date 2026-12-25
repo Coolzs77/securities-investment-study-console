@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo, useCallback, Suspense, lazy } from 'react';
 import { Header } from './components/Header';
-import { LeftSidebar, AppMode } from './components/LeftSidebar';
+import { LeftSidebar, AppMode, LeftSidebarPracticeProgress } from './components/LeftSidebar';
 import { RightSidebar } from './components/RightSidebar';
 import { RecitationCanvas } from './components/RecitationCanvas';
 import { HomeworkCanvas } from './components/HomeworkCanvas';
@@ -20,6 +20,7 @@ const MockExamCanvas = lazy(() =>
 const PracticeCanvas = lazy(() =>
   import('./components/PracticeCanvas').then((m) => ({ default: m.PracticeCanvas }))
 );
+import type { StatusFilter } from './components/PracticeCanvas';
 const SyncModal = lazy(() =>
   import('./components/SyncModal').then((m) => ({ default: m.SyncModal }))
 );
@@ -53,6 +54,13 @@ export function App() {
     toggleCalcStarred,
     toggleCompMemorized,
     toggleCompStarred,
+    setChoiceAnswer,
+    clearChoiceAnswer,
+    clearAllChoiceAnswers,
+    setTfAnswer,
+    clearTfAnswer,
+    clearAllTfAnswers,
+    markPracticeAttempted,
     addExamRecord,
     importState,
   } = useStudyState();
@@ -74,9 +82,29 @@ export function App() {
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [activeFilter, setActiveFilter] = useState<'all' | 'memorized' | 'unmemorized' | 'starred'>('all');
   const [homeworkFilter, setHomeworkFilter] = useState<'all' | 'completed' | 'uncompleted' | 'starred'>('all');
+  const [practiceFilter, setPracticeFilter] = useState<StatusFilter>('all');
   const [practiceTab, setPracticeTab] = useState<'choice' | 'tf' | 'short' | 'calc' | 'comp'>(
     VALID_TABS.has(initialNavState.practiceTab) ? initialNavState.practiceTab : 'choice'
   );
+  const [practiceImmersive, setPracticeImmersive] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem('sec_inv_practice_immersive') === 'true';
+    } catch {
+      return false;
+    }
+  });
+  const togglePracticeImmersive = useCallback(() => {
+    setPracticeImmersive((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem('sec_inv_practice_immersive', String(next));
+      } catch {
+        // Ignore storage errors
+      }
+      return next;
+    });
+  }, []);
+  const isImmersiveActive = currentMode === 'practice' && practiceImmersive;
 
   const [recitationIndex, setRecitationIndex] = useState<number>(initialNavState.recitationIndex || 0);
   const [homeworkIndex, setHomeworkIndex] = useState<number>(initialNavState.homeworkIndex || 0);
@@ -355,19 +383,78 @@ export function App() {
   const currentHomeworkQ = filteredHomeworkQuestions[safeHomeworkIndex];
 
   useEffect(() => {
-    if (typeof window === 'undefined') return;
-    const params = new URLSearchParams(window.location.search);
-    const acc = params.get('account');
-    const shouldSync = params.get('sync') === 'pull';
-    if (acc) {
-      syncService.setAccount(acc);
-      if (shouldSync) {
-        syncService.pullFromCloud().then((res) => {
-          if (res.ok && res.found && res.state) importState(res.state as any);
-        });
-      }
-    }
+    syncService.checkUrlParamsOnStartup(importState);
   }, [importState]);
+
+  const practiceProgress = useMemo<LeftSidebarPracticeProgress>(() => {
+    switch (practiceTab) {
+      case 'choice': {
+        const answeredIds = Object.keys(state.practiceChoiceAnswers || {}).map(Number);
+        const completedIds = Array.from(new Set([...(state.choiceMemorized || []), ...answeredIds]));
+        const wrongIds = singleChoiceQuestions
+          .filter((q) => {
+            const ans = state.practiceChoiceAnswers?.[q.id];
+            return Boolean(ans && ans !== q.correctKey);
+          })
+          .map((q) => q.id);
+        return {
+          tabLabel: '单选题',
+          isObjectiveTab: true,
+          items: singleChoiceQuestions,
+          completedIds,
+          wrongIds,
+        };
+      }
+      case 'tf': {
+        const answeredIds = Object.keys(state.practiceTfAnswers || {}).map(Number);
+        const completedIds = Array.from(new Set([...(state.tfMemorized || []), ...answeredIds]));
+        const wrongIds = trueFalseQuestions
+          .filter((q) => {
+            const ans = state.practiceTfAnswers?.[q.id];
+            return ans !== undefined && ans !== q.isCorrect;
+          })
+          .map((q) => q.id);
+        return {
+          tabLabel: '判断题',
+          isObjectiveTab: true,
+          items: trueFalseQuestions,
+          completedIds,
+          wrongIds,
+        };
+      }
+      case 'short':
+        return {
+          tabLabel: '简答题',
+          items: shortAnswerQuestions,
+          completedIds: state.shortMemorized || [],
+          wrongIds: [],
+        };
+      case 'calc':
+        return {
+          tabLabel: '计算题',
+          items: calculationQuestions,
+          completedIds: state.calcMemorized || [],
+          wrongIds: [],
+        };
+      case 'comp':
+      default:
+        return {
+          tabLabel: '综合分析题',
+          items: comprehensiveQuestions,
+          completedIds: state.compMemorized || [],
+          wrongIds: [],
+        };
+    }
+  }, [
+    practiceTab,
+    state.practiceChoiceAnswers,
+    state.choiceMemorized,
+    state.practiceTfAnswers,
+    state.tfMemorized,
+    state.shortMemorized,
+    state.calcMemorized,
+    state.compMemorized,
+  ]);
 
   const rightSidebarProps = {
     currentMode: (currentMode === 'mock-exam' ? 'exam' : currentMode) as 'recitation' | 'homework' | 'practice' | 'exam',
@@ -431,73 +518,87 @@ export function App() {
       >
         跳至主内容
       </a>
-      <Header
-        searchQuery={searchQuery}
-        onSearchChange={setSearchQuery}
-        onOpenSync={() => setSyncModalOpen(true)}
-        onToggleMobileMenu={() => setMobileMenuOpen(!mobileMenuOpen)}
-        onToggleMobileRightDrawer={() => setMobileRightDrawerOpen((prev) => !prev)}
-        isLeftCollapsed={leftSidebarCollapsed}
-        onToggleLeftCollapsed={toggleLeftSidebarCollapsed}
-        isRightCollapsed={rightSidebarCollapsed}
-        onToggleRightCollapsed={toggleRightSidebarCollapsed}
-        paperTheme={paperTheme}
-        onChangePaperTheme={handleChangePaperTheme}
-        fontTheme={fontTheme}
-        onChangeFontTheme={handleChangeFontTheme}
-        fontSize={fontSize}
-        onChangeFontSize={handleChangeFontSize}
-        activeMode={currentMode}
-      />
+      {!isImmersiveActive && (
+        <Header
+          searchQuery={searchQuery}
+          onSearchChange={setSearchQuery}
+          onOpenSync={() => setSyncModalOpen(true)}
+          onToggleMobileMenu={() => setMobileMenuOpen(!mobileMenuOpen)}
+          onToggleMobileRightDrawer={() => setMobileRightDrawerOpen((prev) => !prev)}
+          isLeftCollapsed={leftSidebarCollapsed}
+          onToggleLeftCollapsed={toggleLeftSidebarCollapsed}
+          isRightCollapsed={rightSidebarCollapsed}
+          onToggleRightCollapsed={toggleRightSidebarCollapsed}
+          paperTheme={paperTheme}
+          onChangePaperTheme={handleChangePaperTheme}
+          fontTheme={fontTheme}
+          onChangeFontTheme={handleChangeFontTheme}
+          fontSize={fontSize}
+          onChangeFontSize={handleChangeFontSize}
+          activeMode={currentMode}
+        />
+      )}
 
       <div className="flex-1 w-full flex items-start overflow-hidden">
-        <LeftSidebar
-          currentMode={currentMode}
-          onSelectMode={setCurrentMode}
-          chapters={chaptersMeta || []}
-          selectedChapterId={selectedChapterId}
-          onSelectChapter={handleSelectChapter}
-          memorizedList={state.memorized}
-          recitationQuestions={recitationQuestions || []}
-          homeworkCompleted={state.homeworkCompleted}
-          homeworkQuestions={homeworkQuestions || []}
-          className={mobileMenuOpen ? 'fixed inset-y-0 left-0 z-[45] flex shadow-2xl' : 'flex'}
-          onCloseMobile={() => setMobileMenuOpen(false)}
-          isCollapsed={mobileMenuOpen ? false : isMobileViewport || leftSidebarCollapsed}
-          onToggleCollapse={() => {
-            if (isMobileViewport) setMobileMenuOpen((prev) => !prev);
-            else toggleLeftSidebarCollapsed();
-          }}
-          activeQuickFilter={
-            currentMode === 'homework'
-              ? homeworkFilter === 'uncompleted'
-                ? 'pending'
-                : homeworkFilter === 'completed'
-                ? 'done'
+        {!isImmersiveActive && (
+          <LeftSidebar
+            currentMode={currentMode}
+            onSelectMode={setCurrentMode}
+            chapters={chaptersMeta || []}
+            selectedChapterId={selectedChapterId}
+            onSelectChapter={handleSelectChapter}
+            memorizedList={state.memorized}
+            recitationQuestions={recitationQuestions || []}
+            homeworkCompleted={state.homeworkCompleted}
+            homeworkQuestions={homeworkQuestions || []}
+            practiceProgress={practiceProgress}
+            className={mobileMenuOpen ? 'fixed inset-y-0 left-0 z-[45] flex shadow-2xl' : 'flex'}
+            onCloseMobile={() => setMobileMenuOpen(false)}
+            isCollapsed={mobileMenuOpen ? false : isMobileViewport || leftSidebarCollapsed}
+            onToggleCollapse={() => {
+              if (isMobileViewport) setMobileMenuOpen((prev) => !prev);
+              else toggleLeftSidebarCollapsed();
+            }}
+            activeQuickFilter={
+              currentMode === 'homework'
+                ? homeworkFilter === 'uncompleted'
+                  ? 'pending'
+                  : homeworkFilter === 'completed'
+                  ? 'done'
+                  : null
+                : currentMode === 'practice'
+                ? practiceFilter === 'unmemorized'
+                  ? 'pending'
+                  : practiceFilter === 'memorized'
+                  ? 'done'
+                  : null
+                : currentMode === 'recitation'
+                ? activeFilter === 'unmemorized'
+                  ? 'pending'
+                  : activeFilter === 'memorized'
+                  ? 'done'
+                  : null
                 : null
-              : currentMode === 'recitation'
-              ? activeFilter === 'unmemorized'
-                ? 'pending'
-                : activeFilter === 'memorized'
-                ? 'done'
-                : null
-              : null
-          }
-          onQuickFilter={(target) => {
-            if (currentMode === 'homework') {
-              const next = target === 'pending' ? 'uncompleted' : 'completed';
-              setHomeworkFilter((prev) => (prev === next ? 'all' : next));
-              setHomeworkIndex(0);
-            } else {
-              setCurrentMode('recitation');
-              const next = target === 'pending' ? 'unmemorized' : 'memorized';
-              setActiveFilter((prev) => (prev === next ? 'all' : next));
-              setRecitationIndex(0);
             }
-          }}
-        />
+            onQuickFilter={(target) => {
+              if (currentMode === 'homework') {
+                const next = target === 'pending' ? 'uncompleted' : 'completed';
+                setHomeworkFilter((prev) => (prev === next ? 'all' : next));
+                setHomeworkIndex(0);
+              } else if (currentMode === 'practice') {
+                const next: StatusFilter = target === 'pending' ? 'unmemorized' : 'memorized';
+                setPracticeFilter((prev) => (prev === next ? 'all' : next));
+              } else {
+                setCurrentMode('recitation');
+                const next = target === 'pending' ? 'unmemorized' : 'memorized';
+                setActiveFilter((prev) => (prev === next ? 'all' : next));
+                setRecitationIndex(0);
+              }
+            }}
+          />
+        )}
 
-        {mobileMenuOpen && (
+        {!isImmersiveActive && mobileMenuOpen && (
           <div
             className="fixed inset-0 bg-slate-900/40 z-[42] md:hidden backdrop-blur-sm"
             onClick={() => setMobileMenuOpen(false)}
@@ -514,7 +615,11 @@ export function App() {
               '--reader-font-scale': String(fontSize / 16),
             } as React.CSSProperties
           }
-          className="bg-transparent flex-1 w-full min-w-0 min-h-[calc(100dvh-3.5rem)] sm:h-[calc(100vh-4rem)] overflow-hidden flex flex-col"
+          className={`bg-transparent flex-1 w-full min-w-0 overflow-hidden flex flex-col ${
+            isImmersiveActive
+              ? 'h-[100dvh]'
+              : 'min-h-[calc(100dvh-3.5rem)] sm:h-[calc(100vh-4rem)]'
+          }`}
         >
           {currentMode === 'recitation' && (
             <RecitationCanvas
@@ -608,6 +713,25 @@ export function App() {
                 onToggleCompMemorized={toggleCompMemorized}
                 compStarred={state.compStarred || []}
                 onToggleCompStarred={toggleCompStarred}
+                chapters={chaptersMeta}
+                selectedChapterId={selectedChapterId}
+                onSelectChapter={handleSelectChapter}
+                statusFilter={practiceFilter}
+                onStatusFilterChange={setPracticeFilter}
+                practiceChoiceAnswers={state.practiceChoiceAnswers || {}}
+                practiceChoiceWrongCounts={state.practiceChoiceWrongCounts || {}}
+                onSetChoiceAnswer={setChoiceAnswer}
+                onClearChoiceAnswer={clearChoiceAnswer}
+                onClearAllChoiceAnswers={clearAllChoiceAnswers}
+                practiceTfAnswers={state.practiceTfAnswers || {}}
+                practiceTfWrongCounts={state.practiceTfWrongCounts || {}}
+                onSetTfAnswer={setTfAnswer}
+                onClearTfAnswer={clearTfAnswer}
+                onClearAllTfAnswers={clearAllTfAnswers}
+                practiceAttempted={state.practiceAttempted}
+                onMarkPracticeAttempted={markPracticeAttempted}
+                isImmersive={practiceImmersive}
+                onToggleImmersive={togglePracticeImmersive}
                 activePracticeTab={practiceTab}
                 onPracticeTabChange={setPracticeTab}
                 searchQuery={searchQuery}
@@ -635,7 +759,7 @@ export function App() {
           )}
         </main>
 
-        <RightSidebar {...rightSidebarProps} className="hidden lg:flex" />
+        {!isImmersiveActive && <RightSidebar {...rightSidebarProps} className="hidden lg:flex" />}
 
         {mobileRightDrawerOpen && (
           <div className="fixed inset-0 z-[45] lg:hidden flex justify-end">

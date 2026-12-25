@@ -312,3 +312,249 @@ flowchart TD
    python scripts/e2e_verify.py
    ```
    - 实际输出：`[PASS] /favicon.svg returned HTTP 200 with K-line SVG`，桌面端 `1440×900` 与移动端 `375×812` 全断言通过且 `0 app SEVERE console errors`；只读视觉审计子代理检视 [`desktop_recitation_ch6.png`](file:///e:/workspace/securities-investment-study-console/docs/images/desktop_recitation_ch6.png) 与 [`mobile_recitation.png`](file:///e:/workspace/securities-investment-study-console/docs/images/mobile_recitation.png)，确认新 K 线上升趋势图标在桌面与移动端均清晰锐利、垂直居中、无裁切重叠。
+
+
+---
+
+## 第 4 轮 [2026-12-20 15:16]：导出全量《证券投资学》单文件 Markdown 复习总稿
+
+### 1. 本轮需求与目标 (User Intent & Goal)
+- **原始诉求背景**：用户希望将备考控制台中的全部复习内容整理为一个独立的 `.md` 文件，便于离线查阅、打印或使用 Typora / Obsidian / VS Code 集中复习。
+- **预期达成指标**：
+  - 从 [`src/data/`](file:///e:/workspace/securities-investment-study-console/src/data/) 现有已验证 TypeScript 题库直接程序化无损导出，杜绝手工转录错漏；
+  - 完整包含考纲配比表、目录、67 道全书速记、14 道案例与估值精讲以及 130 道五大专项题库（共计 211 条学习条目）；
+  - 清洗前端专用的 `==3==` 等色阶标记，保留完整 KaTeX `$$...$$` 公式与层级列表，并验证 `$$` 成对闭合及无重复页码标注。
+
+### 2. 核心技术实现与代码改动 (Implementation & Changes)
+- **新增导出脚本**：[`scripts/export_review_md.ts`](file:///e:/workspace/securities-investment-study-console/scripts/export_review_md.ts)
+  - 汇总导入 `chaptersMeta`、`recitationQuestions`、`homeworkQuestions`、`singleChoiceQuestions`、`trueFalseQuestions`、`shortAnswerQuestions`、`calculationQuestions`、`comprehensiveQuestions` 及 `RECITATION_PPT_REFS` / `HOMEWORK_PPT_REFS`；
+  - 实现 `cleanMarkdown()` 清理前端 `MarkdownViewer` 专用的 `\t==\d+==` 标记并去除行尾多余空白；
+  - 实现 `stripTrailingPptTag()` 去除速记题干末尾已有的页码括注，避免与 `RECITATION_PPT_REFS` 叠加重复；
+  - 输出结构按「最新期末考纲配比表 -> 目录 -> 第一部分（8 章 67 题速记）-> 第二部分（14 题案例与估值精讲）-> 第三部分（单选 50 + 判断 40 + 简答 20 + 计算 12 + 综合分析 8）」组织。
+- **生成复习总稿产物**：[`docs/证券投资学_期末复习全书汇总.md`](file:///e:/workspace/securities-investment-study-console/docs/证券投资学_期末复习全书汇总.md)（`255028` 字节、`3130` 行）。
+
+### 3. 遇到问题、根因分析与解决方案 (Issues, RCA & Fixes)
+- **问题现象**：初版导出抽检第 48 行发现标题出现重复页码标注：`#### 1. 【核心必背】证券市场对经济、上市公司及个人的影响 (讲义p3)（讲义p3）`。
+- **根本原因 (RCA)**：`recitation.ts` 部分条目的 `title` 本身已携带末尾页码括注，脚本直接追加 `RECITATION_PPT_REFS[q.id]` 后产生双重引用。
+- **具体解法**：在 [`scripts/export_review_md.ts`](file:///e:/workspace/securities-investment-study-console/scripts/export_review_md.ts) 增加 `stripTrailingPptTag()` 正则清洗函数（与前端 `RecitationCanvas.tsx` 处理思路保持一致），重新生成后校验 `dupRefs: 0`，第 48 行恢复为 `#### 1. 【核心必背】证券市场对经济、上市公司及个人的影响（讲义p3）`。
+
+### 4. 架构与机制演进图 (Architectural Evolution Diagram)
+
+```mermaid
+flowchart LR
+    subgraph Data["src/data/ TypeScript 题库 (211 条)"]
+        R["recitation.ts (67)"]
+        H["homework.ts (14)"]
+        EX["examData.ts (50+40+20+12+8=130)"]
+        REF["pptRefs.ts (页码映射)"]
+    end
+
+    Script["scripts/export_review_md.ts<br/>(cleanMarkdown + stripTrailingPptTag)"]
+    Out["docs/证券投资学_期末复习全书汇总.md<br/>(255,028 B · 3,130 行 · 668 个 $$)"]
+
+    R & H & EX & REF --> Script --> Out
+```
+
+**图 1 解析（单文件 Markdown 无损导出流水线）**：
+- **核心流向与节点拆解**：导出脚本直接消费前端网页使用的同一份 `src/data/` 源文件与 `pptRefs.ts` 映射，经统一清洗（去除渲染器私有 `==N==` 标记与重复页码括注）后拼接为标准 GitHub Flavored Markdown + KaTeX 公式文档。
+- **底层架构收益**：网页端与离线复习文档共用单一数据源，后续若题库有修正只需重跑 `npx tsx scripts/export_review_md.ts` 即可同步刷新，避免多份文档内容漂移。
+
+```mermaid
+flowchart TD
+    Top["标题 + 考纲配比表 (100分 · 允许携带计算器)"] --> TOC["交互目录 (锚点导航)"]
+    TOC --> P1["第一部分: 8 章核心速记 (67 题)"]
+    TOC --> P2["第二部分: 案例与估值精讲 (14 题 · 第6章 8 题)"]
+    TOC --> P3["第三部分: 五大专项题库 (130 题)"]
+    P3 --> T1["单选 50 (1.5分) & 判断 40 (1.5分)"]
+    P3 --> T2["简答 20 (7分) & 计算 12 (13分·含直觉与按键提示)"]
+    P3 --> T3["综合分析 8 (15分·含审题视角与分问细则)"]
+```
+
+**图 2 解析（复习总稿文档信息层级）**：
+- **核心流向与节点拆解**：文档开篇交代最新期末分值配比与计算器说明，接着用章节目录串联速记、第 6 章重点估值案例与五大专项题库；计算题与综合分析题完整保留“底层逻辑直觉 / 计算器按键步骤 / 审题切入视角”引用块和逐项采分细则。
+- **底层架构收益**：适配 Typora、Obsidian、VS Code 等常见 Markdown 阅读器的原生大纲与公式渲染，便于按题型或按章节快速检索及导出 PDF 打印。
+
+### 5. 优化改进与体验打磨 (Improvements & Enhancements)
+- 清除全部前端私有排版标记（`==1==`、`==2==`、`==3==` 命中数均为 `0`）；
+- 完整保留 `668` 个 `$$` 定界符并确认成对平衡（`balancedMath: true`）；
+- 消除全部标题重复页码标注（`dupRefs: 0`）。
+
+### 6. 验证结果与可复现方法 (Verification & Reproduction)
+在 `e:\workspace\securities-investment-study-console` 根目录执行：
+```powershell
+npx tsx scripts/export_review_md.ts
+```
+- **实际输出**：`[EXPORT PASS] Wrote E:\workspace\securities-investment-study-console\docs\证券投资学_期末复习全书汇总.md (255028 bytes, 3130 lines)`
+- **完整性校验结果**：`recitation=67`、`hw=14`、`singleChoice+trueFalse=90`（50+40）、`short=20`、`calc=12`、`comp=8`（合计 `211` 条）；`doubleDollarCount=668`（`balancedMath: true`）；`==1==`/`==2==`/`==3==` 均为 `0`；`dupRefs=0`。正文题库不含《主动ETF》及课程实验报告（仅文档顶部数据范围说明中出现一次“不包含《主动ETF》及课程实验报告”）。
+
+
+---
+
+## 第 5 轮 [2026-12-20 15:24]：修复复习总稿 Markdown 行内数学公式定界符（`$$` → `$`）
+
+### 1. 本轮需求与目标 (User Intent & Goal)
+- **原始诉求与现象反馈**：用户打开上轮导出的 [`docs/证券投资学_期末复习全书汇总.md`](file:///e:/workspace/securities-investment-study-console/docs/证券投资学_期末复习全书汇总.md) 后截图反馈：行内公式（如 `FCF = CFO - CFI - 利息支出`、`g`、`r = R_f + \beta(R_m - R_f)`、`WACC`、`V`）全部被编辑器渲染成了独占一行的块级公式，且导致 `**资本资产定价模型（CAPM）**` 粗体解析断裂。
+- **预期达成指标**：
+  - 区分“正文行内公式”与“独立公式行”：正文中嵌入的 `$$...$$` 转为标准 Markdown 行内公式 `$...$`（同时避免误转义货币 `$`）；
+  - 整行仅为单个公式的独立行继续保留 `$$...$$` 居中块级展示；
+  - 重新导出并校验行内 `$` 与独立 `$$` 定界符 100% 成对平衡。
+
+### 2. 核心技术实现与代码改动 (Implementation & Changes)
+- **修改导出脚本**：[`scripts/export_review_md.ts`](file:///e:/workspace/securities-investment-study-console/scripts/export_review_md.ts)
+  - 新增 `convertInlineMath(line)` 并接入 `cleanMarkdown()` 按行处理逻辑：
+    - 若整行去首尾空白后满足 `/^\$\$[^$]+\$\$$/`，原样保留为块级公式 `$$...$$`；
+    - 否则先用占位符 `\u0000MATH_i\u0000` 保护该行内所有 `$$...$$`（去除公式内部首尾空格并改为 `$...$`），再将残余裸单 `$` 转义为 `\$`，最后还原占位符，确保安全无误伤。
+- **重新生成**：[`docs/证券投资学_期末复习全书汇总.md`](file:///e:/workspace/securities-investment-study-console/docs/证券投资学_期末复习全书汇总.md)（`254,448` 字节、`3,130` 行）。
+
+### 3. 遇到问题、根因分析与解决方案 (Issues, RCA & Fixes)
+- **问题现象**：导出的 Markdown 在 Typora / Obsidian 等通用阅读器中，将原本写在句子中间的变量（如 `$g$`、`$WACC$`、`$V$`）全部渲染为居中独占一行的大公式，同时打断了同一行内的 `**...**` 加粗渲染。
+- **根本原因 (RCA)**：前端网页 [`MarkdownViewer.tsx`](file:///e:/workspace/securities-investment-study-console/src/components/common/MarkdownViewer.tsx) 为了避免货币符号（如 `$100`）误触发数学公式，在 `src/data/` 中统一采用 `$$...$$` 作为行内/块级共用定界符并在 DOM 层按上下文决定 `displayMode`；但标准 Markdown 解析器一律将 `$$...$$` 视为块级公式，导致直导直出出现换行错乱。
+- **具体解法**：在导出脚本中增加 `convertInlineMath()` 做语义转换，只把纯公式行保留为 `$$...$$`，其余行内嵌套公式全部转为 `$...$`。
+
+### 4. 架构与机制演进图 (Architectural Evolution Diagram)
+
+```mermaid
+flowchart TD
+    Line["读取清洗后的单行文本"] --> Check{"是否匹配纯公式行?<br/>^\\$\\$[^$]+\\$\\$$"}
+    Check -->|"是"| Keep["保留 $$...$$<br/>(独立块级居中公式)"]
+    Check -->|"否"| HasDD{"是否含行内 $$...$$?"}
+    HasDD -->|"否"| Plain["原样输出"]
+    HasDD -->|"是"| Protect["占位符保护 $$inner$$ → $inner.trim()$"]
+    Protect --> Escape["转义行内其余裸单 $ → \\$"]
+    Escape --> Restore["还原占位符输出行内公式"]
+```
+
+**图 1 解析（按行公式定界符语义分流）**：
+- **核心流向与节点拆解**：导出脚本逐行判断是否为独立公式行；独立公式行原样保留 `$$...$$`，正文混合行先用占位符暂存公式体并改为 `$...$`，防止与货币符号 `$` 冲突，最后还原文本。
+- **底层架构收益**：既保留了网页端数据源零单 `$` 冲突的安全性，又让离线 Markdown 符合 Typora / Obsidian / VS Code / GitHub 的通用数学公式渲染标准。
+
+```mermaid
+flowchart LR
+    Before["转换前: 668 个 $$ (全部块级化)<br/>**CAPM**计算... $$r=...$$ → 换行+断粗"] --> Fix["convertInlineMath()"]
+    Fix --> After["转换后: 44 行独立 $$...$$<br/>+ 580 个行内 $ (290 对 $...$)"]
+```
+
+**图 2 解析（转换前后定界符分布对比）**：
+- **核心流向与节点拆解**：原本混合在正文中的 290 对 `$$...$$` 全部收敛为标准行内 `$...$`，仅保留 44 个纯公式推演行为独立块级 `$$...$$`。
+- **底层架构收益**：解决句子中间变量被迫换行与 Markdown 加粗标记外露的问题，大幅提升复习阅读与 PDF 排版紧凑度。
+
+### 5. 优化改进与体验打磨 (Improvements & Enhancements)
+- 自动去除转换后行内公式首尾多余空格（如 `$$ g $$` → `$g$`），满足严格解析器（如 Pandoc / GitHub GFM）对行内 `$` 紧邻内容的要求；
+- 经抽检用户截图对应段落（第 1158–1175 行），`FCF`、`g`、`r`、`WACC`、`V` 全部恢复为流畅行内渲染，`CAPM` 加粗正常闭合。
+
+### 6. 验证结果与可复现方法 (Verification & Reproduction)
+在 `e:\workspace\securities-investment-study-console` 根目录执行：
+```powershell
+npx tsx scripts/export_review_md.ts
+```
+- **实际输出**：`[EXPORT PASS] Wrote E:\workspace\securities-investment-study-console\docs\证券投资学_期末复习全书汇总.md (254448 bytes, 3130 lines)`
+- **正则平衡校验**：`displayEquationLines=44`、`badInlineDoubleCount=0`（无正文行残留 `$$`）、`singleDollarTotal=580`（`singleDollarBalanced=true`）、`oddSingleLineCount=0`（无单行 `$` 未闭合）。
+
+
+---
+
+## 第 6 轮 [2026-12-25 15:20]：对齐《国际金融》同步架构与 UI 交互规范（`dweet.cc` 云端同步、自定义章节选择器、客观题记忆与历史错题、沉浸模式、侧栏动态进度）
+
+### 1. 本轮需求与目标 (User Intent & Goal)
+- **原始诉求**：用户要求先将实测验证过的云端同步方案（基于 `https://dweet.cc` + 自定义短账号 + 直达快照二维码 + 离线口令兜底 + 挂载竞态防护）沉淀更新到 `/course-study-console` skill，同时把《证券投资学》备考控制台（`securities-investment-study-console`）的同步机制、章节筛选器、题型专项作答记忆与错题追踪、沉浸做题排版、Portal 弹窗以及左侧导航栏进度/折叠按钮样式全部对齐《国际金融》最新版设计原则。
+- **兼容性边界**：保留既有 `sec_inv_study_state_v2` 本地存储键名与 `v1` 迁移逻辑、全部 8 章课程题库、5 大官方期末题型（单选/判断/简答/计算/综合分析）以及 `100` 分模考蓝图，仅新增向后兼容的可选字段。
+
+### 2. 核心技术实现与代码改动 (Implementation & Changes)
+- **Skill 规范同步更新**：
+  - 更新 [`SKILL.md`](file:///C:/Users/86166/.gemini/config/skills/course-study-console/SKILL.md)、[`full-pipeline-runbook.md`](file:///C:/Users/86166/.gemini/config/skills/course-study-console/references/full-pipeline-runbook.md) 与 [`data-schema-and-qa.md`](file:///C:/Users/86166/.gemini/config/skills/course-study-console/references/data-schema-and-qa.md)，移除已失效的 `textdb.online` 方案，写入 `dweet.cc` 严格写校验、纯 JS `sha256Hex`、`didMountRef` 挂载防覆盖、直达快照二维码及判断题（`tf`）对称记忆规范。
+- **云端同步与状态持久层重构**：
+  - [`src/data/types.ts`](file:///e:/workspace/securities-investment-study-console/src/data/types.ts)：在 `UserMasteryState` 中新增可选字段 `practiceChoiceAnswers`、`practiceChoiceWrongCounts`、`practiceTfAnswers`、`practiceTfWrongCounts` 与 `practiceAttempted`。
+  - [`src/services/syncService.ts`](file:///e:/workspace/securities-investment-study-console/src/services/syncService.ts)：完全移除 `textdb.online`，迁移至 `https://dweet.cc/dweet/for/` 与 `https://dweet.cc/get/latest/dweet/for/`；使用命名空间 `sec-inv-study-console-nwafu-v3:`、键前缀 `si_nwafu_`、离线口令前缀 `SI3:`；实现纯 JS `sha256Hex`、12s 超时控制、响应体载荷一致性校验（`this === 'succeeded' && content.p === encoded`）、`hasLocalStorage()` SSR 安全保护、`generateMobileDirectUrl`（优先直达快照 `?account=...&p=SI3:...`，超 2000 字符自动裁剪 `examHistory` 或回退 `sync=pull`）及 `checkUrlParamsOnStartup`。
+  - [`src/hooks/useStudyState.ts`](file:///e:/workspace/securities-investment-study-console/src/hooks/useStudyState.ts)：增加 `didMountRef`（首帧仅调用 `syncService.markSyncedDigest`，杜绝新设备打开即覆盖云端），在 `importState` 与 `BroadcastChannel` 回调中同步刷新摘要；新增 `setChoiceAnswer`/`clearChoiceAnswer`/`clearAllChoiceAnswers`、`setTfAnswer`/`clearTfAnswer`/`clearAllTfAnswers` 与 `markPracticeAttempted`。历史错误次数仅累加，在重做、改对或清空作答记录时均保留。
+- **Portal 弹窗、纸纹层级与自定义章节选择器**：
+  - [`src/index.css`](file:///e:/workspace/securities-investment-study-console/src/index.css)：将 `.paper-canvas > :not(header)` 收窄为 `.paper-canvas > :not(header):not([data-portal-modal])`；将康奈尔方格纸（`grid`）回形针装饰移至 `left 4px top 0`、`18px 30px`，避免遮挡卡片眉题。
+  - [`src/components/SyncModal.tsx`](file:///e:/workspace/securities-investment-study-console/src/components/SyncModal.tsx)：改用 `createPortal(..., document.body)`（SSR 下安全降级）+ `data-portal-modal="true"`，采用暖纸双栏布局（左侧自定义账号、`备份到云端`/`从云端同步`、自绘 `role="switch"` 自动同步开关；右侧 `手机扫码直达` 二维码与直达链接复制；底部折叠 `SI3:` 离线口令复制/粘贴导入）。
+  - 新增 [`src/components/common/ChapterSelect.tsx`](file:///e:/workspace/securities-investment-study-console/src/components/common/ChapterSelect.tsx)，替换 [`src/components/RecitationCanvas.tsx`](file:///e:/workspace/securities-investment-study-console/src/components/RecitationCanvas.tsx) 与 [`src/components/HomeworkCanvas.tsx`](file:///e:/workspace/securities-investment-study-console/src/components/HomeworkCanvas.tsx) 中的原生 `<select>`，并在专项练习栏接入同款紧凑章节筛选。
+- **题型专项与左侧目录栏联动**：
+  - [`src/components/common/ClayQuestionNav.tsx`](file:///e:/workspace/securities-investment-study-console/src/components/common/ClayQuestionNav.tsx)：支持 `compactIcons`、`attemptedItemIds`、`wrongItemIds`、`isImmersive` 与 `onToggleImmersive`，跳转抽屉支持绿/红/蓝/琥珀状态图例。
+  - [`src/components/PracticeCanvas.tsx`](file:///e:/workspace/securities-investment-study-console/src/components/PracticeCanvas.tsx)：接入 5 类题型章节筛选（综合分析题兼容 `chapterRange` 匹配）；单选与判断双双支持作答记忆、`错题` 筛选、`错 N 次` 徽章、`重做本题` 与一键清空作答记录；简答/计算/综合展开答案时写入 `practiceAttempted`；工具栏对齐 `max-w-4xl` 并启用 `compactIcons`；支持 `F` 键切换沉浸模式（隐藏顶栏、双侧栏及筛选条）；全部移除 `.book-stage` 上的 `my-auto` 改为 `mt-1 mb-6`。
+  - [`src/components/LeftSidebar.tsx`](file:///e:/workspace/securities-investment-study-console/src/components/LeftSidebar.tsx) 与 [`src/App.tsx`](file:///e:/workspace/securities-investment-study-console/src/App.tsx)：侧栏章节标题与统计随当前模式/题型动态切换，采用绿/红双段进度条（移除 `N错` 冗余文字）；折叠态底部快速筛选按钮统一为上下堆叠的实色填充图标+数字样式（移除右上角漂浮圆泡），在 `practice` 模式下原地过滤，在 `mock-exam` 模式下隐藏；启动时统一调用 `syncService.checkUrlParamsOnStartup(importState)`。
+
+### 3. 遇到问题、根因分析与解决方案 (Issues, RCA & Fixes)
+- **问题 1：原 `textdb.online` 同步接口读空与假成功**
+  - **现象与根因**：原 `syncService.ts` 向 `https://api.textdb.online/update/<hash>` 发送请求仅校验 `resp.ok`，未核对响应体；且 `textdb.online` 近期读取接口直接返回 0 字节空响应。同时 `useStudyState.ts` 在挂载首帧就会触发 `triggerAutoSync`，新设备打开页面可能用空状态覆盖云端。
+  - **解法**：切换至实测 CORS 畅通且读写一致的 `https://dweet.cc`，写入时强制校验 `resJson.this === 'succeeded' && resJson.with.content.p === encoded`；在 `useStudyState.ts` 中加入 `didMountRef` 保护首帧不自动推送。
+- **问题 2：Node SSR 环境下 `localStorage` 与 `document` 缺失报错**
+  - **现象与根因**：`tests/verifyPracticeUI.tsx` 在 Node 环境下渲染 `SyncModal` 并导入 `syncService`，若直接访问 `localStorage` 或 `createPortal(..., document.body)` 会抛出运行时异常。
+  - **解法**：增加 `hasLocalStorage()` 守卫，并用 `typeof document !== 'undefined'` 包裹 `createPortal`。
+- **问题 3：Flexbox `my-auto` 导致长题卡片顶部被裁剪**
+  - **现象与根因**：在 `flex-col overflow-y-auto` 容器内对 `.book-stage` 使用 `my-auto`，当卡片高度超过视口时会把卡片顶部（题号眉题）推出可滚动区域之外。
+  - **解法**：全量替换为 `mt-1 mb-6`，保证长题始终可从顶部完整滚读。
+
+### 4. 架构与机制演进图 (Architectural Evolution Diagram)
+
+```mermaid
+flowchart LR
+    State["useStudyState (sec_inv_study_state_v2)<br/>含 choice/tf 作答 + 历史错次 + attempted"] --> Guard{"didMountRef<br/>是否首帧挂载?"}
+    Guard -->|"是"| Mark["markSyncedDigest()<br/>跳过云端写入"]
+    Guard -->|"否 (用户操作)"| Encode["encodeSyncCode() → SI3:<base64url>"]
+    Encode --> Post["POST dweet.cc/dweet/for/si_nwafu_<sha256>"]
+    Post --> Check{"响应校验<br/>succeeded && p === encoded?"}
+    Check -->|"是"| Ok["更新 lastSyncedAt 与摘要"]
+    Check -->|"否"| Err["报错提示，不写假成功"]
+```
+
+**图 1 解析（防覆盖云端同步写入与校验链路）**：
+- **核心流向与节点拆解**：用户作答变更状态后经 `encodeSyncCode` 压缩为 `SI3:` 字符串，按纯 JS SHA-256 派生的 `si_nwafu_*` 通道写入 `dweet.cc`，最后校验回包载荷一致性后才更新同步时间戳。
+- **条件决策与异常分支**：首帧挂载仅记录本地摘要不推送，避免新设备空白缓存覆盖已有云端进度；网络超时（12s）或回包不匹配时明确提示失败。
+- **底层架构收益**：既消除了静默丢数据与挂载覆盖竞态，又不依赖 HTTPS `crypto.subtle`，可在本地 HTTP/生产 HTTPS/Node 测试中一致运行。
+
+```mermaid
+flowchart TD
+    Action["用户在 PracticeCanvas 作答单选 / 判断"] --> Save["写入 practiceChoiceAnswers / practiceTfAnswers"]
+    Save --> Att["加入 practiceAttempted"]
+    Save --> Judge{"回答是否正确?"}
+    Judge -->|"正确"| Mem["自动加入 choiceMemorized / tfMemorized"]
+    Judge -->|"错误 (且未重复点击同选项)"| WC["历史错次 practice*WrongCounts[id] + 1"]
+    Clear["重做本题 / 清空作答记录"] --> ResetAns["仅删除当前作答选择，保留历史错次"]
+    WC --> Sidebar["LeftSidebar 绿/红双段进度条<br/>& 错题筛选 pills"]
+    Mem --> Sidebar
+```
+
+**图 2 解析（客观题作答记忆、累加错次与侧栏动态进度流）**：
+- **核心流向与节点拆解**：用户在单选或判断标签页作答后，答案与已练标记同步落盘；答对自动计入掌握，答错则对历史错误次数做严格累加，并实时驱动左侧目录栏的绿/红双段进度条与 `错题` 筛选计数。
+- **条件决策与异常分支**：重做本题、改对或一键清空本类作答记录时，只重置当前作答高亮，不清空 `practice*WrongCounts`，确保曾经出错的薄弱题持续保留 `错 N 次` 提示。
+- **底层架构收益**：学习反馈闭环完整且可跨刷新/跨设备同步，侧栏进度与当前复习题型严格对应。
+
+```mermaid
+sequenceDiagram
+    actor Phone as 手机端浏览器
+    participant QR as SyncModal 直达二维码
+    participant App as App.tsx 启动钩子
+    participant Sync as syncService
+    participant Cloud as dweet.cc
+
+    QR-->>Phone: 扫码打开 ?account=zsz&p=SI3:... (或 sync=pull)
+    Phone->>App: 挂载触发 checkUrlParamsOnStartup()
+    App->>Sync: 绑定账号并解析参数
+    alt URL 含 p=SI3:... 直达快照
+        Sync-->>App: 零网络即时解码恢复状态并 markSyncedDigest
+        Sync->>Phone: history.replaceState 清理地址栏参数
+    else URL 仅含 sync=pull
+        Sync->>Cloud: GET /get/latest/dweet/for/si_nwafu_*
+        Cloud-->>Sync: 返回最新 SI3: 备份
+        Sync-->>App: 解码导入并清理地址栏参数
+    end
+```
+
+**图 3 解析（手机扫码直达与回退拉取时序）**：
+- **核心流向与节点拆解**：桌面端生成二维码时优先将紧凑 `SI3:` 状态直接编码进查询参数，手机扫码打开后由 `checkUrlParamsOnStartup` 即时还原并清理地址栏；若记录过长超过 2000 字符，则先移除 `examHistory` 重试，仍超长则回退为 `?account=...&sync=pull` 从云端拉取。
+- **底层架构收益**：兼顾手机扫码免等待直开与大数据量场景下的可靠同步。
+
+### 5. 优化改进与体验打磨 (Improvements & Enhancements)
+- 专项做题区顶栏与工具栏大幅收窄，`ClayQuestionNav` 启用 `28×28` 图标按钮并与卡片同宽对齐（`max-w-4xl`）；
+- `F` 键沉浸模式同步隐藏 `Header`、`LeftSidebar`、桌面端 `RightSidebar` 及顶部题型/筛选栏，释放完整阅读视口；
+- 全站消除浏览器原生章节 `<select>`，统一暖纸质感 `ChapterSelect`（支持键盘 `ArrowUp`/`ArrowDown`/`Enter`/`Escape`）。
+
+### 6. 验证结果与可复现方法 (Verification & Reproduction)
+- `npx tsx tests/verifyData.ts` → 全部通过（8 章、67 速记、14 案例、50 单选、40 判断、20 简答、12 计算、8 综合、100 分模考）。
+- `npx tsx tests/verifyHomeworkHierarchy.ts` → 全部 14 题满足 4 级层次及 `>= 3` 关键词。
+- `npx tsx tests/verifyPracticeUI.tsx` → 全部通过（5 类题型 SSR、零原生 `<select>`、无 `my-auto`、`choice`/`tf` 持久化与历史错次保留、沉浸隐藏 `tablist`、`LeftSidebar` 动态进度/双段条/统一折叠按钮、`SI3:` 离线口令往返、`SyncModal` Portal SSR、KaTeX 与 `maskHeadings`）。
+- `node verify_suite.mjs` → `Summary: 45 passed, 0 failed.`
+- 真实 `dweet.cc` 端到端往返测试（账号 `si_verify_roundtrip_1798183192915`）→ `BACKUP: {"ok":true}`、`PULL ok/found: true true`、`DWEET LIVE SYNC ROUNDTRIP PASSED`。
+- `npx tsc --noEmit && npm run build` → 0 报错，`vite build` 14.55s 完成打包（`dist/assets/index-S4NYLdoU.js` 632.33 kB、`SyncModal-Dn2G1FZV.js` 13.65 kB、`PracticeCanvas-qyMXNUz-.js` 37.15 kB）。

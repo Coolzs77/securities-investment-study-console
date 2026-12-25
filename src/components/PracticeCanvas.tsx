@@ -8,8 +8,10 @@ import {
   Lightbulb,
   Calculator,
   Compass,
+  Trash2,
 } from 'lucide-react';
 import {
+  ChapterMeta,
   SingleChoiceQuestion,
   TrueFalseQuestion,
   ShortAnswerQuestion,
@@ -19,10 +21,22 @@ import {
 import { chaptersMeta } from '../data/chapters';
 import { MarkdownViewer, MathText } from './common/MarkdownViewer';
 import { ClayQuestionNav } from './common/ClayQuestionNav';
+import { ChapterSelect } from './common/ChapterSelect';
 import { useBookPageTurn } from '../hooks/useBookPageTurn';
 
 export type PracticeTab = 'choice' | 'tf' | 'short' | 'calc' | 'comp';
-export type StatusFilter = 'all' | 'unmemorized' | 'memorized' | 'starred';
+export type StatusFilter = 'all' | 'unmemorized' | 'memorized' | 'wrong' | 'starred';
+
+function matchesCompChapter(q: ComprehensiveAnalysisQuestion, chId: number): boolean {
+  if (q.chapterId === chId) return true;
+  if (q.chapterRange) {
+    return (
+      new RegExp(`第\\s*0?${chId}\\s*章|[^\\d]${chId}[^\\d]`).test(q.chapterRange) ||
+      q.chapterRange.includes(`第${chId}章`)
+    );
+  }
+  return false;
+}
 
 function useFilteredTabIndex<T extends { id: number }>(
   rawList: T[],
@@ -88,6 +102,11 @@ function useFilteredTabIndex<T extends { id: number }>(
 
 interface PracticeCanvasProps {
   searchQuery?: string;
+  chapters?: ChapterMeta[];
+  selectedChapterId?: number | null;
+  onSelectChapter?: (chId: number | null) => void;
+  statusFilter?: StatusFilter;
+  onStatusFilterChange?: (filter: StatusFilter) => void;
   singleChoices: SingleChoiceQuestion[];
   trueFalseList: TrueFalseQuestion[];
   shortAnswers: ShortAnswerQuestion[];
@@ -113,6 +132,26 @@ interface PracticeCanvasProps {
   onToggleCompMemorized?: (id: number) => void;
   compStarred?: number[];
   onToggleCompStarred?: (id: number) => void;
+  practiceChoiceAnswers?: Record<number, 'A' | 'B' | 'C' | 'D'>;
+  practiceChoiceWrongCounts?: Record<number, number>;
+  onSetChoiceAnswer?: (id: number, option: 'A' | 'B' | 'C' | 'D', isCorrect: boolean) => void;
+  onClearChoiceAnswer?: (id: number) => void;
+  onClearAllChoiceAnswers?: () => void;
+  practiceTfAnswers?: Record<number, boolean>;
+  practiceTfWrongCounts?: Record<number, number>;
+  onSetTfAnswer?: (id: number, answer: boolean, isCorrect: boolean) => void;
+  onClearTfAnswer?: (id: number) => void;
+  onClearAllTfAnswers?: () => void;
+  practiceAttempted?: {
+    choice?: number[];
+    tf?: number[];
+    short?: number[];
+    calc?: number[];
+    comp?: number[];
+  };
+  onMarkPracticeAttempted?: (tab: PracticeTab, id: number) => void;
+  isImmersive?: boolean;
+  onToggleImmersive?: () => void;
   currentChoiceIndex?: number;
   onJumpToChoiceIndex?: (idx: number) => void;
   currentTfIndex?: number;
@@ -129,6 +168,11 @@ interface PracticeCanvasProps {
 
 export const PracticeCanvas: React.FC<PracticeCanvasProps> = ({
   searchQuery = '',
+  chapters = chaptersMeta,
+  selectedChapterId: propChapterId,
+  onSelectChapter: propOnSelectChapter,
+  statusFilter: propStatusFilter,
+  onStatusFilterChange,
   singleChoices,
   trueFalseList,
   shortAnswers,
@@ -154,6 +198,20 @@ export const PracticeCanvas: React.FC<PracticeCanvasProps> = ({
   onToggleCompMemorized = () => {},
   compStarred = [],
   onToggleCompStarred = () => {},
+  practiceChoiceAnswers,
+  practiceChoiceWrongCounts,
+  onSetChoiceAnswer,
+  onClearChoiceAnswer,
+  onClearAllChoiceAnswers,
+  practiceTfAnswers,
+  practiceTfWrongCounts,
+  onSetTfAnswer,
+  onClearTfAnswer,
+  onClearAllTfAnswers,
+  practiceAttempted,
+  onMarkPracticeAttempted,
+  isImmersive = false,
+  onToggleImmersive,
   currentChoiceIndex,
   onJumpToChoiceIndex,
   currentTfIndex,
@@ -175,6 +233,192 @@ export const PracticeCanvas: React.FC<PracticeCanvasProps> = ({
     setInternalTab(tab);
   };
 
+  const [internalChapterId, setInternalChapterId] = useState<number | null>(null);
+  const selectedChapterId = propChapterId !== undefined ? propChapterId : internalChapterId;
+  const handleSelectChapter = useCallback(
+    (chId: number | null) => {
+      if (propOnSelectChapter) propOnSelectChapter(chId);
+      else setInternalChapterId(chId);
+    },
+    [propOnSelectChapter]
+  );
+
+  const [internalStatusFilter, setInternalStatusFilter] = useState<StatusFilter>('all');
+  const statusFilter = propStatusFilter ?? internalStatusFilter;
+  const setStatusFilter = useCallback(
+    (next: StatusFilter) => {
+      if (onStatusFilterChange) onStatusFilterChange(next);
+      else setInternalStatusFilter(next);
+    },
+    [onStatusFilterChange]
+  );
+  const resetStatusFilter = useCallback(() => setStatusFilter('all'), [setStatusFilter]);
+  const resetAllFilters = useCallback(() => {
+    setStatusFilter('all');
+    handleSelectChapter(null);
+  }, [setStatusFilter, handleSelectChapter]);
+
+  // Internal fallbacks for uncontrolled usage (e.g., SSR tests)
+  const [internalChoiceAnswers, setInternalChoiceAnswers] = useState<Record<number, 'A' | 'B' | 'C' | 'D'>>({});
+  const [internalChoiceWrongCounts, setInternalChoiceWrongCounts] = useState<Record<number, number>>({});
+  const [internalTfAnswers, setInternalTfAnswers] = useState<Record<number, boolean>>({});
+  const [internalTfWrongCounts, setInternalTfWrongCounts] = useState<Record<number, number>>({});
+  const [internalAttempted, setInternalAttempted] = useState<NonNullable<PracticeCanvasProps['practiceAttempted']>>({});
+
+  const effectiveChoiceAnswers = practiceChoiceAnswers ?? internalChoiceAnswers;
+  const effectiveChoiceWrongCounts = practiceChoiceWrongCounts ?? internalChoiceWrongCounts;
+  const effectiveTfAnswers = practiceTfAnswers ?? internalTfAnswers;
+  const effectiveTfWrongCounts = practiceTfWrongCounts ?? internalTfWrongCounts;
+  const effectiveAttempted = practiceAttempted ?? internalAttempted;
+
+  const markAttempted = useCallback(
+    (tab: PracticeTab, id: number) => {
+      if (onMarkPracticeAttempted) {
+        onMarkPracticeAttempted(tab, id);
+      } else {
+        setInternalAttempted((prev) => {
+          const list = prev[tab] || [];
+          if (list.includes(id)) return prev;
+          return { ...prev, [tab]: [...list, id] };
+        });
+      }
+    },
+    [onMarkPracticeAttempted]
+  );
+
+  const handleSetChoiceAnswer = useCallback(
+    (id: number, opt: 'A' | 'B' | 'C' | 'D', isCorrect: boolean) => {
+      if (onSetChoiceAnswer) {
+        onSetChoiceAnswer(id, opt, isCorrect);
+      } else {
+        setInternalChoiceAnswers((prev) => {
+          if (!isCorrect && prev[id] !== opt) {
+            setInternalChoiceWrongCounts((wc) => ({ ...wc, [id]: (wc[id] || 0) + 1 }));
+          }
+          return { ...prev, [id]: opt };
+        });
+        markAttempted('choice', id);
+      }
+    },
+    [onSetChoiceAnswer, markAttempted]
+  );
+
+  const handleClearChoiceAnswer = useCallback(
+    (id: number) => {
+      if (onClearChoiceAnswer) {
+        onClearChoiceAnswer(id);
+      } else {
+        setInternalChoiceAnswers((prev) => {
+          const next = { ...prev };
+          delete next[id];
+          return next;
+        });
+      }
+    },
+    [onClearChoiceAnswer]
+  );
+
+  const handleClearAllChoiceAnswers = useCallback(() => {
+    if (onClearAllChoiceAnswers) {
+      onClearAllChoiceAnswers();
+    } else {
+      setInternalChoiceAnswers({});
+    }
+  }, [onClearAllChoiceAnswers]);
+
+  const handleSetTfAnswer = useCallback(
+    (id: number, answer: boolean, isCorrect: boolean) => {
+      if (onSetTfAnswer) {
+        onSetTfAnswer(id, answer, isCorrect);
+      } else {
+        setInternalTfAnswers((prev) => {
+          if (!isCorrect && prev[id] !== answer) {
+            setInternalTfWrongCounts((wc) => ({ ...wc, [id]: (wc[id] || 0) + 1 }));
+          }
+          return { ...prev, [id]: answer };
+        });
+        markAttempted('tf', id);
+      }
+    },
+    [onSetTfAnswer, markAttempted]
+  );
+
+  const handleClearTfAnswer = useCallback(
+    (id: number) => {
+      if (onClearTfAnswer) {
+        onClearTfAnswer(id);
+      } else {
+        setInternalTfAnswers((prev) => {
+          const next = { ...prev };
+          delete next[id];
+          return next;
+        });
+      }
+    },
+    [onClearTfAnswer]
+  );
+
+  const handleClearAllTfAnswers = useCallback(() => {
+    if (onClearAllTfAnswers) {
+      onClearAllTfAnswers();
+    } else {
+      setInternalTfAnswers({});
+    }
+  }, [onClearAllTfAnswers]);
+
+  const getEffectiveChoiceWrongCount = useCallback(
+    (q: SingleChoiceQuestion) => {
+      const stored = effectiveChoiceWrongCounts[q.id] || 0;
+      const ans = effectiveChoiceAnswers[q.id];
+      const currentlyWrong = Boolean(ans && ans !== q.correctKey);
+      return Math.max(stored, currentlyWrong ? 1 : 0);
+    },
+    [effectiveChoiceAnswers, effectiveChoiceWrongCounts]
+  );
+
+  const getEffectiveTfWrongCount = useCallback(
+    (q: TrueFalseQuestion) => {
+      const stored = effectiveTfWrongCounts[q.id] || 0;
+      const ans = effectiveTfAnswers[q.id];
+      const currentlyWrong = ans !== undefined && ans !== q.isCorrect;
+      return Math.max(stored, currentlyWrong ? 1 : 0);
+    },
+    [effectiveTfAnswers, effectiveTfWrongCounts]
+  );
+
+  const wrongChoiceIds = useMemo(
+    () => singleChoices.filter((q) => getEffectiveChoiceWrongCount(q) > 0).map((q) => q.id),
+    [singleChoices, getEffectiveChoiceWrongCount]
+  );
+  const currentWrongChoiceIds = useMemo(
+    () =>
+      singleChoices
+        .filter((q) => effectiveChoiceAnswers[q.id] && effectiveChoiceAnswers[q.id] !== q.correctKey)
+        .map((q) => q.id),
+    [singleChoices, effectiveChoiceAnswers]
+  );
+  const answeredChoiceCount = Object.keys(effectiveChoiceAnswers).length;
+
+  const wrongTfIds = useMemo(
+    () => trueFalseList.filter((q) => getEffectiveTfWrongCount(q) > 0).map((q) => q.id),
+    [trueFalseList, getEffectiveTfWrongCount]
+  );
+  const currentWrongTfIds = useMemo(
+    () =>
+      trueFalseList
+        .filter((q) => effectiveTfAnswers[q.id] !== undefined && effectiveTfAnswers[q.id] !== q.isCorrect)
+        .map((q) => q.id),
+    [trueFalseList, effectiveTfAnswers]
+  );
+  const answeredTfCount = Object.keys(effectiveTfAnswers).length;
+
+  // Reset 'wrong' filter when leaving objective tabs
+  useEffect(() => {
+    if (statusFilter === 'wrong' && activeTab !== 'choice' && activeTab !== 'tf') {
+      resetStatusFilter();
+    }
+  }, [activeTab, statusFilter, resetStatusFilter]);
+
   const [copied, setCopied] = useState<boolean>(false);
   const triggerCopy = (text: string) => {
     navigator.clipboard.writeText(text);
@@ -183,80 +427,86 @@ export const PracticeCanvas: React.FC<PracticeCanvasProps> = ({
   };
 
   const getChapterTitle = (chapterId: number) => {
-    return chaptersMeta.find((c) => c.id === chapterId)?.title || `第 ${chapterId} 章`;
+    return chapters.find((c) => c.id === chapterId)?.title || `第 ${chapterId} 章`;
   };
 
-  const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
-  const resetStatusFilter = useCallback(() => setStatusFilter('all'), []);
   const normalizedQuery = searchQuery.trim().toLowerCase();
 
   const matchesStatus = useCallback(
-    (id: number, memorized: number[], starred: number[]) => {
+    (id: number, memorized: number[], starred: number[], wrongIds: number[] = []) => {
       if (statusFilter === 'unmemorized') return !memorized.includes(id);
       if (statusFilter === 'memorized') return memorized.includes(id);
+      if (statusFilter === 'wrong') return wrongIds.includes(id);
       if (statusFilter === 'starred') return starred.includes(id);
       return true;
     },
     [statusFilter]
   );
 
-  // Search-matched lists
+  // Chapter + search matched lists
   const searchChoices = useMemo(() => {
-    if (!normalizedQuery) return singleChoices;
-    return singleChoices.filter((q) =>
-      [q.stem, q.options.A, q.options.B, q.options.C, q.options.D, q.rationale]
+    return singleChoices.filter((q) => {
+      if (selectedChapterId !== null && q.chapterId !== selectedChapterId) return false;
+      if (!normalizedQuery) return true;
+      return [q.stem, q.options.A, q.options.B, q.options.C, q.options.D, q.rationale]
         .filter(Boolean)
-        .some((v) => v!.toLowerCase().includes(normalizedQuery))
-    );
-  }, [singleChoices, normalizedQuery]);
+        .some((v) => v!.toLowerCase().includes(normalizedQuery));
+    });
+  }, [singleChoices, selectedChapterId, normalizedQuery]);
 
   const searchTfs = useMemo(() => {
-    if (!normalizedQuery) return trueFalseList;
-    return trueFalseList.filter((q) =>
-      [q.statement, q.explanation].filter(Boolean).some((v) => v.toLowerCase().includes(normalizedQuery))
-    );
-  }, [trueFalseList, normalizedQuery]);
+    return trueFalseList.filter((q) => {
+      if (selectedChapterId !== null && q.chapterId !== selectedChapterId) return false;
+      if (!normalizedQuery) return true;
+      return [q.statement, q.explanation]
+        .filter(Boolean)
+        .some((v) => v.toLowerCase().includes(normalizedQuery));
+    });
+  }, [trueFalseList, selectedChapterId, normalizedQuery]);
 
   const searchShortAnswers = useMemo(() => {
-    if (!normalizedQuery) return shortAnswers;
-    return shortAnswers.filter((q) =>
-      [q.title, q.question, q.sampleAnswer, q.standardAnswer]
+    return shortAnswers.filter((q) => {
+      if (selectedChapterId !== null && q.chapterId !== selectedChapterId) return false;
+      if (!normalizedQuery) return true;
+      return [q.title, q.question, q.sampleAnswer, q.standardAnswer]
         .filter(Boolean)
-        .some((v) => v!.toLowerCase().includes(normalizedQuery))
-    );
-  }, [shortAnswers, normalizedQuery]);
+        .some((v) => v!.toLowerCase().includes(normalizedQuery));
+    });
+  }, [shortAnswers, selectedChapterId, normalizedQuery]);
 
   const searchCalcs = useMemo(() => {
-    if (!normalizedQuery) return calculations;
-    return calculations.filter((q) =>
-      [q.title, q.question, q.intuition, q.calculatorTip, q.sampleAnswer]
+    return calculations.filter((q) => {
+      if (selectedChapterId !== null && q.chapterId !== selectedChapterId) return false;
+      if (!normalizedQuery) return true;
+      return [q.title, q.question, q.intuition, q.calculatorTip, q.sampleAnswer]
         .filter(Boolean)
-        .some((v) => v.toLowerCase().includes(normalizedQuery))
-    );
-  }, [calculations, normalizedQuery]);
+        .some((v) => v.toLowerCase().includes(normalizedQuery));
+    });
+  }, [calculations, selectedChapterId, normalizedQuery]);
 
   const searchComps = useMemo(() => {
-    if (!normalizedQuery) return comprehensiveList;
-    return comprehensiveList.filter((q) =>
-      [
+    return comprehensiveList.filter((q) => {
+      if (selectedChapterId !== null && !matchesCompChapter(q, selectedChapterId)) return false;
+      if (!normalizedQuery) return true;
+      return [
         q.title,
         q.background,
         q.thinkingApproach,
         ...q.subQuestions.map((sq) => `${sq.prompt} ${sq.sampleAnswer}`),
       ]
         .filter(Boolean)
-        .some((v) => v.toLowerCase().includes(normalizedQuery))
-    );
-  }, [comprehensiveList, normalizedQuery]);
+        .some((v) => v.toLowerCase().includes(normalizedQuery));
+    });
+  }, [comprehensiveList, selectedChapterId, normalizedQuery]);
 
-  // Filtered lists
+  // Status-filtered lists
   const filteredChoices = useMemo(
-    () => searchChoices.filter((q) => matchesStatus(q.id, choiceMemorized, choiceStarred)),
-    [searchChoices, matchesStatus, choiceMemorized, choiceStarred]
+    () => searchChoices.filter((q) => matchesStatus(q.id, choiceMemorized, choiceStarred, wrongChoiceIds)),
+    [searchChoices, matchesStatus, choiceMemorized, choiceStarred, wrongChoiceIds]
   );
   const filteredTfs = useMemo(
-    () => searchTfs.filter((q) => matchesStatus(q.id, tfMemorized, tfStarred)),
-    [searchTfs, matchesStatus, tfMemorized, tfStarred]
+    () => searchTfs.filter((q) => matchesStatus(q.id, tfMemorized, tfStarred, wrongTfIds)),
+    [searchTfs, matchesStatus, tfMemorized, tfStarred, wrongTfIds]
   );
   const filteredShortAnswers = useMemo(
     () => searchShortAnswers.filter((q) => matchesStatus(q.id, shortMemorized, shortStarred)),
@@ -271,7 +521,7 @@ export const PracticeCanvas: React.FC<PracticeCanvasProps> = ({
     [searchComps, matchesStatus, compMemorized, compStarred]
   );
 
-  // Single choice state
+  // Single choice state (persisted)
   const {
     activeIdx: choiceIdx,
     setActiveIdx: setChoiceIdx,
@@ -284,14 +534,17 @@ export const PracticeCanvas: React.FC<PracticeCanvasProps> = ({
     statusFilter,
     resetStatusFilter
   );
-  const [selectedOption, setSelectedOption] = useState<'A' | 'B' | 'C' | 'D' | null>(null);
-  const [showChoiceExplanation, setShowChoiceExplanation] = useState<boolean>(false);
+  const selectedOption: 'A' | 'B' | 'C' | 'D' | null = currentChoice
+    ? effectiveChoiceAnswers[currentChoice.id] ?? null
+    : null;
+  const [showChoiceExplanation, setShowChoiceExplanation] = useState<boolean>(() =>
+    Boolean(currentChoice && effectiveChoiceAnswers[currentChoice.id])
+  );
   useEffect(() => {
-    setSelectedOption(null);
-    setShowChoiceExplanation(false);
-  }, [choiceIdx, currentChoice?.id]);
+    setShowChoiceExplanation(Boolean(currentChoice && effectiveChoiceAnswers[currentChoice.id]));
+  }, [choiceIdx, currentChoice?.id, effectiveChoiceAnswers]);
 
-  // True/False state
+  // True/False state (persisted)
   const {
     activeIdx: tfIdx,
     setActiveIdx: setTfIdx,
@@ -304,12 +557,16 @@ export const PracticeCanvas: React.FC<PracticeCanvasProps> = ({
     statusFilter,
     resetStatusFilter
   );
-  const [selectedTf, setSelectedTf] = useState<boolean | null>(null);
-  const [showTfExplanation, setShowTfExplanation] = useState<boolean>(false);
+  const selectedTf: boolean | null =
+    currentTf && effectiveTfAnswers[currentTf.id] !== undefined
+      ? effectiveTfAnswers[currentTf.id]
+      : null;
+  const [showTfExplanation, setShowTfExplanation] = useState<boolean>(() =>
+    Boolean(currentTf && effectiveTfAnswers[currentTf.id] !== undefined)
+  );
   useEffect(() => {
-    setSelectedTf(null);
-    setShowTfExplanation(false);
-  }, [tfIdx, currentTf?.id]);
+    setShowTfExplanation(Boolean(currentTf && effectiveTfAnswers[currentTf.id] !== undefined));
+  }, [tfIdx, currentTf?.id, effectiveTfAnswers]);
 
   // Short answer state
   const {
@@ -374,7 +631,16 @@ export const PracticeCanvas: React.FC<PracticeCanvasProps> = ({
   // Keyboard navigation across all 5 tabs
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (['INPUT', 'TEXTAREA', 'SELECT'].includes((e.target as HTMLElement).tagName)) return;
+      const target = e.target as HTMLElement | null;
+      if (target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName)) return;
+
+      if (e.key === 'f' || e.key === 'F') {
+        if (!e.ctrlKey && !e.metaKey && !e.altKey && onToggleImmersive) {
+          e.preventDefault();
+          onToggleImmersive();
+          return;
+        }
+      }
 
       if (activeTab === 'choice') {
         if (e.key === 'j' || e.key === 'J' || e.key === 'ArrowLeft') {
@@ -395,6 +661,19 @@ export const PracticeCanvas: React.FC<PracticeCanvasProps> = ({
           if (currentChoice) {
             e.preventDefault();
             onToggleChoiceStarred(currentChoice.id);
+          }
+        } else if (currentChoice && !e.ctrlKey && !e.metaKey && !e.altKey) {
+          const map: Record<string, 'A' | 'B' | 'C' | 'D'> = {
+            a: 'A', A: 'A', '1': 'A',
+            b: 'B', B: 'B', '2': 'B',
+            c: 'C', C: 'C', '3': 'C',
+            d: 'D', D: 'D', '4': 'D',
+          };
+          const opt = map[e.key];
+          if (opt) {
+            e.preventDefault();
+            handleSetChoiceAnswer(currentChoice.id, opt, opt === currentChoice.correctKey);
+            setShowChoiceExplanation(true);
           }
         }
       } else if (activeTab === 'tf') {
@@ -417,6 +696,16 @@ export const PracticeCanvas: React.FC<PracticeCanvasProps> = ({
             e.preventDefault();
             onToggleTfStarred(currentTf.id);
           }
+        } else if (currentTf && !e.ctrlKey && !e.metaKey && !e.altKey) {
+          if (e.key === '1') {
+            e.preventDefault();
+            handleSetTfAnswer(currentTf.id, true, currentTf.isCorrect === true);
+            setShowTfExplanation(true);
+          } else if (e.key === '2') {
+            e.preventDefault();
+            handleSetTfAnswer(currentTf.id, false, currentTf.isCorrect === false);
+            setShowTfExplanation(true);
+          }
         }
       } else if (activeTab === 'short') {
         if (e.key === 'j' || e.key === 'J' || e.key === 'ArrowLeft') {
@@ -427,7 +716,10 @@ export const PracticeCanvas: React.FC<PracticeCanvasProps> = ({
           setShortIdx((p) => Math.min(Math.max(0, filteredShortAnswers.length - 1), p + 1));
         } else if (e.code === 'Space') {
           e.preventDefault();
-          setShowShortAnswer((p) => !p);
+          setShowShortAnswer((p) => {
+            if (!p && currentShort) markAttempted('short', currentShort.id);
+            return !p;
+          });
         } else if (e.key === 'm' || e.key === 'M') {
           if (currentShort) {
             e.preventDefault();
@@ -448,7 +740,10 @@ export const PracticeCanvas: React.FC<PracticeCanvasProps> = ({
           setCalcIdx((p) => Math.min(Math.max(0, filteredCalcs.length - 1), p + 1));
         } else if (e.code === 'Space') {
           e.preventDefault();
-          setShowCalcAnswer((p) => !p);
+          setShowCalcAnswer((p) => {
+            if (!p && currentCalc) markAttempted('calc', currentCalc.id);
+            return !p;
+          });
         } else if (e.key === 'm' || e.key === 'M') {
           if (currentCalc) {
             e.preventDefault();
@@ -469,7 +764,10 @@ export const PracticeCanvas: React.FC<PracticeCanvasProps> = ({
           setCompIdx((p) => Math.min(Math.max(0, filteredComps.length - 1), p + 1));
         } else if (e.code === 'Space') {
           e.preventDefault();
-          setShowCompAnswer((p) => !p);
+          setShowCompAnswer((p) => {
+            if (!p && currentComp) markAttempted('comp', currentComp.id);
+            return !p;
+          });
         } else if (e.key === 'm' || e.key === 'M') {
           if (currentComp) {
             e.preventDefault();
@@ -508,6 +806,10 @@ export const PracticeCanvas: React.FC<PracticeCanvasProps> = ({
     onToggleCalcStarred,
     onToggleCompMemorized,
     onToggleCompStarred,
+    handleSetChoiceAnswer,
+    handleSetTfAnswer,
+    markAttempted,
+    onToggleImmersive,
   ]);
 
   const activeTabMeta = useMemo(() => {
@@ -594,18 +896,22 @@ export const PracticeCanvas: React.FC<PracticeCanvasProps> = ({
     let memorizedCount = 0;
     let unmemorizedCount = 0;
     let starredCount = 0;
+    let wrongCount = 0;
     for (const item of items) {
       if (memorized.includes(item.id)) memorizedCount++;
       else unmemorizedCount++;
       if (starred.includes(item.id)) starredCount++;
+      if (activeTab === 'choice' && wrongChoiceIds.includes(item.id)) wrongCount++;
+      if (activeTab === 'tf' && wrongTfIds.includes(item.id)) wrongCount++;
     }
     return {
       all: items.length,
       unmemorized: unmemorizedCount,
       memorized: memorizedCount,
+      wrong: wrongCount,
       starred: starredCount,
     };
-  }, [activeTabMeta]);
+  }, [activeTabMeta, activeTab, wrongChoiceIds, wrongTfIds]);
 
   const tabItems: { id: PracticeTab; label: string }[] = [
     { id: 'choice', label: '单选题' },
@@ -615,10 +921,15 @@ export const PracticeCanvas: React.FC<PracticeCanvasProps> = ({
     { id: 'comp', label: '综合分析题' },
   ];
 
+  const isObjectiveTab = activeTab === 'choice' || activeTab === 'tf';
+
   const filterPills: { id: StatusFilter; label: string; count: number }[] = [
     { id: 'all', label: '全部', count: pillCounts.all },
     { id: 'unmemorized', label: '未掌握', count: pillCounts.unmemorized },
     { id: 'memorized', label: '已掌握', count: pillCounts.memorized },
+    ...(isObjectiveTab
+      ? [{ id: 'wrong' as StatusFilter, label: '错题', count: pillCounts.wrong }]
+      : []),
     { id: 'starred', label: '收藏', count: pillCounts.starred },
   ];
 
@@ -656,76 +967,113 @@ export const PracticeCanvas: React.FC<PracticeCanvasProps> = ({
 
   return (
     <div className="flex-1 flex flex-col h-full bg-transparent overflow-hidden select-text">
-      {/* Top Mode Sub-Tabs (1:1 aligned with official 5 exam question types) */}
-      <div className="bg-transparent border-b border-stone-300/70 dark:border-stone-800 px-4 pt-2.5 pb-2 flex flex-col gap-2 shrink-0">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div
-            role="tablist"
-            aria-label="专项练习题型"
-            className="flex items-center gap-4 sm:gap-5 flex-wrap border-b border-stone-300/50 dark:border-stone-800"
-          >
-            {tabItems.map((tab) => (
-              <button
-                key={tab.id}
-                role="tab"
-                aria-selected={activeTab === tab.id}
-                onClick={() => setActiveTab(tab.id)}
-                className={`pb-2 -mb-px text-xs sm:text-[13px] font-bold border-b-2 transition-colors cursor-pointer ${
-                  activeTab === tab.id
-                    ? 'border-sky-600 dark:border-sky-400 text-sky-700 dark:text-sky-400'
-                    : 'border-transparent text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-200'
-                }`}
-              >
-                {tab.label}
-              </button>
-            ))}
-          </div>
-
-          <div className="flex items-center gap-3 text-xs text-stone-600 dark:text-stone-400 font-medium">
-            <span>
-              已掌握: <span className="font-bold text-emerald-600 dark:text-emerald-400 tabular-nums">{activeStats.mastered}</span> / <span className="tabular-nums">{activeStats.total}</span>
-            </span>
-            <span>
-              已收藏: <span className="font-bold text-amber-600 dark:text-amber-400 tabular-nums">{activeStats.starred}</span>
-            </span>
-          </div>
-        </div>
-
-        {/* Status Filter Pills */}
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-1.5 flex-wrap">
-            {filterPills.map((pill) => {
-              const isActive = statusFilter === pill.id;
-              return (
+      {/* Top Mode Sub-Tabs & Compact Filter Bar (hidden in immersive mode) */}
+      {!isImmersive && (
+        <div className="bg-transparent border-b border-stone-300/60 dark:border-stone-800 px-3 py-1.5 flex flex-col gap-1.5 shrink-0">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div
+              role="tablist"
+              aria-label="专项练习题型"
+              className="flex items-center gap-3 sm:gap-4 flex-wrap"
+            >
+              {tabItems.map((tab) => (
                 <button
-                  key={pill.id}
-                  type="button"
-                  onClick={() => setStatusFilter(pill.id)}
-                  className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border transition cursor-pointer ${
-                    isActive
-                      ? 'bg-sky-600 text-white border-sky-700'
-                      : 'bg-transparent text-stone-600 dark:text-stone-400 border-stone-300/80 dark:border-stone-700/80 hover:border-sky-400 hover:text-sky-700 dark:hover:text-sky-300'
+                  key={tab.id}
+                  role="tab"
+                  aria-selected={activeTab === tab.id}
+                  onClick={() => setActiveTab(tab.id)}
+                  className={`pb-1 text-xs font-bold border-b-2 transition-colors cursor-pointer ${
+                    activeTab === tab.id
+                      ? 'border-sky-600 dark:border-sky-400 text-sky-700 dark:text-sky-400'
+                      : 'border-transparent text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-200'
                   }`}
                 >
-                  <span>{pill.label}</span>
-                  <span
-                    className={`tabular-nums text-[11px] ${
-                      isActive ? 'text-sky-100' : 'text-stone-400 dark:text-stone-500'
+                  {tab.label}
+                </button>
+              ))}
+            </div>
+
+            <div className="flex items-center gap-2.5 text-[11px] text-stone-600 dark:text-stone-400 font-medium">
+              <span>
+                已掌握: <span className="font-bold text-emerald-600 dark:text-emerald-400 tabular-nums">{activeStats.mastered}</span> / <span className="tabular-nums">{activeStats.total}</span>
+              </span>
+              <span>
+                已收藏: <span className="font-bold text-amber-600 dark:text-amber-400 tabular-nums">{activeStats.starred}</span>
+              </span>
+            </div>
+          </div>
+
+          {/* Compact Status Filter Pill Bar */}
+          <div className="flex flex-wrap items-center justify-between gap-1.5">
+            <div className="flex items-center gap-1 flex-wrap">
+              {filterPills.map((pill) => {
+                const isActive = statusFilter === pill.id;
+                const isWrongPill = pill.id === 'wrong';
+                return (
+                  <button
+                    key={pill.id}
+                    type="button"
+                    onClick={() => setStatusFilter(pill.id)}
+                    className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold border transition cursor-pointer ${
+                      isActive
+                        ? isWrongPill
+                          ? 'bg-rose-600 text-white border-rose-700'
+                          : 'bg-sky-600 text-white border-sky-700'
+                        : isWrongPill
+                        ? 'bg-transparent text-rose-600 dark:text-rose-400 border-rose-300/80 dark:border-rose-700/70 hover:bg-rose-50/70 dark:hover:bg-rose-950/30'
+                        : 'bg-transparent text-stone-600 dark:text-stone-400 border-stone-300/80 dark:border-stone-700/80 hover:border-sky-400 hover:text-sky-700 dark:hover:text-sky-300'
                     }`}
                   >
-                    {pill.count}
-                  </span>
+                    <span>{pill.label}</span>
+                    <span
+                      className={`tabular-nums text-[10px] ${
+                        isActive ? 'text-white/85' : isWrongPill ? 'text-rose-500/80' : 'text-stone-400 dark:text-stone-500'
+                      }`}
+                    >
+                      {pill.count}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+            <div className="flex items-center gap-1.5 ml-auto">
+              {normalizedQuery && (
+                <span className="text-[11px] text-stone-500 dark:text-stone-400">
+                  搜索: “{searchQuery.trim()}”
+                </span>
+              )}
+              {activeTab === 'choice' && answeredChoiceCount > 0 && (
+                <button
+                  type="button"
+                  onClick={handleClearAllChoiceAnswers}
+                  aria-label="清空单选题作答记录"
+                  title={`清空单选题作答记录（已作答 ${answeredChoiceCount} 题）`}
+                  className="h-6 w-6 rounded-full border border-stone-300/80 dark:border-stone-700/80 text-stone-500 dark:text-stone-400 hover:text-rose-600 hover:border-rose-400 dark:hover:text-rose-400 flex items-center justify-center transition cursor-pointer"
+                >
+                  <Trash2 className="w-3 h-3" />
                 </button>
-              );
-            })}
+              )}
+              {activeTab === 'tf' && answeredTfCount > 0 && (
+                <button
+                  type="button"
+                  onClick={handleClearAllTfAnswers}
+                  aria-label="清空判断题作答记录"
+                  title={`清空判断题作答记录（已作答 ${answeredTfCount} 题）`}
+                  className="h-6 w-6 rounded-full border border-stone-300/80 dark:border-stone-700/80 text-stone-500 dark:text-stone-400 hover:text-rose-600 hover:border-rose-400 dark:hover:text-rose-400 flex items-center justify-center transition cursor-pointer"
+                >
+                  <Trash2 className="w-3 h-3" />
+                </button>
+              )}
+              <ChapterSelect
+                chapters={chapters}
+                selectedChapterId={selectedChapterId}
+                onSelectChapter={handleSelectChapter}
+                compact
+              />
+            </div>
           </div>
-          {normalizedQuery && (
-            <span className="text-xs text-stone-500 dark:text-stone-400">
-              搜索: “{searchQuery.trim()}”
-            </span>
-          )}
         </div>
-      </div>
+      )}
 
       {/* Empty State */}
       {activeTabMeta.filtered.length === 0 && (
@@ -742,7 +1090,7 @@ export const PracticeCanvas: React.FC<PracticeCanvasProps> = ({
               </p>
               <button
                 type="button"
-                onClick={resetStatusFilter}
+                onClick={resetAllFilters}
                 className="inline-flex items-center gap-1.5 px-4 py-2 rounded-md bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold transition cursor-pointer"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
@@ -756,40 +1104,47 @@ export const PracticeCanvas: React.FC<PracticeCanvasProps> = ({
       {/* Tab 1: Single Choice (1.5 pt) */}
       {activeTab === 'choice' && currentChoice && (
         <div className="flex-1 flex flex-col overflow-hidden">
-          <div className="px-3 pt-3 sm:px-5 sm:pt-4 shrink-0">
-            <ClayQuestionNav
-              key="choice"
-              currentIndex={choiceIdx}
-              totalFiltered={filteredChoices.length}
-              onPrev={() => setChoiceIdx((p) => Math.max(0, p - 1))}
-              onNext={() => setChoiceIdx((p) => Math.min(Math.max(0, filteredChoices.length - 1), p + 1))}
-              onJumpToIndex={(idx) => setChoiceIdx(idx)}
-              allItemIds={filteredChoices.map((q) => q.id)}
-              completedItemIds={choiceMemorized}
-              starredItemIds={choiceStarred}
-              isMemorized={choiceMemorized.includes(currentChoice.id)}
-              onToggleMemorized={() => onToggleChoiceMemorized(currentChoice.id)}
-              actionLabel="掌握"
-              isStarred={choiceStarred.includes(currentChoice.id)}
-              onToggleStar={() => onToggleChoiceStarred(currentChoice.id)}
-              revealed={showChoiceExplanation}
-              onToggleRevealed={() => setShowChoiceExplanation((p) => !p)}
-              toggleLabel="解析"
-              onCopy={() => {
-                triggerCopy(
-                  `【单选题 #${currentChoice.id}】${currentChoice.stem}\nA. ${currentChoice.options.A}\nB. ${currentChoice.options.B}\nC. ${currentChoice.options.C}\nD. ${currentChoice.options.D}\n正确答案：${currentChoice.correctKey}\n解析：${currentChoice.rationale}`
-                );
-              }}
-              isCopied={copied}
-              modeBadge="单选题"
-            />
+          <div className="px-3 pt-1.5 md:px-6 md:pt-2 shrink-0 flex flex-col items-center">
+            <div className="w-full max-w-4xl">
+              <ClayQuestionNav
+                key="choice"
+                currentIndex={choiceIdx}
+                totalFiltered={filteredChoices.length}
+                onPrev={() => setChoiceIdx((p) => Math.max(0, p - 1))}
+                onNext={() => setChoiceIdx((p) => Math.min(Math.max(0, filteredChoices.length - 1), p + 1))}
+                onJumpToIndex={(idx) => setChoiceIdx(idx)}
+                allItemIds={filteredChoices.map((q) => q.id)}
+                completedItemIds={choiceMemorized}
+                starredItemIds={choiceStarred}
+                attemptedItemIds={effectiveAttempted.choice}
+                wrongItemIds={currentWrongChoiceIds}
+                isMemorized={choiceMemorized.includes(currentChoice.id)}
+                onToggleMemorized={() => onToggleChoiceMemorized(currentChoice.id)}
+                actionLabel="掌握"
+                isStarred={choiceStarred.includes(currentChoice.id)}
+                onToggleStar={() => onToggleChoiceStarred(currentChoice.id)}
+                revealed={showChoiceExplanation}
+                onToggleRevealed={() => setShowChoiceExplanation((p) => !p)}
+                toggleLabel="解析"
+                onCopy={() => {
+                  triggerCopy(
+                    `【单选题 #${currentChoice.id}】${currentChoice.stem}\nA. ${currentChoice.options.A}\nB. ${currentChoice.options.B}\nC. ${currentChoice.options.C}\nD. ${currentChoice.options.D}\n正确答案：${currentChoice.correctKey}\n解析：${currentChoice.rationale}`
+                  );
+                }}
+                isCopied={copied}
+                modeBadge="单选题"
+                compactIcons={true}
+                isImmersive={isImmersive}
+                onToggleImmersive={onToggleImmersive}
+              />
+            </div>
           </div>
 
-          <div className="flex-1 overflow-y-auto p-4 md:p-8 flex flex-col items-center">
-            <div className="book-stage w-full max-w-4xl my-auto">
-              <article className={`book-page ${bookTurnClass} w-full min-h-[320px] p-6 sm:p-9 flex flex-col justify-between gap-6`}>
+          <div className="flex-1 overflow-y-auto px-3 py-2 md:px-6 md:py-3 flex flex-col items-center">
+            <div className="book-stage w-full max-w-4xl mt-1 mb-6">
+              <article className={`book-page ${bookTurnClass} w-full min-h-[320px] px-6 py-5 sm:px-8 sm:py-7 flex flex-col justify-between gap-5`}>
                 <div className="book-marginalia flex flex-wrap items-center justify-between gap-2 text-xs text-stone-600 dark:text-stone-400">
-                  <div className="flex items-center gap-3">
+                  <div className="flex flex-wrap items-center gap-3">
                     <span className="font-mono font-bold text-stone-800 dark:text-stone-200">
                       单选题 #{currentChoice.id}
                     </span>
@@ -797,7 +1152,26 @@ export const PracticeCanvas: React.FC<PracticeCanvasProps> = ({
                     <span className="font-mono font-bold text-amber-700 dark:text-amber-400">
                       {currentChoice.points} 分
                     </span>
+                    {getEffectiveChoiceWrongCount(currentChoice) > 0 && (
+                      <span className="inline-flex items-center px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-rose-500/12 text-rose-600 dark:text-rose-400 border border-rose-500/25 tabular-nums">
+                        错 {getEffectiveChoiceWrongCount(currentChoice)} 次
+                      </span>
+                    )}
                   </div>
+                  {selectedOption !== null && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        handleClearChoiceAnswer(currentChoice.id);
+                        setShowChoiceExplanation(false);
+                      }}
+                      title="清除本题作答记录并重做"
+                      className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold text-stone-600 dark:text-stone-300 border border-stone-300/80 dark:border-stone-700/80 hover:text-sky-600 hover:border-sky-400 transition cursor-pointer"
+                    >
+                      <RotateCcw className="w-3 h-3" />
+                      <span>重做本题</span>
+                    </button>
+                  )}
                 </div>
 
                 <div className="space-y-4">
@@ -834,7 +1208,7 @@ export const PracticeCanvas: React.FC<PracticeCanvasProps> = ({
                           key={optKey}
                           type="button"
                           onClick={() => {
-                            setSelectedOption(optKey);
+                            handleSetChoiceAnswer(currentChoice.id, optKey, optKey === currentChoice.correctKey);
                             setShowChoiceExplanation(true);
                           }}
                           className={`w-full text-left px-4 py-3 rounded-lg border transition flex items-start gap-3 cursor-pointer ${rowClass}`}
@@ -885,40 +1259,47 @@ export const PracticeCanvas: React.FC<PracticeCanvasProps> = ({
       {/* Tab 2: True / False (1.5 pt) */}
       {activeTab === 'tf' && currentTf && (
         <div className="flex-1 flex flex-col overflow-hidden">
-          <div className="px-3 pt-3 sm:px-5 sm:pt-4 shrink-0">
-            <ClayQuestionNav
-              key="tf"
-              currentIndex={tfIdx}
-              totalFiltered={filteredTfs.length}
-              onPrev={() => setTfIdx((p) => Math.max(0, p - 1))}
-              onNext={() => setTfIdx((p) => Math.min(Math.max(0, filteredTfs.length - 1), p + 1))}
-              onJumpToIndex={(idx) => setTfIdx(idx)}
-              allItemIds={filteredTfs.map((q) => q.id)}
-              completedItemIds={tfMemorized}
-              starredItemIds={tfStarred}
-              isMemorized={tfMemorized.includes(currentTf.id)}
-              onToggleMemorized={() => onToggleTfMemorized(currentTf.id)}
-              actionLabel="掌握"
-              isStarred={tfStarred.includes(currentTf.id)}
-              onToggleStar={() => onToggleTfStarred(currentTf.id)}
-              revealed={showTfExplanation}
-              onToggleRevealed={() => setShowTfExplanation((p) => !p)}
-              toggleLabel="解析"
-              onCopy={() => {
-                triggerCopy(
-                  `【判断题 #${currentTf.id}】${currentTf.statement}\n答案：${currentTf.isCorrect ? '正确' : '错误'}\n解析：${currentTf.explanation}`
-                );
-              }}
-              isCopied={copied}
-              modeBadge="判断题"
-            />
+          <div className="px-3 pt-1.5 md:px-6 md:pt-2 shrink-0 flex flex-col items-center">
+            <div className="w-full max-w-4xl">
+              <ClayQuestionNav
+                key="tf"
+                currentIndex={tfIdx}
+                totalFiltered={filteredTfs.length}
+                onPrev={() => setTfIdx((p) => Math.max(0, p - 1))}
+                onNext={() => setTfIdx((p) => Math.min(Math.max(0, filteredTfs.length - 1), p + 1))}
+                onJumpToIndex={(idx) => setTfIdx(idx)}
+                allItemIds={filteredTfs.map((q) => q.id)}
+                completedItemIds={tfMemorized}
+                starredItemIds={tfStarred}
+                attemptedItemIds={effectiveAttempted.tf}
+                wrongItemIds={currentWrongTfIds}
+                isMemorized={tfMemorized.includes(currentTf.id)}
+                onToggleMemorized={() => onToggleTfMemorized(currentTf.id)}
+                actionLabel="掌握"
+                isStarred={tfStarred.includes(currentTf.id)}
+                onToggleStar={() => onToggleTfStarred(currentTf.id)}
+                revealed={showTfExplanation}
+                onToggleRevealed={() => setShowTfExplanation((p) => !p)}
+                toggleLabel="解析"
+                onCopy={() => {
+                  triggerCopy(
+                    `【判断题 #${currentTf.id}】${currentTf.statement}\n答案：${currentTf.isCorrect ? '正确' : '错误'}\n解析：${currentTf.explanation}`
+                  );
+                }}
+                isCopied={copied}
+                modeBadge="判断题"
+                compactIcons={true}
+                isImmersive={isImmersive}
+                onToggleImmersive={onToggleImmersive}
+              />
+            </div>
           </div>
 
-          <div className="flex-1 overflow-y-auto p-4 md:p-8 flex flex-col items-center">
-            <div className="book-stage w-full max-w-4xl my-auto">
-              <article className={`book-page ${bookTurnClass} w-full min-h-[320px] p-6 sm:p-9 flex flex-col justify-between gap-6`}>
+          <div className="flex-1 overflow-y-auto px-3 py-2 md:px-6 md:py-3 flex flex-col items-center">
+            <div className="book-stage w-full max-w-4xl mt-1 mb-6">
+              <article className={`book-page ${bookTurnClass} w-full min-h-[320px] px-6 py-5 sm:px-8 sm:py-7 flex flex-col justify-between gap-5`}>
                 <div className="book-marginalia flex flex-wrap items-center justify-between gap-2 text-xs text-stone-600 dark:text-stone-400">
-                  <div className="flex items-center gap-3">
+                  <div className="flex flex-wrap items-center gap-3">
                     <span className="font-mono font-bold text-stone-800 dark:text-stone-200">
                       判断题 #{currentTf.id}
                     </span>
@@ -926,10 +1307,29 @@ export const PracticeCanvas: React.FC<PracticeCanvasProps> = ({
                     <span className="font-mono font-bold text-amber-700 dark:text-amber-400">
                       {currentTf.points} 分
                     </span>
+                    {getEffectiveTfWrongCount(currentTf) > 0 && (
+                      <span className="inline-flex items-center px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-rose-500/12 text-rose-600 dark:text-rose-400 border border-rose-500/25 tabular-nums">
+                        错 {getEffectiveTfWrongCount(currentTf)} 次
+                      </span>
+                    )}
                   </div>
+                  {selectedTf !== null && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        handleClearTfAnswer(currentTf.id);
+                        setShowTfExplanation(false);
+                      }}
+                      title="清除本题作答记录并重做"
+                      className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold text-stone-600 dark:text-stone-300 border border-stone-300/80 dark:border-stone-700/80 hover:text-sky-600 hover:border-sky-400 transition cursor-pointer"
+                    >
+                      <RotateCcw className="w-3 h-3" />
+                      <span>重做本题</span>
+                    </button>
+                  )}
                 </div>
 
-                <div className="space-y-6 my-auto">
+                <div className="space-y-6 mt-1 mb-6">
                   <h3 className="text-[1.18em] font-bold text-slate-900 dark:text-white leading-relaxed">
                     <span className="font-mono mr-1.5">{tfIdx + 1}.</span>
                     <MathText text={currentTf.statement} />
@@ -960,7 +1360,7 @@ export const PracticeCanvas: React.FC<PracticeCanvasProps> = ({
                           key={String(btn.val)}
                           type="button"
                           onClick={() => {
-                            setSelectedTf(btn.val);
+                            handleSetTfAnswer(currentTf.id, btn.val, currentTf.isCorrect === btn.val);
                             setShowTfExplanation(true);
                           }}
                           className={`px-4 py-3 rounded-lg border transition flex items-center justify-center gap-2 text-sm font-semibold cursor-pointer ${btnClass}`}
@@ -1001,36 +1401,47 @@ export const PracticeCanvas: React.FC<PracticeCanvasProps> = ({
       {/* Tab 3: Short Answers (7 pt) */}
       {activeTab === 'short' && currentShort && (
         <div className="flex-1 flex flex-col overflow-hidden">
-          <div className="px-3 pt-3 sm:px-5 sm:pt-4 shrink-0">
-            <ClayQuestionNav
-              key="short"
-              currentIndex={shortIdx}
-              totalFiltered={filteredShortAnswers.length}
-              onPrev={() => setShortIdx((p) => Math.max(0, p - 1))}
-              onNext={() => setShortIdx((p) => Math.min(Math.max(0, filteredShortAnswers.length - 1), p + 1))}
-              onJumpToIndex={(idx) => setShortIdx(idx)}
-              allItemIds={filteredShortAnswers.map((q) => q.id)}
-              completedItemIds={shortMemorized}
-              starredItemIds={shortStarred}
-              isMemorized={shortMemorized.includes(currentShort.id)}
-              onToggleMemorized={() => onToggleShortMemorized(currentShort.id)}
-              actionLabel="掌握"
-              isStarred={shortStarred.includes(currentShort.id)}
-              onToggleStar={() => onToggleShortStarred(currentShort.id)}
-              revealed={showShortAnswer}
-              onToggleRevealed={() => setShowShortAnswer((p) => !p)}
-              toggleLabel="答案"
-              onCopy={() => {
-                triggerCopy(`【简答题 #${currentShort.id}】${currentShort.question}\n\n${currentShort.sampleAnswer}`);
-              }}
-              isCopied={copied}
-              modeBadge="简答题"
-            />
+          <div className="px-3 pt-1.5 md:px-6 md:pt-2 shrink-0 flex flex-col items-center">
+            <div className="w-full max-w-4xl">
+              <ClayQuestionNav
+                key="short"
+                currentIndex={shortIdx}
+                totalFiltered={filteredShortAnswers.length}
+                onPrev={() => setShortIdx((p) => Math.max(0, p - 1))}
+                onNext={() => setShortIdx((p) => Math.min(Math.max(0, filteredShortAnswers.length - 1), p + 1))}
+                onJumpToIndex={(idx) => setShortIdx(idx)}
+                allItemIds={filteredShortAnswers.map((q) => q.id)}
+                completedItemIds={shortMemorized}
+                starredItemIds={shortStarred}
+                attemptedItemIds={effectiveAttempted.short}
+                isMemorized={shortMemorized.includes(currentShort.id)}
+                onToggleMemorized={() => onToggleShortMemorized(currentShort.id)}
+                actionLabel="掌握"
+                isStarred={shortStarred.includes(currentShort.id)}
+                onToggleStar={() => onToggleShortStarred(currentShort.id)}
+                revealed={showShortAnswer}
+                onToggleRevealed={() =>
+                  setShowShortAnswer((p) => {
+                    if (!p) markAttempted('short', currentShort.id);
+                    return !p;
+                  })
+                }
+                toggleLabel="答案"
+                onCopy={() => {
+                  triggerCopy(`【简答题 #${currentShort.id}】${currentShort.question}\n\n${currentShort.sampleAnswer}`);
+                }}
+                isCopied={copied}
+                modeBadge="简答题"
+                compactIcons={true}
+                isImmersive={isImmersive}
+                onToggleImmersive={onToggleImmersive}
+              />
+            </div>
           </div>
 
-          <div className="flex-1 overflow-y-auto p-4 md:p-8 flex flex-col items-center">
-            <div className="book-stage w-full max-w-4xl my-auto">
-              <article className={`book-page ${bookTurnClass} w-full min-h-[320px] p-6 sm:p-9 flex flex-col justify-between gap-6`}>
+          <div className="flex-1 overflow-y-auto px-3 py-2 md:px-6 md:py-3 flex flex-col items-center">
+            <div className="book-stage w-full max-w-4xl mt-1 mb-6">
+              <article className={`book-page ${bookTurnClass} w-full min-h-[320px] px-6 py-5 sm:px-8 sm:py-7 flex flex-col justify-between gap-5`}>
                 <div className="book-marginalia flex flex-wrap items-center justify-between gap-2 text-xs text-stone-600 dark:text-stone-400">
                   <div className="flex items-center gap-3">
                     <span className="font-mono font-bold text-stone-800 dark:text-stone-200">
@@ -1057,7 +1468,10 @@ export const PracticeCanvas: React.FC<PracticeCanvasProps> = ({
                   {!showShortAnswer ? (
                     <button
                       type="button"
-                      onClick={() => setShowShortAnswer(true)}
+                      onClick={() => {
+                        markAttempted('short', currentShort.id);
+                        setShowShortAnswer(true);
+                      }}
                       className="w-full py-4 border-y border-dashed border-stone-300/80 dark:border-stone-700/80 text-center cursor-pointer hover:bg-stone-50/40 dark:hover:bg-stone-800/30 transition"
                     >
                       <span className="text-sm text-stone-600 dark:text-stone-400 font-medium">
@@ -1105,38 +1519,49 @@ export const PracticeCanvas: React.FC<PracticeCanvasProps> = ({
       {/* Tab 4: Calculation (13 pt, comprehension-first + calculator tip) */}
       {activeTab === 'calc' && currentCalc && (
         <div className="flex-1 flex flex-col overflow-hidden">
-          <div className="px-3 pt-3 sm:px-5 sm:pt-4 shrink-0">
-            <ClayQuestionNav
-              key="calc"
-              currentIndex={calcIdx}
-              totalFiltered={filteredCalcs.length}
-              onPrev={() => setCalcIdx((p) => Math.max(0, p - 1))}
-              onNext={() => setCalcIdx((p) => Math.min(Math.max(0, filteredCalcs.length - 1), p + 1))}
-              onJumpToIndex={(idx) => setCalcIdx(idx)}
-              allItemIds={filteredCalcs.map((q) => q.id)}
-              completedItemIds={calcMemorized}
-              starredItemIds={calcStarred}
-              isMemorized={calcMemorized.includes(currentCalc.id)}
-              onToggleMemorized={() => onToggleCalcMemorized(currentCalc.id)}
-              actionLabel="掌握"
-              isStarred={calcStarred.includes(currentCalc.id)}
-              onToggleStar={() => onToggleCalcStarred(currentCalc.id)}
-              revealed={showCalcAnswer}
-              onToggleRevealed={() => setShowCalcAnswer((p) => !p)}
-              toggleLabel="推导"
-              onCopy={() => {
-                triggerCopy(
-                  `【计算题 #${currentCalc.id}】${currentCalc.title}\n${currentCalc.question}\n\n底层直觉：${currentCalc.intuition}\n计算器提示：${currentCalc.calculatorTip}\n\n参考推导：\n${currentCalc.sampleAnswer}`
-                );
-              }}
-              isCopied={copied}
-              modeBadge="计算题"
-            />
+          <div className="px-3 pt-1.5 md:px-6 md:pt-2 shrink-0 flex flex-col items-center">
+            <div className="w-full max-w-4xl">
+              <ClayQuestionNav
+                key="calc"
+                currentIndex={calcIdx}
+                totalFiltered={filteredCalcs.length}
+                onPrev={() => setCalcIdx((p) => Math.max(0, p - 1))}
+                onNext={() => setCalcIdx((p) => Math.min(Math.max(0, filteredCalcs.length - 1), p + 1))}
+                onJumpToIndex={(idx) => setCalcIdx(idx)}
+                allItemIds={filteredCalcs.map((q) => q.id)}
+                completedItemIds={calcMemorized}
+                starredItemIds={calcStarred}
+                attemptedItemIds={effectiveAttempted.calc}
+                isMemorized={calcMemorized.includes(currentCalc.id)}
+                onToggleMemorized={() => onToggleCalcMemorized(currentCalc.id)}
+                actionLabel="掌握"
+                isStarred={calcStarred.includes(currentCalc.id)}
+                onToggleStar={() => onToggleCalcStarred(currentCalc.id)}
+                revealed={showCalcAnswer}
+                onToggleRevealed={() =>
+                  setShowCalcAnswer((p) => {
+                    if (!p) markAttempted('calc', currentCalc.id);
+                    return !p;
+                  })
+                }
+                toggleLabel="推导"
+                onCopy={() => {
+                  triggerCopy(
+                    `【计算题 #${currentCalc.id}】${currentCalc.title}\n${currentCalc.question}\n\n底层直觉：${currentCalc.intuition}\n计算器提示：${currentCalc.calculatorTip}\n\n参考推导：\n${currentCalc.sampleAnswer}`
+                  );
+                }}
+                isCopied={copied}
+                modeBadge="计算题"
+                compactIcons={true}
+                isImmersive={isImmersive}
+                onToggleImmersive={onToggleImmersive}
+              />
+            </div>
           </div>
 
-          <div className="flex-1 overflow-y-auto p-4 md:p-8 flex flex-col items-center">
-            <div className="book-stage w-full max-w-4xl my-auto">
-              <article className={`book-page ${bookTurnClass} w-full min-h-[320px] p-6 sm:p-9 flex flex-col justify-between gap-6`}>
+          <div className="flex-1 overflow-y-auto px-3 py-2 md:px-6 md:py-3 flex flex-col items-center">
+            <div className="book-stage w-full max-w-4xl mt-1 mb-6">
+              <article className={`book-page ${bookTurnClass} w-full min-h-[320px] px-6 py-5 sm:px-8 sm:py-7 flex flex-col justify-between gap-5`}>
                 <div className="book-marginalia flex flex-wrap items-center justify-between gap-2 text-xs text-stone-600 dark:text-stone-400">
                   <div className="flex flex-wrap items-center gap-3">
                     <span className="font-mono font-bold text-stone-800 dark:text-stone-200">
@@ -1195,7 +1620,10 @@ export const PracticeCanvas: React.FC<PracticeCanvasProps> = ({
                   {!showCalcAnswer ? (
                     <button
                       type="button"
-                      onClick={() => setShowCalcAnswer(true)}
+                      onClick={() => {
+                        markAttempted('calc', currentCalc.id);
+                        setShowCalcAnswer(true);
+                      }}
                       className="w-full py-4 border-y border-dashed border-stone-300/80 dark:border-stone-700/80 text-center cursor-pointer hover:bg-stone-50/40 dark:hover:bg-stone-800/30 transition"
                     >
                       <span className="text-sm text-stone-600 dark:text-stone-400 font-medium">
@@ -1239,41 +1667,52 @@ export const PracticeCanvas: React.FC<PracticeCanvasProps> = ({
       {/* Tab 5: Comprehensive Analysis (15 pt, comprehension-first) */}
       {activeTab === 'comp' && currentComp && (
         <div className="flex-1 flex flex-col overflow-hidden">
-          <div className="px-3 pt-3 sm:px-5 sm:pt-4 shrink-0">
-            <ClayQuestionNav
-              key="comp"
-              currentIndex={compIdx}
-              totalFiltered={filteredComps.length}
-              onPrev={() => setCompIdx((p) => Math.max(0, p - 1))}
-              onNext={() => setCompIdx((p) => Math.min(Math.max(0, filteredComps.length - 1), p + 1))}
-              onJumpToIndex={(idx) => setCompIdx(idx)}
-              allItemIds={filteredComps.map((q) => q.id)}
-              completedItemIds={compMemorized}
-              starredItemIds={compStarred}
-              isMemorized={compMemorized.includes(currentComp.id)}
-              onToggleMemorized={() => onToggleCompMemorized(currentComp.id)}
-              actionLabel="掌握"
-              isStarred={compStarred.includes(currentComp.id)}
-              onToggleStar={() => onToggleCompStarred(currentComp.id)}
-              revealed={showCompAnswer}
-              onToggleRevealed={() => setShowCompAnswer((p) => !p)}
-              toggleLabel="解析"
-              onCopy={() => {
-                const subText = currentComp.subQuestions
-                  .map((sq) => `${sq.label} ${sq.prompt}\n${sq.sampleAnswer}`)
-                  .join('\n\n');
-                triggerCopy(
-                  `【综合分析题 #${currentComp.id}】${currentComp.title}\n${currentComp.background}\n\n审题切入视角：${currentComp.thinkingApproach}\n\n${subText}`
-                );
-              }}
-              isCopied={copied}
-              modeBadge="综合分析题"
-            />
+          <div className="px-3 pt-1.5 md:px-6 md:pt-2 shrink-0 flex flex-col items-center">
+            <div className="w-full max-w-4xl">
+              <ClayQuestionNav
+                key="comp"
+                currentIndex={compIdx}
+                totalFiltered={filteredComps.length}
+                onPrev={() => setCompIdx((p) => Math.max(0, p - 1))}
+                onNext={() => setCompIdx((p) => Math.min(Math.max(0, filteredComps.length - 1), p + 1))}
+                onJumpToIndex={(idx) => setCompIdx(idx)}
+                allItemIds={filteredComps.map((q) => q.id)}
+                completedItemIds={compMemorized}
+                starredItemIds={compStarred}
+                attemptedItemIds={effectiveAttempted.comp}
+                isMemorized={compMemorized.includes(currentComp.id)}
+                onToggleMemorized={() => onToggleCompMemorized(currentComp.id)}
+                actionLabel="掌握"
+                isStarred={compStarred.includes(currentComp.id)}
+                onToggleStar={() => onToggleCompStarred(currentComp.id)}
+                revealed={showCompAnswer}
+                onToggleRevealed={() =>
+                  setShowCompAnswer((p) => {
+                    if (!p) markAttempted('comp', currentComp.id);
+                    return !p;
+                  })
+                }
+                toggleLabel="解析"
+                onCopy={() => {
+                  const subText = currentComp.subQuestions
+                    .map((sq) => `${sq.label} ${sq.prompt}\n${sq.sampleAnswer}`)
+                    .join('\n\n');
+                  triggerCopy(
+                    `【综合分析题 #${currentComp.id}】${currentComp.title}\n${currentComp.background}\n\n审题切入视角：${currentComp.thinkingApproach}\n\n${subText}`
+                  );
+                }}
+                isCopied={copied}
+                modeBadge="综合分析题"
+                compactIcons={true}
+                isImmersive={isImmersive}
+                onToggleImmersive={onToggleImmersive}
+              />
+            </div>
           </div>
 
-          <div className="flex-1 overflow-y-auto p-4 md:p-8 flex flex-col items-center">
-            <div className="book-stage w-full max-w-4xl my-auto">
-              <article className={`book-page ${bookTurnClass} w-full min-h-[320px] p-6 sm:p-9 flex flex-col justify-between gap-6`}>
+          <div className="flex-1 overflow-y-auto px-3 py-2 md:px-6 md:py-3 flex flex-col items-center">
+            <div className="book-stage w-full max-w-4xl mt-1 mb-6">
+              <article className={`book-page ${bookTurnClass} w-full min-h-[320px] px-6 py-5 sm:px-8 sm:py-7 flex flex-col justify-between gap-5`}>
                 <div className="book-marginalia flex flex-wrap items-center justify-between gap-2 text-xs text-stone-600 dark:text-stone-400">
                   <div className="flex items-center gap-3">
                     <span className="font-mono font-bold text-stone-800 dark:text-stone-200">
@@ -1347,7 +1786,10 @@ export const PracticeCanvas: React.FC<PracticeCanvasProps> = ({
                   {!showCompAnswer && (
                     <button
                       type="button"
-                      onClick={() => setShowCompAnswer(true)}
+                      onClick={() => {
+                        markAttempted('comp', currentComp.id);
+                        setShowCompAnswer(true);
+                      }}
                       className="w-full py-4 border-y border-dashed border-stone-300/80 dark:border-stone-700/80 text-center cursor-pointer hover:bg-stone-50/40 dark:hover:bg-stone-800/30 transition"
                     >
                       <span className="text-sm text-stone-600 dark:text-stone-400 font-medium">

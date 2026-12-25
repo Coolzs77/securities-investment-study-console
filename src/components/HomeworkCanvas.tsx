@@ -6,6 +6,7 @@ import {
 } from 'lucide-react';
 import { HomeworkQuestion, ChapterMeta } from '../data/types';
 import { ClayQuestionNav } from './common/ClayQuestionNav';
+import { ChapterSelect } from './common/ChapterSelect';
 import { MarkdownViewer, MathText } from './common/MarkdownViewer';
 import { HOMEWORK_PPT_REFS, stripTrailingPptTag } from '../data/pptRefs';
 import { useBookPageTurn } from '../hooks/useBookPageTurn';
@@ -142,25 +143,12 @@ export const HomeworkCanvas: React.FC<HomeworkCanvasProps> = ({
       )}
 
       {onSelectChapter && chapters.length > 0 && (
-        <select
-          aria-label="选择章节"
-          value={selectedChapterId ?? ''}
-          onChange={(e) => {
-            const val = e.target.value;
-            onSelectChapter(val ? Number(val) : null);
-          }}
-          className="ml-auto px-3 py-1 rounded-full text-xs font-semibold bg-white/80 dark:bg-[#1c1917] text-stone-700 dark:text-stone-200 border border-stone-300/80 dark:border-stone-700/80 hover:border-sky-400 dark:hover:border-sky-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500/60 cursor-pointer max-w-[220px] truncate"
-        >
-          <option value="">全部章节</option>
-          {chapters.map((ch) => {
-            const cleanTitle = ch.title.replace(/^第[一二三四五六七八九十0-9]+章\s*/, '');
-            return (
-              <option key={ch.id} value={ch.id}>
-                第{ch.id}章 {cleanTitle}
-              </option>
-            );
-          })}
-        </select>
+        <ChapterSelect
+          chapters={chapters}
+          selectedChapterId={selectedChapterId}
+          onSelectChapter={onSelectChapter}
+          className="ml-auto"
+        />
       )}
     </div>
   ) : null;
