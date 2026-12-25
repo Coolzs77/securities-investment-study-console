@@ -24,6 +24,9 @@ import type { StatusFilter } from './components/PracticeCanvas';
 const SyncModal = lazy(() =>
   import('./components/SyncModal').then((m) => ({ default: m.SyncModal }))
 );
+const HandbookCanvas = lazy(() =>
+  import('./components/HandbookCanvas').then((m) => ({ default: m.HandbookCanvas }))
+);
 
 import { chaptersMeta } from './data/chapters';
 import { recitationQuestions } from './data/recitation';
@@ -104,7 +107,32 @@ export function App() {
       return next;
     });
   }, []);
-  const isImmersiveActive = currentMode === 'practice' && practiceImmersive;
+  const [handbookAnchor, setHandbookAnchor] = useState<string>(initialNavState.handbookAnchor || 'overview');
+  const [handbookImmersive, setHandbookImmersive] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem('sec_inv_handbook_immersive') === 'true';
+    } catch {
+      return false;
+    }
+  });
+  const toggleHandbookImmersive = useCallback(() => {
+    setHandbookImmersive((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem('sec_inv_handbook_immersive', String(next));
+      } catch {
+        // Ignore storage errors
+      }
+      return next;
+    });
+  }, []);
+  const handleOpenHandbook = useCallback((sectionId: string) => {
+    setHandbookAnchor(sectionId || 'overview');
+    setCurrentMode('handbook');
+  }, []);
+  const isImmersiveActive =
+    (currentMode === 'practice' && practiceImmersive) ||
+    (currentMode === 'handbook' && handbookImmersive);
 
   const [recitationIndex, setRecitationIndex] = useState<number>(initialNavState.recitationIndex || 0);
   const [homeworkIndex, setHomeworkIndex] = useState<number>(initialNavState.homeworkIndex || 0);
@@ -129,6 +157,7 @@ export function App() {
           practiceShortIndex,
           practiceCalcIndex,
           practiceCompIndex,
+          handbookAnchor,
         })
       );
     } catch {
@@ -145,6 +174,7 @@ export function App() {
     practiceShortIndex,
     practiceCalcIndex,
     practiceCompIndex,
+    handbookAnchor,
   ]);
 
   const [syncModalOpen, setSyncModalOpen] = useState<boolean>(false);
@@ -552,6 +582,8 @@ export function App() {
             homeworkCompleted={state.homeworkCompleted}
             homeworkQuestions={homeworkQuestions || []}
             practiceProgress={practiceProgress}
+            handbookSectionId={handbookAnchor}
+            onSelectHandbookSection={handleOpenHandbook}
             className={mobileMenuOpen ? 'fixed inset-y-0 left-0 z-[45] flex shadow-2xl' : 'flex'}
             onCloseMobile={() => setMobileMenuOpen(false)}
             isCollapsed={mobileMenuOpen ? false : isMobileViewport || leftSidebarCollapsed}
@@ -618,6 +650,8 @@ export function App() {
           className={`bg-transparent flex-1 w-full min-w-0 overflow-hidden flex flex-col ${
             isImmersiveActive
               ? 'h-[100dvh]'
+              : currentMode === 'handbook'
+              ? 'h-[calc(100dvh-3.5rem)]'
               : 'min-h-[calc(100dvh-3.5rem)] sm:h-[calc(100vh-4rem)]'
           }`}
         >
@@ -642,6 +676,7 @@ export function App() {
               chapters={chaptersMeta}
               selectedChapterId={selectedChapterId}
               onSelectChapter={handleSelectChapter}
+              onOpenHandbook={handleOpenHandbook}
             />
           )}
 
@@ -666,6 +701,7 @@ export function App() {
               chapters={chaptersMeta}
               selectedChapterId={selectedChapterId}
               onSelectChapter={handleSelectChapter}
+              onOpenHandbook={handleOpenHandbook}
             />
           )}
 
@@ -735,6 +771,26 @@ export function App() {
                 activePracticeTab={practiceTab}
                 onPracticeTabChange={setPracticeTab}
                 searchQuery={searchQuery}
+                onOpenHandbook={handleOpenHandbook}
+              />
+            </Suspense>
+          )}
+
+          {currentMode === 'handbook' && (
+            <Suspense
+              fallback={
+                <div className="flex-1 flex items-center justify-center text-sm text-slate-500 dark:text-slate-400">
+                  正在加载讲义模块…
+                </div>
+              }
+            >
+              <HandbookCanvas
+                anchor={handbookAnchor}
+                onAnchorChange={setHandbookAnchor}
+                paperTheme={paperTheme}
+                fontTheme={fontTheme}
+                isImmersive={handbookImmersive}
+                onToggleImmersive={toggleHandbookImmersive}
               />
             </Suspense>
           )}
@@ -759,9 +815,11 @@ export function App() {
           )}
         </main>
 
-        {!isImmersiveActive && <RightSidebar {...rightSidebarProps} className="hidden lg:flex" />}
+        {!isImmersiveActive && currentMode !== 'handbook' && (
+          <RightSidebar {...rightSidebarProps} className="hidden lg:flex" />
+        )}
 
-        {mobileRightDrawerOpen && (
+        {mobileRightDrawerOpen && currentMode !== 'handbook' && (
           <div className="fixed inset-0 z-[45] lg:hidden flex justify-end">
             <div
               className="fixed inset-0 z-[42] bg-slate-900/40 backdrop-blur-sm"

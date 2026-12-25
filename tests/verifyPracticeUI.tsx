@@ -4,6 +4,7 @@ import { PracticeCanvas, PracticeTab } from '../src/components/PracticeCanvas';
 import { LeftSidebar } from '../src/components/LeftSidebar';
 import { SyncModal } from '../src/components/SyncModal';
 import { MarkdownViewer } from '../src/components/common/MarkdownViewer';
+import { HandbookCanvas } from '../src/components/HandbookCanvas';
 import {
   encodeSyncCode,
   decodeSyncCode,
@@ -266,3 +267,14 @@ const maskedHtml = renderToStaticMarkup(
 );
 assert(normalHtml.includes('katex') && maskedHtml.includes('点击显露要点标题'), 'MarkdownViewer failed KaTeX or maskHeadings SSR check');
 console.log('[PASS] MarkdownViewer SSR KaTeX & maskHeadings passed!');
+
+// Verify HandbookCanvas (sectioned single-line toolbar) SSR
+const handbookHtml = renderToStaticMarkup(
+  <HandbookCanvas anchor="ch3" paperTheme="ivory" fontTheme="system" isImmersive={false} onToggleImmersive={() => {}} />
+);
+assert(handbookHtml.includes('<iframe') && handbookHtml.includes('handbook/sections/ch3.html'), 'HandbookCanvas should load sections/ch3.html by default for anchor=ch3');
+assert(!handbookHtml.includes('<select'), 'HandbookCanvas must not render native <select>');
+assert(handbookHtml.includes('aria-haspopup="listbox"'), 'HandbookCanvas missing custom listbox section dropdown');
+assert(handbookHtml.includes('上一节') && handbookHtml.includes('下一节'), 'HandbookCanvas missing 上一节/下一节');
+assert(handbookHtml.includes('整本') && handbookHtml.includes('打印') && handbookHtml.includes('新窗口打开'), 'HandbookCanvas missing 整本/打印/新窗口打开 actions');
+console.log('[PASS] HandbookCanvas sectioned SSR verified');

@@ -1,0 +1,1150 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-paper="default" data-font="system" data-dark="false">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>证券投资学 · 全本高清讲义</title>
+<link rel="stylesheet" href="./handbook-section.css" />
+<style>
+  .full-toolbar {
+    position: sticky; top: 0; z-index: 90;
+    height: 46px; padding: 0 14px;
+    display: flex; align-items: center; gap: 10px;
+    background: var(--hb-page); border-bottom: 1px solid var(--hb-border-soft);
+    color: var(--hb-heading); font-size: 13px;
+  }
+  .full-btn {
+    border: 1px solid var(--hb-border); background: var(--hb-surface); color: var(--hb-heading);
+    border-radius: 7px; height: 28px; padding: 0 10px; font-size: 12px; font-family: inherit; cursor: pointer;
+  }
+  .full-btn:hover { border-color: var(--hb-accent); color: var(--hb-accent); background: var(--hb-accent-soft); }
+  .full-layout { display: flex; align-items: flex-start; }
+  .full-sidebar {
+    position: sticky; top: 46px; height: calc(100vh - 46px); width: 240px; flex: 0 0 240px;
+    overflow-y: auto; background: var(--hb-surface); border-right: 1px solid var(--hb-border-soft);
+    padding: 12px 10px 28px; font-size: 12.2px;
+  }
+  .full-sidebar.collapsed { display: none; }
+  .full-toc-link {
+    display: block; text-decoration: none; color: var(--hb-ink); padding: 5px 8px; border-radius: 6px;
+    margin-bottom: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .full-toc-link:hover, .full-toc-link.active { background: var(--hb-accent-soft); color: var(--hb-accent); font-weight: 700; }
+  .full-main { flex: 1 1 auto; min-width: 0; padding: 18px 16px 48px; }
+  .full-sec-block { margin-bottom: 30px; page-break-before: always; }
+  .full-sec-block:first-child { page-break-before: auto; }
+  @media (max-width: 900px) { .full-sidebar { display: none; } .full-main { padding: 10px 8px 36px; } }
+  @media print { .full-toolbar, .full-sidebar { display: none !important; } .full-main { padding: 0; } }
+</style>
+</head>
+<body>
+  <header class="full-toolbar">
+    <button type="button" class="full-btn" id="toggle-toc">☰ 目录</button>
+    <strong>证券投资学 · 全本高清讲义（整本打印版）</strong>
+    <button type="button" class="full-btn" id="print-btn" style="margin-left:auto;">打印 / PDF</button>
+  </header>
+  <div class="full-layout">
+    <aside class="full-sidebar" id="full-sidebar">
+      <a href="#overview" class="full-toc-link" data-target="overview">概述</a>
+      <a href="#ch1" class="full-toc-link" data-target="ch1">第 1 章 证券与证券投资</a>
+      <a href="#ch2" class="full-toc-link" data-target="ch2">第 2 章 证券投资工具</a>
+      <a href="#ch3" class="full-toc-link" data-target="ch3">第 3 章 证券市场</a>
+      <a href="#ch4" class="full-toc-link" data-target="ch4">第 4 章 证券投资分析理论</a>
+      <a href="#ch7" class="full-toc-link" data-target="ch7">第 7 章 公司分析与财务比率</a>
+      <a href="#ch8" class="full-toc-link" data-target="ch8">第 8 章 行业分析</a>
+      <a href="#ch9" class="full-toc-link" data-target="ch9">第 9 章 宏观经济分析</a>
+      <a href="#terms" class="full-toc-link" data-target="terms">第二部分 名词解释汇总</a>
+      <a href="#exam" class="full-toc-link" data-target="exam">2022 期末考试模拟题</a>
+    </aside>
+    <main class="full-main">
+      <div class="sec-shell" id="sec-shell">
+<section class="full-sec-block" id="overview">
+<div class="volume-banner">第一部分 · 复习总结 · 概述</div>
+<div class="vol3-scope">
+<h2 id="sec_2">概述</h2>
+<p class="para-indent"><strong>证券投资学考试题型</strong></p>
+<div class="formula-card">单选题 <span class="hl-fg-green">20*1=20</span> 多选题 <span class="hl-fg-green">10*2=20</span> 简答题 <span class="hl-fg-green">5*5=25</span> 案例分析 <span class="hl-fg-green">1*25=25</span> 论述 <span class="hl-fg-green">1*10=10</span></div>
+<p><strong>1. 证券市场对经济的作用</strong></p>
+<ul>
+<li>①是<span class="hl-bg-yellow">筹集资金</span>的重要渠道</li>
+<li>②有利于证券的<span class="hl-bg-yellow">合理定价</span></li>
+<li>③是<span class="hl-bg-yellow">资源合理配置</span>的有效场所</li>
+<li>④提供<span class="hl-bg-yellow">风险管理</span>的方法</li>
+<li>⑤是中央银行<span class="hl-bg-yellow">宏观调控</span>的场所</li>
+</ul>
+<p class="para-indent"><strong>对上市公司的影响：</strong></p>
+<ul>
+<li>①可使股份公司<span class="hl-fg-orange">获得营运所需资金</span></li>
+<li>②为公司创始团队实现自身价值和退出提供渠道</li>
+<li>③<span class="hl-fg-orange">扩大上市公司的知名度</span>，<span class="hl-fg-orange">提高上市公司的信誉</span></li>
+<li>④数量极大的投资者成为上市公司的顾客</li>
+</ul>
+<p class="para-indent"><strong>对个人的影响：</strong></p>
+<ul>
+<li>①将来就业岗位的需要</li>
+<li>②家庭资产保值，增值</li>
+</ul>
+</div>
+</section>
+
+<section class="full-sec-block" id="ch1">
+<div class="volume-banner">第一部分 · 复习总结 · 第 1 章 证券与证券投资</div>
+<div class="vol3-scope">
+<h2 id="sec_3">第一章：证券与证券投资</h2>
+<h3>第一节：证券</h3>
+<p><strong>1. 证券：</strong>是多种<span class="hl-bg-blue">经济权益凭证</span>的统称，是证明证券持有人有权按其券面所载内容取得应有权益的<span class="hl-bg-blue">书面证明</span>。</p>
+<p><strong>2. 证券分类：</strong>（按照性质划分）<span class="hl-bg-blue">有价证券</span>和<span class="hl-bg-blue">无价证券</span></p>
+<p class="para-indent"><strong>有价证券：</strong>对某种有价物具有一定权力或标有票面金额，证明持有人有权按期取得一定收入并可自由转让和买卖的所有权或<span class="hl-bg-blue">债券</span>证书</p>
+<p class="para-indent"><strong>无价证券（凭证证券）：</strong>是指不能使<span class="hl-bg-blue">债券</span>持有人取得一定收入的证券，其特征是政府或国家法律限制它在市场上流通，并<span class="hl-bg-red">不能通过转让</span>来增加持券人得收益（结婚证、学历证书）</p>
+<p class="para-indent"><strong>二者区别：</strong><span class="hl-bg-yellow">流动性</span>和权益的增减</p>
+<p><strong>3. 有价证券分类：</strong></p>
+<ul>
+<li><strong>商品证券:</strong>特定商品的等价物（提货单）</li>
+<li><strong>货币市场:</strong>准货币（支票）</li>
+<li><strong>资本证券:</strong>把资金投入企业或把资金贷给企业和国家的一种证书（<span class="hl-bg-blue">股票</span><span class="hl-bg-blue">债券</span>）</li>
+</ul>
+<p><strong>4. 中国的债券品种：</strong><span class="hl-bg-blue">债券</span>、<span class="hl-bg-blue">股票</span>、基金、期货、期权</p>
+<h3>第二节：证券投资</h3>
+<p><strong>5. 投资：</strong>是指在一定时期内期望在未来能产生收益而将收入变换为资产的过程</p>
+<p class="para-indent"><strong>投资分类：</strong>直接投资和间接投资</p>
+<p class="para-indent"><strong>直接投资：</strong>投资者将资金投入投资项目，形成实物资产的过程，包括对有形资产（土地）和无形资产（专利、商标等）的投资</p>
+<p class="para-indent"><strong>间接投资：</strong>是指投资者购买<span class="hl-bg-blue">债券</span>、<span class="hl-bg-blue">股票</span>等各种<span class="hl-bg-blue">有价证券</span>，以预期获得一定收益的投资</p>
+<p class="para-indent"><strong>二者本质区别：</strong>资金所有者和资金使用者是否合一</p>
+<p><strong>6. 证券投资：</strong>是指投资者通过<span class="hl-bg-blue">有价证券</span>的购买和持有，借以获得收益的投资行为</p>
+<p><strong>7. 投机：</strong>投资是指根据详尽的分析，本金安全和满意汇报有保证的操作，不符合这一标准的操作为投机，进行证券投资，需要对标的证券进行深入细致的分析</p>
+<p><strong>8. 证券投资目的：</strong>本金保障、经常性收益（股息）、资本增值</p>
+<p><strong>9. 证券投资的风险</strong></p>
+<p class="para-indent"><strong>风险：</strong>个人或群体未来获得收益或损失的可能性以及对这种可能性的判断与认识</p>
+<p class="indent-1">①金融工具的风险有较大的的差异；②投资者的风险承受能力存在差异；③不同性质资金适合的金融工具存在差异</p>
+<p class="indent-2"><strong>投资者适当性原则：</strong>是指金融中介机构提供的金融产品或服务与客户的财务状况。投资目标、风险承受水平、财务需求、知识与经验之间的契合</p>
+</div>
+</section>
+
+<section class="full-sec-block" id="ch2">
+<div class="volume-banner">第一部分 · 复习总结 · 第 2 章 证券投资工具</div>
+<div class="vol3-scope">
+<h2 id="sec_4">第二章：证券投资工具</h2>
+<h3>第一节：债券</h3>
+<p><strong>1. 债券特点：</strong>①<span class="hl-bg-yellow">偿还性</span>：有偿还期限，偿还本金和利息； ②<span class="hl-bg-yellow">流通性</span>：自由转让 ③<span class="hl-bg-yellow">安全性</span>：有固定的利率，与企业业绩无关，风险较小，企业破产时，享有对企业剩余资产的优先索取权； ④<span class="hl-bg-yellow">收益性</span>：利息收益、利用<span class="hl-bg-blue">债券</span>价格变动获得买卖价差</p>
+<p><strong>2. 债券的基本要素：</strong><span class="hl-bg-blue">债券</span>面值、票面利率、付息期、偿还期限</p>
+<p><strong>3. 债券的分类：</strong></p>
+<table>
+<thead>
+<tr>
+<th>付息方式</th>
+<th><span class="hl-bg-blue">债券</span>券面形态</th>
+<th>发行主体</th>
+<th>是否有财产担保</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>零息<span class="hl-bg-blue">债券</span>（折价发行）<br>附息债权<br>息票累积债券（一次性归还本金）</td>
+<td>实物债券<br>凭证式债券<br>记账式债券</td>
+<td>政府债券（国债）<br>金融债券<br>公司债券</td>
+<td>抵押债券<br>信用债券</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>是否能转化为公司股票</th>
+<th>利率是否固定</th>
+<th>是否能够提前偿还</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>可转化债券<br>不可转化债券</td>
+<td>固定利率债券<br>浮动利率债券</td>
+<td>可赎回债券<br>不可赎回债券</td>
+</tr>
+</tbody>
+</table>
+<p><strong>4. 债券筹资的优点</strong></p>
+<ul>
+<li><strong>①资本成本低：</strong>抵税作用，<span class="hl-bg-blue">债券</span>利息可以税前列支；筹资成本低，利率低</li>
+<li><strong>②财务杠杆作用：</strong><span class="hl-bg-blue">债券</span>持有人除获得利息外不能参与公司净利润的分配</li>
+<li>③所筹资金属于长期资金</li>
+<li>④<span class="hl-bg-blue">债券</span>筹资范围广，金额大</li>
+</ul>
+<p><strong>5. 债券筹资的缺点</strong></p>
+<ul>
+<li><strong>①财务风险大：</strong>企业资金周转出现困难时会使企业陷入财务危机；投资项目未来收益的稳定性和增长性问题</li>
+<li><strong>②限制条款多，资金却反灵活性：</strong><span class="hl-fg-magenta">债权人</span>没有参与企业管理的权利，为了保障<span class="hl-fg-magenta">债权人</span>的权益，会在<span class="hl-bg-blue">债券</span>合同中包括各种先制定条款。这些条款会限制企业资金使用的灵活性</li>
+</ul>
+<h3>第二节：股票</h3>
+<p><strong>6. 股票的特征：</strong><span class="hl-bg-yellow">收益性</span>（股息、价差收益）、无期性、<span class="hl-bg-yellow">参与性</span>、<span class="hl-bg-yellow">流动性</span>、<span class="hl-bg-yellow">风险性</span></p>
+<p><strong>7. 股票的分类</strong></p>
+<ul>
+<li><strong>①按照股权特点：</strong><span class="hl-bg-blue">普通股</span><span class="hl-bg-blue">股票</span>和<span class="hl-bg-blue">优先股</span><span class="hl-bg-blue">股票</span></li>
+<li><strong>②按照上市地区划分：</strong><span class="hl-fg-blue">A股</span>、（<span class="hl-fg-blue">B股</span>、<span class="hl-fg-blue">H股</span>、N股、S股：人民币表明面值，外币认购和交易）</li>
+</ul>
+<p class="para-indent"><span class="hl-bg-blue">普通股</span>、<span class="hl-bg-blue">优先股</span>和<span class="hl-bg-blue">债券</span>区别</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th><span class="hl-bg-blue">普通股</span></th>
+<th><span class="hl-bg-blue">优先股</span></th>
+<th><span class="hl-bg-blue">债券</span></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>持有人身份</td>
+<td><span class="hl-fg-magenta">股东</span></td>
+<td><span class="hl-fg-magenta">股东</span></td>
+<td><span class="hl-fg-magenta">债权人</span></td>
+</tr>
+<tr>
+<td>回报</td>
+<td><span class="hl-fg-magenta">不稳定</span></td>
+<td><span class="hl-fg-magenta">稳定，较高</span></td>
+<td><span class="hl-fg-magenta">固定，低</span></td>
+</tr>
+<tr>
+<td><span class="hl-bg-yellow">投票权</span></td>
+<td>有</td>
+<td>无</td>
+<td>无</td>
+</tr>
+<tr>
+<td><span class="hl-bg-yellow">优先购股权</span></td>
+<td>有</td>
+<td>无</td>
+<td>无</td>
+</tr>
+<tr>
+<td>风险</td>
+<td>高</td>
+<td>低</td>
+<td>最低</td>
+</tr>
+<tr>
+<td>公司破产</td>
+<td><span class="hl-bg-yellow">求偿权在最后</span></td>
+<td>求偿权在<span class="hl-bg-blue">债券</span>之后</td>
+<td><span class="hl-bg-yellow">优先求偿</span></td>
+</tr>
+<tr>
+<td>到期日</td>
+<td><span class="hl-bg-yellow">无到期日</span></td>
+<td><span class="hl-bg-yellow">无到期日</span></td>
+<td><span class="hl-bg-yellow">有到期日</span></td>
+</tr>
+</tbody>
+</table>
+<h3>第三节：证券投资基金</h3>
+<p><strong>8.</strong> 在不同国家有不同名称：共同基金(美)、单位基金信托(英，香港)、集合投资计划(欧洲)、证券投资信托基金(日，台)</p>
+<p><strong>9.</strong> <span class="hl-bg-blue">证券投资基金</span>通过（发行基金份额）的方式募集资金，以（<span class="hl-bg-blue">股票</span>）和（<span class="hl-bg-blue">债券</span>）等金融<span class="hl-bg-blue">有价证券</span>为（投资对象），通过购买基金份额的方式间接地进行投资</p>
+<p><strong>10. 证券投资基金的特征</strong></p>
+<ul>
+<li>①<span class="hl-bg-yellow">集合理财、专业管理</span><br>汇集众多投资者的资金，发挥资金规模优势，降低投资成本，由<span class="hl-fg-magenta">基金管理人</span>进行投资管理与运作，专业水平，信息网络。</li>
+<li>②<span class="hl-bg-yellow">组合投资，分散风险</span><br>购买基金就相当于用很少的资金买了一揽子<span class="hl-bg-blue">股票</span>。</li>
+<li>③<span class="hl-bg-yellow">利益共享，风险共担</span><br>投资收益在扣除一定比例地托管费，管理费，归<span class="hl-fg-magenta">基金投资者</span>所以。</li>
+<li>④<span class="hl-bg-yellow">严格监管，信息透明</span></li>
+</ul>
+<p class="para-indent">基金监管机构对基金业实行严格监管，严厉打击各种有损于投资者利益的行为，强制要求基金及时，准确，充分的披露信息。</p>
+<p class="indent-1">⑤<span class="hl-bg-yellow">独立监管，保障安全</span></p>
+<p class="para-indent"><span class="hl-fg-magenta">基金管理人</span>负责基金的操作投资，<span class="hl-fg-magenta">基金托管人</span>负责基金财产的保管，两者<span class="hl-bg-yellow">相互制约相互监督</span>。</p>
+<p><strong>11. 证券投资基金主要的当事人及其职责</strong></p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th><span class="hl-fg-magenta">基金投资者</span></th>
+<th><span class="hl-fg-magenta">基金管理人</span></th>
+<th><span class="hl-fg-magenta">基金托管人</span></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>概念</td>
+<td>投资者（机构或个人）通过购买一定数量的基金份额参与基金投资</td>
+<td>凭借专门的知识和经验，运用所管理基金的资产，根据法律、法规及基金管理章程或基金契约的规定，按照科学的投资组合原理进行投资决策，谋求所管理的基金资产不断增值，并使基金持有人获得尽可能多的收益的机构</td>
+<td>投资人权益的代表，是基金资产的名义持有人或管理机构</td>
+</tr>
+<tr>
+<td>职责</td>
+<td></td>
+<td>①运用基金资产，投资并管理基金资产<br>②及时足额向基金持有人支付基金收益<br>③保存基金的会计账册，记录15年以上<br>④编制基金财务报告，及时公告，并向证监会报告</td>
+<td>①安全保管基金的全部资产<br>②执行基金管理人的投资命令，并负责办理基金名下的资金往来<br>③监督基金管理人的投资运作</td>
+</tr>
+<tr>
+<td>收益分配</td>
+<td>剩余部分</td>
+<td>基金管理费</td>
+<td>基金托管费</td>
+</tr>
+</tbody>
+</table>
+<p><strong>12. 证券投资基金的分类</strong></p>
+<ul>
+<li><strong>①按基金单位是否变动：</strong><span class="hl-bg-blue">封闭式基金</span>和<span class="hl-bg-blue">开放式基金</span></li>
+<li><strong>②按投资渠道的不同：</strong><span class="hl-bg-blue">股票</span>基金、<span class="hl-bg-blue">债券</span>基金和货币基金</li>
+<li><strong>③按是否公开发行：</strong>公募基金和私募基金</li>
+<li><strong>④按投资理念划分：</strong><span class="hl-fg-magenta">主动型基金</span>和<span class="hl-fg-magenta">被动型基金</span></li>
+</ul>
+<p><strong>13. 主动型基金的优缺点</strong></p>
+<ul>
+<li><strong>优</strong>①依靠基金经理、投研团队和基金公司，做出更专业、理性的决策，获得超越市场水平的收益；</li>
+<li>②基金经理能够在熊市中主动降低仓位，控制回撤，甚至在动荡市中仍能取得超</li>
+</ul>
+<p class="para-indent">额收益</p>
+<p class="para-indent"><strong>缺</strong>①无法避免基金经理的水平和风格的差异带来的影响； ②相关费用较高</p>
+<p><strong>14. 被动型基金的优缺点</strong></p>
+<p class="para-indent"><strong>优</strong>①运作更加透明，投资者可以清楚了解基金的投资标的；</p>
+<p class="indent-1">②<span class="hl-fg-magenta">指数型基金</span>是永续的，受个股影响较小；</p>
+<p class="indent-1">③采取的优胜劣汰的机制，会定期更新成分股，一定程度上保证指数的优质性，摈弃个人主观性；</p>
+<p class="indent-1">④成本更低，在管理费、托管费和申购费都低于<span class="hl-fg-magenta">主动型基金</span></p>
+<p class="indent-2"><strong>缺</strong>①<span class="hl-fg-magenta">指数型基金</span>的涨跌和国家的经济和行业状况密切相关，如果国家经济行业出现衰退，<span class="hl-fg-magenta">指数型基金</span>也会不可避免地下跌</p>
+<p><strong>15. 开放式基金和封闭式基金的区别</strong></p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th><span class="hl-bg-blue">开放式基金</span></th>
+<th><span class="hl-bg-blue">封闭式基金</span></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>基金规模和存续期限</td>
+<td>基金单位根据投资人申购和赎回的需要而随时增减</td>
+<td>存续期内基金规模不变</td>
+</tr>
+<tr>
+<td>交易关系</td>
+<td>申购和赎回在<span class="hl-fg-magenta">基金投资者</span>和基金管理者之间</td>
+<td>交易在<span class="hl-fg-magenta">基金投资者</span>之间完成</td>
+</tr>
+<tr>
+<td>交易价格</td>
+<td>根据基金单位资产净值加减一定费用确定</td>
+<td>由市场供求关系确定</td>
+</tr>
+<tr>
+<td>交易费用</td>
+<td>投资者需要缴纳的费用均包含在基金价格之中</td>
+<td>在基金价格之外要付出一定比例的证券交易税和手续费</td>
+</tr>
+<tr>
+<td>投资策略</td>
+<td>为应付投资者赎回的需要，保留现金更多，一般投资于变现能力较强的资产</td>
+<td><span class="hl-bg-yellow">流动性</span>要求相对性较低，可进行长期投资策略</td>
+</tr>
+<tr>
+<td><span class="hl-fg-magenta">基金管理人</span>的约束</td>
+<td>由于受到<span class="hl-bg-yellow">流动性</span>限制，对<span class="hl-fg-magenta">基金管理人</span>的约束能力较强</td>
+<td>对<span class="hl-fg-magenta">基金管理人</span>的约束相对较弱</td>
+</tr>
+</tbody>
+</table>
+<p><strong>16. 公募基金和私募基金的区别</strong></p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>公募基金</th>
+<th>私募基金</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>发行对象</td>
+<td>面向社会公众公开发售</td>
+<td>面向特定的投资者</td>
+</tr>
+<tr>
+<td>募集方式</td>
+<td>公开发售</td>
+<td>非公开发售</td>
+</tr>
+<tr>
+<td>投资者人数</td>
+<td>较多（200人以上）</td>
+<td>较少（200人以下）</td>
+</tr>
+<tr>
+<td>投资金额</td>
+<td><span class="katex"><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.7733em;vertical-align:-0.1367em;"></span><span class="mrel amsrm">⩾</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">1000</span></span></span></span> 元</td>
+<td><span class="katex"><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.7733em;vertical-align:-0.1367em;"></span><span class="mrel amsrm">⩾</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">100</span></span></span></span> 万元</td>
+</tr>
+<tr>
+<td>募集规模</td>
+<td>1亿以上</td>
+<td>几千万到1亿</td>
+</tr>
+</tbody>
+</table>
+<table>
+<tbody>
+<tr>
+<td>法律约束</td>
+<td>遵守基金法律和法规的约束，接受监管部门监管</td>
+<td>运作相对更加灵活，受到较少的约束和限制</td>
+</tr>
+<tr>
+<td>投资标的和运作</td>
+<td>要求较严格</td>
+<td>更加灵活，可以投资衍生金融产品进行买空卖空交易</td>
+</tr>
+<tr>
+<td>风险和收益</td>
+<td>相对较低（投资者多为风险厌恶型）</td>
+<td>相对较高（投资者多为风险偏好型）</td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<section class="full-sec-block" id="ch3">
+<div class="volume-banner">第一部分 · 复习总结 · 第 3 章 证券市场</div>
+<div class="vol3-scope">
+<h2 id="sec_5">第三章：证券市场</h2>
+<h3>第一节：证券市场概述</h3>
+<p class="para-indent"><strong>证券市场</strong>是<span class="hl-bg-blue">股票</span>、证券、<span class="hl-bg-blue">证券投资基金</span>、<span class="hl-bg-blue">金融衍生工具</span>等各种<span class="hl-bg-blue">有价证券</span>发行和流通的场所，是金融市场的重要组成部分</p>
+<p class="para-indent"><strong>证券市场</strong>是（财产权利直接交换）的场所，是（风险直接交换）的场所</p>
+<p><strong>1. 证券市场的基本特征</strong></p>
+<ul>
+<li><strong>①交易对象：</strong><span class="hl-bg-blue">有价证券</span></li>
+<li><strong>②交易对象的职能：</strong>筹资、投资</li>
+<li><strong>③价格的决定因素：</strong>预期收益的市场价格</li>
+<li><strong>④市场的风险：</strong>波动性和不可预测性大</li>
+</ul>
+<p><strong>2. 证券市场的基本功能</strong></p>
+<p class="para-indent"><strong>①筹资投资功能：</strong>在市场经济条件下，使社会再生产顺利进行，要求市场主体能够迅速地筹集到所需的长期的、巨额资金； ②资本定价功能：能产生高投资回报的资本，市场的需求大，证券价格高； ③资本配置功能：通过证券价格引导资本流动，从而实现资本的合理配置，资本是市场经济的重要资源</p>
+<p><strong>3. 证券市场分类：</strong></p>
+<ul>
+<li><strong>按证券品质的不同：</strong><span class="hl-bg-blue">股票</span>市场、<span class="hl-bg-blue">债券</span>市场、基金市场</li>
+<li><strong>按证券市场的功能不同：</strong><span class="hl-bg-blue">一级市场</span>（<span class="hl-bg-blue">发行市场</span>）、<span class="hl-bg-blue">二级市场</span>（交易市场）</li>
+<li><strong>按上市条件划分：</strong>主板市场、二板市场、三板市场</li>
+<li><strong>按组织形式：</strong><span class="hl-bg-blue">场内市场</span>、<span class="hl-bg-blue">场外市场</span></li>
+</ul>
+<h3>4. 证券市场与一般市场区别</h3>
+<table>
+  <thead>
+    <tr><th></th><th>证券市场</th><th>商品市场</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>交易对象</td><td><span class="hl-bg-blue">有价证券</span></td><td>普通商品</td></tr>
+    <tr><td>交易目的</td><td>获得股息、利息和资本的增值</td><td>满足消费</td></tr>
+    <tr><td>价格决定</td><td>预期收益的<span class="hl-bg-yellow">市场价值</span></td><td>商品价值的货币表现</td></tr>
+    <tr><td>交易关系</td><td>交易关系复杂，交易后双方关系并未结束</td><td>货币与商品两讫后买卖关系结束</td></tr>
+    <tr><td>风险</td><td>大</td><td>小</td></tr>
+  </tbody>
+</table>
+<table>
+  <thead>
+    <tr><th></th><th>主板市场</th><th>创业板</th><th>三板市场</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>股本总额</td><td>发行前<span class="katex"><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.7733em;vertical-align:-0.1367em;"></span><span class="mrel amsrm">⩾</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">3000</span></span></span></span>万元<br>发行后<span class="katex"><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.7733em;vertical-align:-0.1367em;"></span><span class="mrel amsrm">⩾</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">5000</span></span></span></span>万元</td><td>发行前净资产<span class="katex"><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.7733em;vertical-align:-0.1367em;"></span><span class="mrel amsrm">⩾</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">2000</span></span></span></span>万<br>发行后<span class="katex"><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.7733em;vertical-align:-0.1367em;"></span><span class="mrel amsrm">⩾</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">3000</span></span></span></span>万</td><td></td></tr>
+    <tr><td>经营时间</td><td>成立3年以上</td><td>成立3年以上</td><td>成立2年以上</td></tr>
+    <tr><td>盈利要求</td><td>最近三年连续盈利，且累计超过rmb3000万<br>最近3个会计年度经营活动产生的现金流量净额累计超过rmb5000万元或近3年会计年度营业收入累计超过3亿rmb</td><td>最近2年连续盈利，累计净利润不少于1000万；或最近一年盈利，且净利润不少于500万，最近一年营业收入不少于5000万，最近两年营业收入增长率不少于30%</td><td></td></tr>
+    <tr><td><span class="hl-fg-magenta">股东</span>人数</td><td>不少于1000人</td><td>不少于200人</td><td></td></tr>
+    <tr><td>社会公开发行的<span class="hl-bg-blue">股票</span></td><td>不少于25%，股本总额超过人民币4亿元的不少于15%</td><td>不少于25%，股本总额超过人民币4亿元的不少于15%</td><td></td></tr>
+    <tr><td>主营业务</td><td>最近三年内主营业务没有发生重大变化</td><td>发行人应当主营一种业务，且近两年内未发生变化</td><td>主营业务突出，有持续经营能力</td></tr>
+  </tbody>
+</table>
+<h2 id="sec_6">第二节：证券市场的运作机制</h2>
+<h3>4. 证券交易所的功能</h3>
+<p class="indent-1">①为证券集中交易提供场所和设施； ②制定证券交易的规则； ③对证券交易进行监督</p>
+<h3>5. 证券市场的微观经济主体主体</h3>
+<p class="para-indent"><strong>发行人：</strong>企业、金融机构、政府</p>
+<p class="para-indent"><strong>中介机构：</strong>证券公司、会计师事务所、审计师事务所、资产评估机构、资信评估机构</p>
+<p class="para-indent"><strong>自律性组织：</strong>证券交易所、证券业协会、证券登记结算机构</p>
+<p class="para-indent"><strong>投资者：</strong>个人、机构、政府</p>
+<p><strong>6. 股票上市流程：</strong>设立股份公司-上市辅导-制作申请文件-证监会审核-询价发行上市-持续督导</p>
+<h3>7. 股票市场交易制度</h3>
+<p><strong>8. 股票撮合成交原则：</strong><span class="hl-fg-magenta">价格优先</span>和<span class="hl-fg-magenta">时间优先</span>原则</p>
+<p><strong>9. 股息的形式：</strong>①现金股息（派现），最基本的股利形式；</p>
+<p class="para-indent"><strong>②股票股息（送股）：</strong>股份有限公司以新<span class="hl-fg-blue">增发</span>的<span class="hl-bg-blue">股票</span>作为股息，代替现金分配给<span class="hl-fg-magenta">股东</span>；</p>
+<p class="para-indent"><strong>③转增股（转股）：</strong>上市公司将公司的资本公积金转化为股本的形式赠送给<span class="hl-fg-magenta">股东</span>的一种分配方式；</p>
+<p class="para-indent"><strong>④配股：</strong>上市公司向原<span class="hl-fg-magenta">股东</span>发行新股，<span class="hl-bg-yellow">筹集资金</span>的行为</p>
+<h3>10. 股息分配程序涉及的重要日期：</h3>
+<p class="para-indent"><strong>分配公告日：</strong>公司董事会决定将在某日发放股息，红利，并向<span class="hl-fg-magenta">股东</span>宣布这一分配消息的日期</p>
+<p class="para-indent"><strong>股权登记日和（除权除息日：</strong><span class="hl-fg-teal">股权登记日</span>后的第一个交易日，也叫除权基准日）</p>
+<p><strong>11. 除权报价：</strong>除权基准日确定后，除权当日会出现除权报价</p>
+<div class="formula-card"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord text"><span class="mord cjk_fallback">除息价</span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.7667em;vertical-align:-0.0833em;"></span><span class="mord text"><span class="mord cjk_fallback">股权登记日收盘价</span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord text"><span class="mord cjk_fallback">每股所派现金</span></span></span></span></span></div>
+<div class="formula-card"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord text"><span class="mord cjk_fallback">送股除权价</span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord text"><span class="mord cjk_fallback">股权登记日收盘价</span></span><span class="mord">/</span><span class="mopen">(</span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord text"><span class="mord cjk_fallback">送股比例</span></span><span class="mclose">)</span></span></span></span></div>
+<div class="formula-card"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord text"><span class="mord cjk_fallback">配股除权价</span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord text"><span class="mord cjk_fallback">股权登记日收盘价</span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord text"><span class="mord cjk_fallback">配股比例</span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">∗</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord text"><span class="mord cjk_fallback">配股价</span></span><span class="mclose">)</span><span class="mord">/</span><span class="mopen">(</span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord text"><span class="mord cjk_fallback">配股比例</span></span><span class="mclose">)</span></span></span></span></div>
+<p class="para-indent">同时送股及<span class="hl-fg-blue">配股</span>的除权价计算方法</p>
+<div class="formula-card"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord text"><span class="mord cjk_fallback">除权价</span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord text"><span class="mord cjk_fallback">股权登记日收盘价</span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord text"><span class="mord cjk_fallback">配股比例</span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">∗</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord text"><span class="mord cjk_fallback">配股价</span></span><span class="mclose">)</span><span class="mord">/</span><span class="mopen">(</span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.7667em;vertical-align:-0.0833em;"></span><span class="mord text"><span class="mord cjk_fallback">送股比例</span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord text"><span class="mord cjk_fallback">配股比例</span></span><span class="mclose">)</span></span></span></span></div>
+<p class="para-indent">同时派息、<span class="hl-fg-blue">配股</span>的除权价计算方法</p>
+<div class="formula-card"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord text"><span class="mord cjk_fallback">除权价</span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord text"><span class="mord cjk_fallback">股权登记日收盘价</span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord text"><span class="mord cjk_fallback">配股比例</span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">∗</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.7667em;vertical-align:-0.0833em;"></span><span class="mord text"><span class="mord cjk_fallback">配股价</span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord text"><span class="mord cjk_fallback">每股所派现金</span></span><span class="mclose">)</span><span class="mord">/</span><span class="mopen">(</span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.7667em;vertical-align:-0.0833em;"></span><span class="mord text"><span class="mord cjk_fallback">送股比例</span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord text"><span class="mord cjk_fallback">配股比例</span></span><span class="mclose">)</span></span></span></span></div>
+<h2 id="sec_7">第三节：股票价格指数</h2>
+<p><strong>1. 指数：</strong>指任何两个数值对比形成的相对数</p>
+<p><strong>2. 股票价格指数（股价指数）：</strong>是用来衡量计算期一组<span class="hl-bg-blue">股票</span>价格相对于基期一组<span class="hl-bg-blue">股票</span>价格的变动状况的指标，是<span class="hl-bg-blue">股票</span>市场总体或局部动态的综合反映</p>
+<h3>3. 股票价格指数的功能</h3>
+<p class="para-indent"><strong>①反映功能：</strong>反映<span class="hl-bg-blue">股票</span>市场整体或局部综合变动分析</p>
+<p class="para-indent"><strong>②分析功能：</strong>具体分析市场价格变化提供相关的信息</p>
+<p class="para-indent"><strong>③评判功能：</strong>可以作为评判投资收益的参照基准</p>
+<h3>4. 股票价格指数的计算（*）</h3>
+<h3>5. 主要指数介绍</h3>
+<p class="indent-1">①道琼斯<span class="hl-bg-blue">股票</span>价格平均数，采用总和平均法（是目前世界上影响最大，最具有权威性的一种<span class="hl-bg-blue">股票价格指数</span>）</p>
+<p class="indent-2"><strong>第一组：</strong>工业股价平均数，由30种工业<span class="hl-bg-blue">股票</span>构成；</p>
+<p class="indent-2"><strong>第二组：</strong>运输业股价平均数，由20种铁路，公路和航空<span class="hl-bg-blue">股票</span>构成；</p>
+<p class="indent-2"><strong>第三组：</strong>公用事业股价平均数，15种；</p>
+<p class="indent-2"><strong>第四组：</strong>综合指数，是65种<span class="hl-bg-blue">股票</span>的平均数</p>
+<p class="indent-1">②标准·普尔<span class="hl-bg-blue">股票价格指数</span>（<span class="hl-fg-blue">加权平均法</span>）</p>
+<p class="indent-2">以上市公司<span class="hl-bg-blue">股票</span>市值为权数进行计算</p>
+<p class="indent-1">③香港恒生指数（<span class="hl-fg-blue">加权平均法</span>，以总股数为权重）</p>
+<p class="indent-2"><strong>④深圳成分股指数：</strong>选取40家上市公司，并以流通股为权数计算得出的加权股价指数</p>
+</div>
+</section>
+
+<section class="full-sec-block" id="ch4">
+<div class="volume-banner">第一部分 · 复习总结 · 第 4 章 证券投资分析理论</div>
+<div class="vol3-scope">
+<h1 id="sec_8">第四章：证券投资分析理论</h1>
+<h2 id="sec_9">第一节：技术分析的理论基础</h2>
+<p><strong>1. 技术分析：</strong>是指从<span class="hl-bg-blue">股票</span>价格本身的变化中来预测价格走势的分析方法（一般在短期市场）</p>
+<h3>2. 技术分析法三个假定条件</h3>
+<p class="indent-1">①市场行为包容一切-肯定了研究市场行为的意义，是<span class="hl-bg-blue">技术分析</span>的基石</p>
+<p class="para-indent"><span class="hl-bg-blue">技术分析</span>者认为，任何可能的影响证券市场价格的因素，实际上都反映在其几个之中，而价格变化必定反应反映供求关系的变化，之研究价格变化就足够了，不必研究造成价格变动的内在因素</p>
+<p class="indent-1">②价格以趋势方式演变</p>
+<p class="para-indent"><span class="hl-bg-blue">技术分析</span>者认为市场确实有趋势可循，且市场趋势有有势能或惯性，只有当它走到趋势的尽头，才会掉头反向，<span class="hl-bg-blue">技术分析</span>理论在本质上就是顺应趋势，即以判定，追随市场的既成趋势为目的</p>
+<p class="indent-1">③历史会重演</p>
+<p class="para-indent"><span class="hl-bg-blue">技术分析</span>和市场行为与人类心理学有关，投资不过是一种追求利润的行为，不论是昨天，今天或明天，这个目的都不会变，在这种心理状态下，交易市场行为将趋于一定的模式，由此导致历史重演</p>
+<h2 id="sec_10">第二节：主要技术分析理论</h2>
+<h3>3. k线理论</h3>
+<p class="indent-1">①阳烛台，起源于日本的米市，价格的变动主要体现在四个价格上：开盘价，最高价，最低价，收盘价</p>
+<p class="indent-1">②<span class="hl-fg-blue">k线</span>由影线和实体组成</p>
+<p class="para-indent">实体最上方的影线称为<span class="hl-fg-magenta">上影线</span>，下方的叫<span class="hl-fg-magenta">下影线</span>，其中<span class="hl-fg-magenta">上影线</span>的最高点代表交易的最高价，<span class="hl-fg-magenta">下影线</span>最低点表明交易的最低价，实体分为<span class="hl-fg-magenta">阳线</span>和<span class="hl-fg-magenta">阴线</span>，其中<span class="hl-fg-magenta">阳线</span>实（红色）体的最低点表明开盘价，最高点表明收盘价。<span class="hl-fg-magenta">阴线</span>（绿色）实体的最低点表明收盘价，最高点表示开盘价</p>
+<p class="indent-1">③对单跟<span class="hl-fg-blue">k线</span>的分析</p>
+<p class="indent-2"><span class="hl-fg-magenta">阳线</span>实体越长，越有利于价格上涨，<span class="hl-fg-magenta">阴线</span>实体越长，越有利于价格下跌</p>
+<p class="indent-2"><span class="hl-fg-magenta">上影线</span>通常代表卖方压力，越长下跌压力越大；<span class="hl-fg-magenta">下影线</span>通常代表买方支撑，越长上涨支撑越大</p>
+<p class="indent-2"><span class="hl-fg-magenta">光头光脚</span></p>
+<table>
+  <tbody>
+    <tr><td><span class="hl-fg-magenta">光头光脚</span><span class="hl-fg-magenta">阴线</span></td><td><span class="hl-fg-magenta">光头光脚</span><span class="hl-fg-magenta">阳线</span></td></tr>
+    <tr><td>是两头没有影线的长黑色实体</td><td>是两头没有影线的长白色实体</td></tr>
+    <tr><td>极度脆弱的<span class="hl-fg-blue">k线</span></td><td>极度强壮的<span class="hl-fg-blue">k线</span></td></tr>
+    <tr><td>熊市持续或牛市反转组合形态的一部分（下降趋势）</td><td>牛市继续或熊市反转组合形态的一部分</td></tr>
+  </tbody>
+</table>
+<p class="indent-2">收盘无影线、开盘无影线、无实体线（开盘价和收盘价相等，不可靠因素出现的信号，趋势改变的警告）</p>
+<table>
+  <tbody>
+    <tr><td>开盘无影线</td><td>秃头<span class="hl-fg-magenta">阴线</span>（弱市）/光脚<span class="hl-fg-magenta">阳线</span>（强势）</td></tr>
+    <tr><td>无实体线</td><td>开盘收盘价格相等，不可靠因素出现的信号，趋势改变的警告</td></tr>
+    <tr><td>大无实体线</td><td>全天交易大起大落（开=收），<span class="hl-fg-magenta">十字星</span>：开盘和收盘价位于中间区域<br>当价格在波段的高（低）点附近出现<span class="hl-fg-magenta">十字星</span>，通常暗示涨（跌）势结束</td></tr>
+  </tbody>
+</table>
+<p class="indent-1">④对最后两根<span class="hl-fg-blue">k线</span>进行组合分析</p>
+<p class="indent-2">首先逐一分析每一根<span class="hl-fg-blue">k线</span>的实体和影线，其次看最后一根<span class="hl-fg-blue">k线</span>相对于前面<span class="hl-fg-blue">k线</span>的位置，可将前面<span class="hl-fg-blue">k线</span>划分为5个区域</p>
+<table>
+  <tbody>
+    <tr><td>锤形线</td><td>①小实体位于交易区域偏上部分②实体颜色不重要③<span class="hl-fg-magenta">下影线</span>比实体长得</td></tr>
+  </tbody>
+</table>
+<table>
+  <tbody>
+    <tr><td></td><td>多（2~3倍）④没有<span class="hl-fg-magenta">上影线</span>或非常短    锤形线在下降趋势中，市场开盘后价格大幅下跌，但收于开盘价附近，收盘价<span class="katex"><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.5782em;vertical-align:-0.0391em;"></span><span class="mrel">&gt;</span></span></span></span>开盘价，利于牛市；次日较高的开盘价和更高的是收盘价确认牛市</td></tr>
+    <tr><td>上吊线</td><td>①小实体位于交易区域偏上部分<br>②实体颜色不重要<br>③下影线比实体长得多（2～3倍）<br>④没有上影线或非常短<br>在上升趋势中，当天的价格波动在开盘价之下，但反弹与当天几乎最高的位置，长下影线显示了疯狂卖出是怎么开始的，如果小实体阴线且次日较低的开盘价确认为熊市</td></tr>
+    <tr><td>鲸吞线（分为牛市和熊市）</td><td>①本形态出现之前一定有相当明确的趋势②第一天价格变化与趋势相同，第二天的实体必须完全包含第一天的实体③第二天的价格变化与第一天的相反，第三天可提供趋势反转证明<br>牛市鲸吞线：处于下降趋势中，只有小成交量配合和小阳线实体发生，第二天以新低开盘，然后迅速的买入狂潮并伴随大的成交量，收盘比前一天开盘更高，下降趋势被破坏，如果第三天的价格仍然保持在较高位置，下降趋势反转</td></tr>
+    <tr><td>孕育型（分为牛市和熊市）</td><td>①长实体之前有合理的趋势存在<br>②第一天长实体，价格变化与趋势相同<br>③第二天小实体，完全包含在长实体区域内<br>④第二天小实体价格变化与第一天相反，第三天可提供趋势反转证明<br>牛市孕育型：处于下降趋势中，第一天出现长阴线，第二天价格高开，动摇了空头，引起价格上涨，价格的上涨被加强，因为后来者把他当作一次机会来弥补之前的失误，如果这一天成交量超过前一天强烈建议买入，如果第三天的价格上涨确认反转</td></tr>
+    <tr><td>射击之星</td><td>①上升趋势之后，跳空高开，收盘于当天较低位置②小实体在价格趋于的较低部分形成③上影线的长度比实体长④下影线短到可以忽略<br>射击之星：处在上升趋势中，当天跳空向上开盘，但市场收盘较低，如果第二天跳空低开，潜在反转将引起多头恐慌，将支持下跌</td></tr>
+  </tbody>
+</table>
+<p class="indent-1">⑤支撑线和压力线</p>
+<p class="indent-2"><strong>支撑线（抵抗线）：</strong>起着阻止价格继续下跌作用的价格就是<span class="hl-fg-magenta">支撑线</span>所在的位置</p>
+<p class="indent-2"><strong>压力线（阻力线）：</strong>起着阻止价格继续上升作用的价位就是压力线所在位置</p>
+<p class="indent-2"><span class="hl-fg-magenta">支撑线</span>和压力线的相互转化</p>
+<p class="para-indent"><strong>a. 市场上有三种人：</strong>多头，空头和旁观者</p>
+<p class="para-indent">当上涨趋势开始，有后悔者在价格回落时杀入，构成支撑。当下降趋势开始时，有后悔者再加个回升时抛出，构成压力，<span class="hl-fg-magenta">支撑线</span>和压力线的支撑和压力作用，很大程度上取决于心理因素，两者的相互转化如此</p>
+<p class="para-indent">b. 黄金分割线和百分比线</p>
+<p class="para-indent">c. 应用支撑压力理论应该注意的问题</p>
+<p class="para-indent"><strong>突破的确定问题：</strong>①价格偏离很远后才能确定突破成功②价格突破支撑、压力线后又反弹回来</p>
+<p class="indent-1">⑥<span class="hl-fg-blue">道氏理论</span></p>
+<p class="indent-2"><strong>创始人：</strong>查尔斯·亨利·道和琼斯一起创立了著名的道琼斯工业平均指数1</p>
+<table>
+  <tbody>
+    <tr><td>主要原理</td><td>①平均市场价格指数可以解释和反映市场得分大部分行为②市场的三种波动趋势：主要/次要/短暂趋势③<span class="hl-fg-magenta">成交量</span>在确定趋势中起重要作用④收盘价是最重要的价格，多空头双方经过一天的较量形成的</td></tr>
+    <tr><td><span class="hl-bg-red">局限性</span></td><td>①理论上的叙述，可操行差②结论落后于市场，信号滞后③对大形势的判断有较大作用</td></tr>
+  </tbody>
+</table>
+<p class="indent-2">⑦<span class="hl-fg-magenta">趋势线</span></p>
+<p class="indent-2">a. <span class="hl-bg-blue">技术分析</span>的三大假设之二就是价格的变化是有趋势的，没有特别的理由，价格将沿着这个趋势继续运动</p>
+<p class="indent-2"><span class="hl-fg-magenta">趋势线</span>是衡量价格波动方向的，由<span class="hl-fg-magenta">趋势线</span>的方向可以明确的看出市场的趋势</p>
+<p class="indent-2"><strong>b. 趋势的类型：</strong>主要/次要/短暂趋势，主要中包含次要，次要是主要的调整，短暂是次要中的调整，<span class="hl-fg-magenta">区别在于</span>时间的长短和<span class="hl-fg-orange">波动幅度</span>的大小</p>
+<p class="indent-2"><strong>c. 趋势的方向：</strong>①上升趋势：一底比一底高②下降趋势：一顶比一顶低③水平趋势：底部、顶部变化不明显</p>
+<p class="indent-2"><strong>d. 趋势线的做法：</strong>①在上升趋势中，将两个低点连成一条直线，就可以得到上升趋势②在下降趋势中，将两个高点连接到一起就可以得到下降趋势③上升<span class="hl-fg-magenta">趋势线</span>起支撑作用，是<span class="hl-fg-magenta">支撑线</span>的一种④下降<span class="hl-fg-magenta">趋势线</span>起压力作用，是压力线的一种</p>
+<p class="indent-2">e. <span class="hl-fg-magenta">趋势线</span>需要拣择①必须确实有趋势存在②需要得到三个点的验证，验证到的点越多，这条直线延续的时间越长，<span class="hl-bg-yellow">有效性</span>越高</p>
+<p class="indent-2"><strong>f. 趋势线的作用：</strong>①对价格今后的变动起约束作用，维持趋势②<span class="hl-fg-magenta">趋势线</span>突破后，下一步的走势将反转</p>
+</div>
+</section>
+
+<section class="full-sec-block" id="ch7">
+<div class="volume-banner">第一部分 · 复习总结 · 第 7 章 公司分析与财务比率</div>
+<div class="vol3-scope">
+<h1 id="sec_11">第七章：证券投资：公司分析</h1>
+<h2 id="sec_12">第一节：公司分析概述</h2>
+<h3>1. 公司分析</h3>
+<p class="para-indent">指投资者通过对公司行业地位、产品竞争力、管理能力、财务状况等基本面的分析，判断公司的投资价值的分析方法</p>
+<h3>2. 公司分析的意义</h3>
+<p class="indent-1">①<span class="hl-fg-teal">公司分析</span>是基本分析的重点，是<span class="hl-bg-yellow">宏观分析和行业分析的落脚点</span>，是<span class="hl-bg-yellow">投资对象选择的根本依据</span></p>
+<p class="indent-1">②对个人投资者，宏观分析和<span class="hl-fg-teal">行业分析</span>难度大，不具备分析基础，而相对简单，直接且行之有效的就是<span class="hl-fg-teal">公司分析</span></p>
+<h2 id="sec_13">第二节：公司基本分析</h2>
+<h3>1. 公司行业地位分析</h3>
+<p class="indent-1">①公司在行业中的地位可以分为(领先)(居中)(落后)</p>
+<p class="indent-1">②衡量公司行业竞争地位的主要指标是（产品的<span class="hl-bg-yellow">市场占有率</span>）和（利润排名）等</p>
+<p class="indent-1">③投资一般选择（<span class="hl-bg-yellow">龙头企业</span>）或（有希望成为<span class="hl-bg-yellow">龙头企业</span>）的企业，因为这样的公司<span class="hl-fg-magenta">盈利能力</span>和水平一般强于其他公司</p>
+<p class="indent-1">④企业状况与市场表现不完全相同，但关联性较强</p>
+<h3>2. 公司产品分析</h3>
+<p class="indent-1">①产品是竞争的武器</p>
+<p class="indent-1"><strong>②产品的竞争力（竞争优势）：</strong>成本优势、技术优势和质量优势</p>
+<h3>3. 经营能力分析</h3>
+<p class="para-indent"><strong>①公司法人治理结构：</strong>股权结构、公司治理和独立董事制度</p>
+<p class="para-indent"><strong>②公司经理层的素质：</strong>从事管理工作的愿望、专业的技术能力、良好的道德品质修养、人际关系协调能力等</p>
+<h2 id="sec_14">第三节：财务报表分析概述</h2>
+<h3>1. 财务报表分析的概念</h3>
+<p class="indent-1">①财务报表分析，亦称财务分析，是运用财务报表的有关数据对企业既往的财务状况、经营成果及未来前景的一种评价</p>
+<p class="indent-1">②财务报表分析的主要内容</p>
+<p class="indent-2">财务数据的搜集与整理、会计报表的分析、财务比率的分析</p>
+<h3>2. 证券投资中财务报表分析的作用</h3>
+<p class="indent-1">①公开披露财务报告使投资者能够获得上市公司信息的重要来源</p>
+<p class="indent-1">②对个人投资者，宏观分析和<span class="hl-fg-teal">行业分析</span>难度较大，相对简单、直接且行之有效的方法就是<span class="hl-fg-teal">公司财务分析</span></p>
+<p class="indent-1">③<span class="hl-fg-teal">公司财务分析</span>是基本分析的重点，是<span class="hl-bg-yellow">宏观分析和行业分析的落脚点</span>，是<span class="hl-bg-yellow">投资对象选择的根本依据</span></p>
+<p class="indent-1">④决定是否投资和转让股份，应分析企业的资产结构和<span class="hl-fg-magenta">盈利能力</span></p>
+<h3>3. 财务分析数据来源</h3>
+<p class="para-indent">按照证监会的规定，公司公开发行<span class="hl-bg-blue">股票</span>，将其<span class="hl-bg-blue">股票</span>在证券交易所交易，必须公开披露的信息包括（招股说明书）（定期报告）（临时报告）</p>
+<p class="indent-1">①招股说明书</p>
+<p class="indent-2">是<span class="hl-bg-blue">股票</span>发行人向证监会公开发行材料的必备部分，是向公众发布的旨在公开募集股份的书面文件</p>
+<p class="indent-1">②年度报告、中期报告</p>
+<p class="indent-2">上市公司的年度报告是上市公司一年一度对其报告期内的生产经营概况、财务状况等信息进行披露的报告，是上市公司信息披露的核心制度</p>
+<p class="indent-2">财务报告包括<span class="hl-fg-teal">资产负债表</span>、损益表和<span class="hl-fg-teal">利润分配表</span>和<span class="hl-fg-teal">现金流量表</span></p>
+<p class="indent-1">③临时公告</p>
+<p class="indent-2">临时公告包括重大事件公告和公司收购公告</p>
+<p class="indent-2">所谓重大事件，是说这些事件的发生对上市公司原有的财务状况和经营成果已经或将要产生较大的影响，并影响到上市公司的<span class="hl-bg-blue">股票</span>价格市价</p>
+<p class="indent-2">《证券法》中规定的重大事件</p>
+<p class="indent-2">公司的经营方针和经营范围的重大变化</p>
+<p class="indent-2">公司的重大投资行为和重大的购置财产决定</p>
+<p class="indent-2">公司订立重要合同，而合同可能对公司产生重大影响</p>
+<p class="indent-2">公司发生重大亏损或者遭受超过净资产 <span class="hl-fg-green">10%</span>以上的重大损失</p>
+<p class="indent-2">公司生产经营的外部条件发生重大变化</p>
+<p class="indent-2">公司的董事长，1/3 以上的董事，或者经理发生变动</p>
+<p class="para-indent">公司减资、合并、分立、解散及申请破产的决定</p>
+<p class="para-indent">涉及公司的重大诉讼，法院依法撤销<span class="hl-fg-magenta">股东</span>大会，董事会会议</p>
+<h3>4. 公司三大财务报表</h3>
+<h4>（1）资产负债表</h4>
+<p class="para-indent"><strong>①资产负债表的概念：</strong>是反映企业在某一特定时间点上的财务状况的会计报表，反映的是公司资产、负债、<span class="hl-fg-magenta">股东</span>权益间的平衡关系</p>
+<p class="indent-1">②<span class="hl-fg-teal">资产负债表</span>根据“资产=负债+所有者权益”</p>
+<p class="indent-2"><strong>③特点是：</strong>时点数据、静态/基于权责发生制</p>
+<p class="indent-1">④<span class="hl-fg-teal">资产负债表</span>的作用</p>
+<p class="para-indent">为财务分析提供基本资料/反映企业所拥有的资源-资产/反映企业所承担的债务-负债/反映企业偿还债务的能力-<span class="hl-fg-magenta">偿债能力</span>/反映投资者在企业持有的权益-所有者权益/反映企业未来的财务趋势/</p>
+<h4>（2）利润表</h4>
+<p class="indent-2"><strong>①利润表：</strong>是反映企业在一定时期内生产经营成果及其分配的财务报表，是一定时期内（通常是一年或者一季度）经营成果的反映，是关于收益和损耗情况的财务报表</p>
+<p class="indent-2"><strong>②特点：</strong>时期（时段）数据、动态</p>
+<p class="indent-2">基于权责发生制</p>
+<p class="indent-1">③<span class="hl-fg-teal">利润表</span>的编制原则</p>
+<p class="indent-2"><strong>编制基础：</strong>权责发生制</p>
+<p class="indent-2"><strong>会计收入的确定标准：</strong>销售商品</p>
+<p class="indent-2"><strong>销售商品确认收入的条件：</strong>主要风险和报酬的转移，没有保留与所有权相关继续管理权，也没有对商品实施有效控制，收入和成本能可靠计量，经济利益很可能流入</p>
+<p class="indent-1">④<span class="hl-fg-teal">利润表</span>的作用</p>
+<p class="indent-2">a. 反映企业一定时期内利润的情况和收入、成本、费用及净利润组成</p>
+<p class="indent-2">b. 可用来分析企业利润增减的变化的原因，评价企业的经营业绩，帮助投资者和<span class="hl-fg-magenta">债权人</span>做出正确的决策</p>
+<p class="indent-2">c. 通过分析<span class="hl-fg-teal">利润表</span>，可以了解上市公司的（<span class="hl-fg-magenta">盈利能力</span>）（经营状况）（对公司在行业中的竞争地位）（持续发展能力做出判断）</p>
+<h4>（3）现金流量表</h4>
+<p class="indent-1">①<span class="hl-fg-teal">现金流量表</span>的概念</p>
+<p class="indent-2">以现金为基础编制的财务状况变动表，反映了企业一定时期内的现金流入和流出，表明企业获取现金和现金等价物的能力</p>
+<p class="indent-2"><span class="hl-fg-teal">现金流量表</span>从（生产经营活动）（投资活动）（筹资活动）三个方面来反映现金的流入和流出</p>
+<p class="para-indent"><strong>②特点：</strong>时期数据、动态/基于收付实现制</p>
+<p class="indent-1">③<span class="hl-fg-teal">现金流量表</span>的概念</p>
+<p class="indent-2"><strong>经营活动：</strong>是指企业投资活动和筹资活动以外的所有交易和事项</p>
+<p class="indent-2"><strong>投资活动：</strong>是指企业长期资产的购建和<span class="hl-bg-red">不包括</span>现金等价物范围内的投资及处置活动</p>
+<p class="indent-2"><strong>筹资活动：</strong>是指导致企业资本及债务规模和构成发生变化的活动</p>
+<p class="indent-1">④<span class="hl-fg-teal">现金流量表</span>的作用</p>
+<p class="indent-2">a. 获取先进的能力做出判断</p>
+<p class="indent-2">b. 对收益的质量做出判断</p>
+<p class="indent-2">c. 对投资活动和筹资活动做出评价</p>
+<h2 id="sec_15">第四节：上市公司财务报表比较分析</h2>
+<p class="para-indent"><strong>比较分析法：</strong>纵向比较、横向比较和<span class="hl-bg-yellow">结构分析</span>法</p>
+<p class="para-indent"><strong>比率分析法：</strong><span class="hl-fg-magenta">偿债能力</span>分析法、<span class="hl-fg-magenta">营运能力</span>分析法、发展能力分析、<span class="hl-fg-magenta">盈利能力</span>分析</p>
+<h3>（1）比较分析法</h3>
+<p class="para-indent">比较分析法是通过财务报表中各项指标的比较，来分析和判断企业财务状况和经营成果及其变化情况，并据以预测企业未来趋势的方式</p>
+<p class="para-indent"><strong>纵向比较：</strong>同一企业不同时期的财务指标进行对比</p>
+<p class="para-indent"><strong>横向比较：</strong>与同行业企业、相同时间的给项指标进行比较</p>
+<h3>（2）结构分析法</h3>
+<p class="para-indent"><strong>结构分析：</strong>对财务报表上有关项目之间的关系进行对比分析</p>
+<p class="para-indent"><strong>具体做法：</strong></p>
+<p class="indent-2">a. 将报表中的某一关键项目的金额作为比较标准，然后分别计算出其他各有关项目所占的比重，分析项目结构上的变化情况</p>
+<p class="indent-2">b. <span class="hl-bg-yellow">结构分析</span><span class="hl-fg-teal">资产负债表</span>时，把资产设为 <span class="hl-fg-green">100%</span></p>
+<p class="indent-2">c. <span class="hl-bg-yellow">结构分析</span><span class="hl-fg-teal">利润表</span>时，把销售收入设为 <span class="hl-fg-green">100%</span></p>
+<h2 id="sec_16">第五节：上市公司财务比率分析法</h2>
+<h3>1. 比率分析法</h3>
+<p class="para-indent"><strong>①财务比率分析：</strong>是指同一张财务报表的不同项目之间，或两张不同报表的相同项目之间，用比率来反映他们之间的相互关系，以求发现和评价公司的财务状况和经营中存在的问题</p>
+<p class="indent-1">②比率分析的重要性在于他可以为报表的阅读者在理解、分析不同企业或不同时期的经营状况提供一个具有标准化的简便工具</p>
+<h3>2. 财务比率</h3>
+<table><tbody><tr><td><span class="hl-fg-magenta">偿债能力</span></td><td><span class="hl-bg-blue">资产负债率</span>、<span class="hl-bg-blue">流动比率</span>、<span class="hl-bg-blue">速动比率</span></td></tr><tr><td><span class="hl-fg-magenta">营运能力</span></td><td><span class="hl-bg-blue">存货周转率</span>（天数）、<span class="hl-bg-blue">应收账款周转率</span>（天数）<span class="hl-bg-blue">总资产周转率</span></td></tr><tr><td><span class="hl-fg-magenta">成长能力</span></td><td><span class="hl-fg-magenta">主营业务收入增长率</span>、<span class="hl-fg-magenta">净利润增长率</span>、<span class="hl-fg-magenta">净资产增长率</span>、<span class="hl-fg-magenta">总资产增长率</span></td></tr><tr><td><span class="hl-fg-magenta">盈利能力</span></td><td>毛利率、<span class="hl-fg-magenta">总资产收益率</span>、<span class="hl-bg-blue">净资产收益率</span></td></tr></tbody></table><h4>（1）上市公司偿债能力分析</h4>
+<p class="para-indent"><strong>①偿债能力：</strong>是上市公司偿还到期债务（本息）的能力。由于<span class="hl-fg-magenta">偿债能力</span>直接关系到投资的安全，也被称为<span class="hl-bg-yellow">安全性</span>分析</p>
+<p class="indent-1">②企业的资本来源（债务资本）和（权益资本）</p>
+<p class="indent-1">③债务融资有利于企业享受利息税后部分的企业增值，但增加了企业的破产风险</p>
+<p class="indent-1">④衡量企业<span class="hl-fg-magenta">偿债能力</span>的指标主要有（资产负债比率）（<span class="hl-bg-blue">流动比率</span>）和（<span class="hl-bg-blue">速动比率</span>）</p>
+<p class="indent-2">A. <span class="hl-bg-blue">资产负债率</span></p>
+<div class="formula-card"><span class="hl-bg-blue">资产负债率</span>=负债总额/资产总额</div>
+<p class="indent-2">负债比率对<span class="hl-fg-magenta">债权人</span>和<span class="hl-fg-magenta">股东</span>有不同的意义</p>
+<table><tbody><tr><td><span class="hl-fg-magenta">债权人</span></td><td>最关心贷款的安全程度，所以该比率越低，<span class="hl-fg-magenta">债权人</span>的保障权益越高</td></tr><tr><td><span class="hl-fg-magenta">股东</span></td><td>总资产收益高于借贷利率，该比率越高，<span class="hl-fg-magenta">股东</span>的投资收益越大</td></tr></tbody></table><p>合理的<span class="hl-bg-blue">资产负债率</span>一般为 <span class="hl-fg-green">50%</span>左右</p>
+<p class="indent-2">B. <span class="hl-bg-blue">流动比率</span></p>
+<div class="formula-card"><span class="hl-bg-blue">流动比率</span>=流动资产/流动负债</div>
+<p class="para-indent">表示每单位负债有多少单位的流动资产作为偿还保障。</p>
+<p class="para-indent">这个比率越大，表明<span class="hl-fg-magenta">短期偿债能力</span>越强，流动负债的<span class="hl-bg-yellow">安全性</span>越高。</p>
+<p class="para-indent">过高的<span class="hl-bg-blue">流动比率</span>可能是由于企业<span class="hl-bg-red">滞留</span>在流动资产上的资金过多导致，也就是说可能是资金的使用效率较低的表现。</p>
+<p class="indent-2"><span class="hl-bg-blue">流动比率</span>维持在 2 左右比较合适</p>
+<p class="para-indent">C. <span class="hl-bg-blue">速动比率</span></p>
+<div class="formula-card"><span class="hl-bg-blue">速动比率</span>=速动资产/流动负债=（流动资产-负债）/流动负债</div>
+<p class="para-indent"><strong>主要原因：</strong>在流动资产中存货的<span class="hl-bg-red">变现能力最差</span>，那存货从流动资产中减去计算的<span class="hl-bg-blue">速动比率</span>，反映的<span class="hl-fg-magenta">短期偿债能力</span>更加令人信服</p>
+<p class="para-indent">通常认为正常的<span class="hl-bg-blue">速动比率</span>为 1，<span class="hl-fg-green">低于 1</span> 认为是<span class="hl-bg-red">短期偿债能力较低</span></p>
+<h4>（2）上市公司营运能力分析</h4>
+<p class="para-indent"><strong>①营运能力：</strong>是指企业的经营运行能力，即企业运用各项资产以赚取利润的能力，反映企业对经济资源管理、运用的效率的高低</p>
+<p class="indent-1">②<span class="hl-fg-magenta">营运能力</span>的主要指标是<span class="hl-bg-green">（ H0 /天数）</span><span class="hl-bg-green">（ H1 /天数）</span>（<span class="hl-bg-blue">总资产周转率</span>）</p>
+<p class="indent-2">A. <span class="hl-bg-blue">存货周转率</span></p>
+<p class="indent-2">是衡量和评价企业购入存货、投入生产、销售收回等各个环节管理状况的综合性指标</p>
+<div class="formula-card"><span class="hl-bg-blue">存货周转率</span>=年度营业收入（成本）/平均存货</div>
+<div class="formula-card"><span class="hl-fg-magenta">存货周转天数</span>=360/<span class="hl-bg-blue">存货周转率</span></div>
+<div class="formula-card">平均存货=（年初存货+年末存货）/2</div>
+<p class="indent-2"><span class="hl-bg-blue">存货周转率</span>高—存货<span class="hl-fg-orange">周转速度快</span>—<span class="hl-fg-orange">积压风险小</span>—存货占用的<span class="hl-bg-yellow">营运资金数额少</span></p>
+<p class="indent-2"><span class="hl-bg-blue">存货周转率</span>反映企业存货管理水平，影响企业<span class="hl-fg-magenta">短期偿债能力</span>，也是企业管理的重要内容</p>
+<p class="indent-2">B. 应收账款和周转天数</p>
+<div class="formula-card"><span class="hl-bg-blue">应收账款周转率</span>=营业收入/平均应收账款</div>
+<div class="formula-card"><span class="hl-fg-magenta">应收账款周转天数</span>=360/<span class="hl-bg-blue">应收账款周转率</span></div>
+<p class="indent-2">一般来说，<span class="hl-bg-blue">应收账款周转率</span>越高，平均收账期越短，说明应收账款的<span class="hl-bg-yellow">收回速度越快</span>，否则企业的营运资金会过多的<span class="hl-bg-red">滞留</span>在应收账款上，影响<span class="hl-fg-orange">正常资金的周转</span></p>
+<p class="indent-2">该比率应用时，应考虑行业特点和结算方式，<span class="hl-bg-red">不能笼统判断</span></p>
+<p class="indent-2">C. <span class="hl-bg-blue">总资产周转率</span>（反映企业全部资产的利用效率）</p>
+<div class="formula-card"><span class="hl-fg-magenta">总资产收益率</span>=销售收入/平均资产总额</div>
+<div class="formula-card">平均资产总额=（期初资产总额+期末资产总额）/2</div>
+<p class="indent-2">该项指标表明企业利用企业资产所能获得的销售收入</p>
+<p class="indent-2"><span class="hl-bg-blue">总资产周转率</span>越高，全部资产的<span class="hl-fg-orange">利用效率越高</span>，<span class="hl-fg-orange">销售收入越高</span></p>
+<p class="indent-2"><span class="hl-bg-blue">总资产周转率</span>越低，全部资产的<span class="hl-bg-red">利用效率越低</span>，<span class="hl-fg-orange">销售收入越低</span>，最终<span class="hl-fg-orange">影响企业获利能力</span></p>
+<h4>（3）上市公司成长能力分析</h4>
+<p class="indent-1">①投资者关心上市公司的<span class="hl-fg-magenta">成长能力</span>，只有不断发展，投资者才能得到回报，上市公</p>
+<p class="para-indent">司<span class="hl-fg-magenta">成长能力</span>就是其<span class="hl-bg-yellow">扩大经营规模</span>、<span class="hl-bg-yellow">壮大资本</span>的<span class="hl-bg-yellow">潜在能力</span></p>
+<p class="indent-1">②上市公司<span class="hl-fg-magenta">成长能力</span>的主要指标（<span class="hl-fg-magenta">主营业务收入增长率</span>）（<span class="hl-fg-magenta">净利润增长率</span>）（<span class="hl-fg-magenta">净资产增长率</span>）（<span class="hl-fg-magenta">总资产增长率</span>）</p>
+<p class="indent-2">A. <span class="hl-fg-magenta">主营业务收入增长率</span></p>
+<div class="formula-card"><span class="hl-fg-magenta">主营业务收入增长率</span>=本期主营业务收入增长额/基期主营业务收入总额</div>
+<p class="indent-2">该比率反映本期主营业务收入的相对变化，可以用来评判上市公司的经营状况及拓展能力。<span class="hl-fg-magenta">主营业务收入增长率</span>高，表明经营增长速度越快，<span class="hl-fg-orange">市场前景越好</span></p>
+<p class="indent-2"><span class="hl-fg-magenta">主营业务收入增长率</span>＞0，上市公司的经营收入有所增长</p>
+<p class="indent-2"><span class="hl-fg-magenta">主营业务收入增长率</span>＜0，上市公司经营萎缩</p>
+<p class="indent-2">B. <span class="hl-fg-magenta">净利润增长率</span></p>
+<div class="formula-card"><span class="hl-fg-magenta">净利润增长率</span>=本期净利润增长额/基期净利润</div>
+<p class="indent-2">该指标越大越好，净利润的不断增长的企业自我积累逐年增加</p>
+<p class="indent-2">注意盈利增长和销售增长的比较，注意偶发性因素的影响</p>
+<p class="indent-2">C. <span class="hl-fg-magenta">总资产增长率</span></p>
+<div class="formula-card"><span class="hl-fg-magenta">总资产增长率</span>=（年末总资产-年初总资产）/年初总资产</div>
+<p class="indent-2">该比率反映上市公司<span class="hl-fg-magenta">股东</span>权益的总增长，从资本积累方面展示上市公司的发展潜力，还反映了投资者投入资本的增长性</p>
+<p class="indent-2">该比率越高表明上市公司资本积累越多，资本的保全性越强，应付风险、持续发展能力越强</p>
+<p class="indent-2">该比率为负值，则上市公司资本积累越少，<span class="hl-fg-magenta">股东</span>权益受到侵害</p>
+<h4>（4）上市公司盈利能力</h4>
+<p class="indent-1">①<span class="hl-fg-magenta">盈利能力</span>就是企业赚取利润的能力。</p>
+<p class="indent-1">②企业的<span class="hl-fg-magenta">盈利能力</span>是企业的投资者、<span class="hl-fg-magenta">债权人</span>、企业的管理者都十分重视和关心的问题</p>
+<p class="indent-1">③对投资者而言，获利是其投资最关心的问题，因而企业<span class="hl-fg-magenta">盈利能力</span>是投资者财务报表分析的核心</p>
+<p class="indent-1">④<span class="hl-fg-magenta">盈利能力</span>分析的主要指标有（毛利率）（<span class="hl-fg-magenta">总资产收益率</span>）（<span class="hl-bg-blue">净资产收益率</span>）</p>
+<p class="indent-2">A. 销售毛利率</p>
+<div class="formula-card">毛利率=毛利额/销售首日净额</div>
+<div class="formula-card">毛利=销售收入-销售成本</div>
+<div class="formula-card">销售净利率=净利润/销售收入</div>
+<p class="indent-2">上述两个指标反映每 1 元销售收入带来的毛利率或净利润是多少，表示销售收入的收益水平，比率高，企业成本低，盈利高</p>
+<p class="indent-2">B. <span class="hl-fg-magenta">总资产收益率</span></p>
+<div class="formula-card"><span class="hl-fg-magenta">总资产收益率</span>=息税前利润/平均总资产</div>
+<p class="para-indent">息税前利润=利润总额+利息费用（财务费用）</p>
+<div class="formula-card">平均总收益=（年初资产总额+年末资产总额）/2</div>
+<p class="para-indent"><strong>该指标表明：</strong>企业资产利用的综合效果，数值越高，表明资产的<span class="hl-fg-orange">利用效率越高</span>，说明企业在增加收入和节约资金使用等方面取得了良好的效果</p>
+<p class="para-indent">C. <span class="hl-bg-blue">净资产收益率</span></p>
+<div class="formula-card"><span class="hl-bg-blue">净资产收益率</span>=净利润/期末<span class="hl-fg-magenta">股东</span>权益</div>
+<p class="para-indent"><span class="hl-bg-blue">净资产收益率</span>反映企业所有者权益的投资收益率</p>
+<p class="para-indent">该比率越高表明企业利用资本的能力越强，资本的报酬率越高，给<span class="hl-fg-magenta">股东</span>带来的投资收益率越高</p>
+<h3>3. 杜邦分析法</h3>
+<p class="indent-1">①杜邦财务分析体系的基础和本质是企业<span class="hl-fg-magenta">股东</span>权益最大化</p>
+<p class="indent-1">②<span class="hl-bg-blue">净资产收益率</span>报最为核心的指标反映了企业将资本所有者权益最大化作为企业的首要财务指标</p>
+<p class="indent-1">③杜邦财务分析体系实现了企业财务目标与企业活动的有机结合</p>
+<p class="indent-1">④杜邦财务分析体系将企业财务目标与各个环节、各个领域的财务活动紧密相连，形成完善的分析指标体系</p>
+<h4>杜邦分析思路</h4>
+<p class="indent-1">①从所有者角度出发，将综合性最强的<span class="hl-bg-blue">净资产收益率</span>进行分解，有助于深入分析及比较公司的经营业绩</p>
+<p class="indent-1">②提供了分析指标变化原因和变动趋势的方法，并为今后采取改进的措施提供了方向</p>
+<h4>指标分解原理</h4>
+<p class="indent-1">①销售利润率反映企业的<span class="hl-fg-magenta">盈利能力</span></p>
+<p class="indent-1">②资产周转率反映企业资产使用率</p>
+<p class="indent-1">③财务杠杆反映企业的负债程度，负债程度上升，风险提高</p>
+</div>
+</section>
+
+<section class="full-sec-block" id="ch8">
+<div class="volume-banner">第一部分 · 复习总结 · 第 8 章 行业分析</div>
+<div class="vol3-scope">
+<h2 id="sec_17">第八章：证券投资行业分析</h2>
+<h3>1. 行业的概念</h3>
+<p class="para-indent">行业是指一个企业群体，在这个企业群体中，各成员企业由于其产品（包括有形和无形）在很大程度上可<span class="hl-bg-yellow">相互替代性</span>而处于一个彼此紧密联系的状态，并由于产品可替代性的差异而与其他企业群体相区别</p>
+<h3>2. 证券市场角度的行业分类</h3>
+<p class="indent-1">①按照行业与<span class="hl-bg-yellow">经济周期</span>的关系分类</p>
+<p class="indent-2"><strong>成长型企业：</strong>销售收入和利润增长不受<span class="hl-bg-yellow">经济周期</span>的影响，依靠技术进步和推出新产品、提供更加优质的服务等实现持续增长</p>
+<p class="indent-2"><strong>周期型企业：</strong>销售收入直接与<span class="hl-bg-yellow">经济周期</span>相关，经济衰退时的产品购买被延迟到经济复苏，如有色金属和耐用品</p>
+<p class="indent-2"><strong>防御型企业：</strong>价格不受<span class="hl-bg-yellow">经济周期</span>的影响，销售和收入缓慢增长或变化不大，如食品</p>
+<p class="indent-2"><strong>成长周期型企业：</strong>既含有成长状态，也含有周期状态</p>
+<p class="indent-1">②根据产业的发展前景分类</p>
+<p class="indent-2"><strong>朝阳产业：</strong>未来发展前景看好的产业，创立之初常常十分弱小，幼稚产业（生物制药、信息产业、新材料、新能源）</p>
+<p class="indent-2"><strong>夕阳产业：</strong>未来发展前景不乐观的产业，如钢铁、纺织业</p>
+<p class="indent-1">③根据营业收入来源分为（13个行业）</p>
+<p class="indent-2">公司某类业务的营业收入比重<span class="katex"><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.7719em;vertical-align:-0.136em;"></span><span class="mrel">≥</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.8056em;vertical-align:-0.0556em;"></span><span class="mord">50%</span></span></span></span></p>
+<h2 id="sec_18">第二节：行业生命周期与证券投资</h2>
+<h3>1. 行业生命周期的概念</h3>
+<p class="para-indent"><span class="hl-bg-yellow">行业生命周期</span>是指一个行业从产生到成长再到衰落的发展过程</p>
+<h3>2. 判断行业生命周期的办法</h3>
+<p class="para-indent"><strong>行业规模：</strong>小-大-小</p>
+<p class="para-indent"><strong>产出增长水平：</strong><span class="hl-fg-green">大于1</span>5%：成长；小于15%：成熟</p>
+<p class="para-indent"><strong>利润水平：</strong>低-高-稳定-低-亏损</p>
+<p class="para-indent"><strong>技术成熟度：</strong>技术成熟从低到高再到逐步老化</p>
+<p class="para-indent"><strong>资本进退：</strong>进入大退出：成长；进退持平：成熟；退出大于进入：衰退</p>
+<h3>3. 行业生命周期与各个阶段的典型行业</h3>
+<p class="para-indent"><strong>导入期：</strong>自动驾驶、脑机接口</p>
+<p class="para-indent"><strong>成长期：</strong>信息技术、生物医药、新能车、光伏等</p>
+<p class="para-indent"><strong>成熟期：</strong>家电、电力、石油</p>
+<p class="para-indent"><strong>衰退期：</strong>钢铁、煤炭、纺织</p>
+<h3>4. 行业生命周期的影响因素</h3>
+<p class="para-indent"><strong>需求：</strong>潜在需求的发现和满足</p>
+<p class="para-indent"><strong>技术进步：</strong>开发新产品、提高产业生产效率、推动产业更替</p>
+<p class="para-indent"><strong>政府的影响和干预：</strong>通过补贴、税收、信贷等经济手段，及市场准入，规模限制等方式</p>
+<p class="para-indent"><strong>社会习惯的改变：</strong>生活水平、受教育程度提高，消费心理和消费习惯等的改变</p>
+<h3>5. 行业生命周期各个阶段的特征</h3>
+<p class="para-indent"><strong>导入期：</strong>企业数量少、集中程度高</p>
+<p class="para-indent">技术相对成熟，产品品种单一，质量较低且<span class="hl-fg-magenta">不稳定</span></p>
+<p class="para-indent">大众对于其产品缺乏全面了解，产品市场需求狭小，市场规模狭小，市场需求增长缓慢，需求价格弹性很小</p>
+<p class="para-indent">研发和产品推介的投入大，产业利润微薄甚至亏损</p>
+<p class="para-indent">市场竞争相对较弱</p>
+<p class="para-indent"><strong>成长阶段：</strong>市场需求增长迅速、市场规模增大，需求价格弹性增大</p>
+<p class="para-indent">技术日渐成熟稳定，产品呈现多样化和差别化，质量提高</p>
+<p class="para-indent">产业利润迅速增长，利润率较高</p>
+<p class="para-indent">自由竞争，形式表现为价格竞争</p>
+<p class="para-indent">产业内部竞争压力不断增大，破产率和并购率高</p>
+<p class="para-indent"><strong>成熟阶段：</strong>产业集中程度高，出现垄断，规模壁垒</p>
+<p class="para-indent">产业利润水平很高，市场份额稳定从而风险稳定</p>
+<p class="para-indent">市场需求继续增长，但增长速度明显减缓</p>
+<p class="para-indent">产品无差别化，需求价格弹性小</p>
+<p class="para-indent">逐渐转向非价格竞争（质量、性能、售后服务）</p>
+<p class="para-indent"><strong>衰退阶段：</strong>新产品和替代品的大量出现</p>
+<p class="para-indent">产业竞争下降，市场需求逐渐减少，销量下降，利润下降</p>
+<h3>6. 各阶段企业证券在市场上的表现</h3>
+<p class="indent-1">①<span class="hl-fg-magenta">导入期</span>企业在证券市场上的表现（新三板）</p>
+<p class="indent-2">对未来有高成长的预期，证券市场价格可能大幅上升</p>
+<p class="indent-2">由于没有业绩支持，价格大幅波动不可避免</p>
+<p class="indent-1">②<span class="hl-fg-magenta">成长期</span>企业在证券市场上的表现</p>
+<p class="indent-2">产业<span class="hl-bg-yellow">利润快速增长</span>，证券价格快速上扬</p>
+<p class="indent-2">过度预期的纠正会导致价格中短期波动</p>
+<p class="indent-2">产业内部厂商之间的分化会使个别证券表现不佳</p>
+<p class="indent-1">③<span class="hl-fg-magenta">成熟期</span>企业在证券市场上的表现</p>
+<p class="indent-2">产业保持适度增长，<span class="hl-bg-yellow">垄断利润丰厚</span></p>
+<p class="indent-2">价格稳定攀升，大跌大涨的可能性不大</p>
+<p class="indent-2">具有<span class="hl-bg-yellow">长线持股的价值</span></p>
+<p class="indent-1">④<span class="hl-fg-magenta">衰退期</span>企业在证券市场上的表现</p>
+<p class="indent-2">产业丧失发展空间，股价低迷</p>
+<p class="indent-2">可能因为资产在重组等出现价格飙升</p>
+<h3>7. 产业特征与证券投资的选择</h3>
+<p class="para-indent"><strong>原则一：</strong><span class="hl-bg-yellow">顺应产业结构演进的趋势</span>，选择有潜力的产业进行投资</p>
+<p class="para-indent"><strong>原则二：</strong>对生命周期不同阶段的产业，不同的投资者、不同性质的资金应有不同的处理</p>
+<p class="para-indent"><strong>原则三：</strong>正确理解国家的产业政策，<span class="hl-bg-yellow">把握投资机会</span></p>
+<h2 id="sec_19">第三节：行业市场结构分析</h2>
+<p>1. 行业市场结构是指主营品种和范围基本相同的商业企业群体的数量及其构成比率</p>
+<h3>2. 完全竞争</h3>
+<p class="para-indent"><span class="hl-bg-yellow">完全竞争</span>是指许多企业生产同种但是不同质的问题</p>
+<p class="para-indent"><strong>特点：</strong>生产者众多，各种生产资料可以完全流动</p>
+<p class="para-indent">价格无差别</p>
+<p class="para-indent">价格的接受者</p>
+<p class="para-indent">该类行业的经营业绩波动比较大，<span class="hl-bg-blue">股票</span>价格收此影响波动也较大</p>
+<p class="para-indent"><span class="hl-bg-yellow">垄断竞争</span>是指众多生产者生产同种但是不同质的市场情形</p>
+<p class="para-indent"><strong>特点：</strong>生产者众多，生产资料可以流动</p>
+<p class="para-indent">生产的产品同种但不同质，即产品之间存在差异</p>
+<p class="para-indent">企业对产品的价格有一定的控制能力</p>
+<p class="para-indent"><span class="hl-bg-yellow">寡头垄断</span>是指相对少量的生产者在某种产品的生产中占据很大份额</p>
+<p class="para-indent"><strong>特点：</strong>企业数量较少，但产量很大</p>
+<p class="para-indent">各企业生产的产品仍具有一定的同质性且<span class="hl-bg-yellow">相互替代性</span>强</p>
+<p class="para-indent">进入该行业的门槛较高，一般为<span class="hl-bg-yellow">资金密集型</span>或<span class="hl-bg-yellow">技术密集型</span></p>
+<p class="para-indent">个别企业对其产品价格有较强的控制力</p>
+<p class="para-indent"><strong>代表企业：</strong>石油、移动电信行业</p>
+<p class="para-indent"><span class="hl-bg-yellow">完全垄断</span>是指独家企业生产某种特征产品的情形。特质产品是那些没有或者缺少相近替代品的产品</p>
+<p class="para-indent"><strong>特点：</strong>市场被独家企业控制，决定价格和产量以获取大量利润</p>
+<p class="para-indent">垄断者在制定产品的价格与生产数量方面以获取大量利润</p>
+</div>
+</section>
+
+<section class="full-sec-block" id="ch9">
+<div class="volume-banner">第一部分 · 复习总结 · 第 9 章 宏观经济分析</div>
+<div class="vol3-scope">
+<h2 id="sec_20">第九章：证券投资，宏观经济分析</h2>
+<h2 id="sec_21">第一节：宏观经济分析概述</h2>
+<h3>1. 宏观经济分析的含义</h3>
+<p class="para-indent"><span class="hl-fg-teal">宏观经济分析</span>是以整个国民经济活动作为考察对象，通过对宏观经济数据的分析，</p>
+<p class="para-indent">研究各个有关变量的总量及其变动，以判断证券市场的未来走势</p>
+<h3>2. 宏观经济分析的含义</h3>
+<p class="indent-1">①把握证券市场总体变动趋势</p>
+<p class="indent-1">②把握整个证券市场的投资价值</p>
+<p class="indent-1">③掌握整个宏观经济政策对证券市场的影响力度和方向</p>
+<h3>3. 经济周期对证券市场的影响</h3>
+<p class="para-indent"><span class="hl-bg-yellow">经济周期</span>又称商业周期，是指经济形势由高峰到低谷周而复始的运动，是沿着经济发展的整体趋势所经历的有规律的扩张和收缩</p>
+<h3>4. 经济周期的类型</h3>
+<p class="indent-1">①基钦周期（40个月）由企业库存投资变化引起的。经济繁荣时，消费投资旺盛，库存量减少，经济衰退时，消费投资疲软，库存积压</p>
+<p class="indent-1"><strong>②朱格拉周期（9-10年）：</strong>由投资变动引起的<span class="hl-bg-yellow">经济周期</span>性波动，大型项目从投资到投产再到产出的周期大致9-10年，再以经济拉动经济增长中较为明显</p>
+<p class="indent-1">③库兹涅茨周期（15-20年），由建筑业和房地产循环变动引起的<span class="hl-bg-yellow">经济周期</span>，建筑业和房地产的需求变化与人口繁衍与迁移息息相关，库兹涅茨周期一定程度上反映了人口变化的周期</p>
+<p class="indent-1">④康德拉季耶夫周期（40-60年），由技术进步造成的</p>
+<h3>5. 经济周期与股市联动的原因分析</h3>
+<p class="indent-1">①<span class="hl-bg-yellow">经济周期</span>影响企业的<span class="hl-fg-magenta">盈利能力</span></p>
+<p class="indent-1">②<span class="hl-bg-yellow">经济周期</span>对居民收入的影响</p>
+<p class="indent-1">③<span class="hl-bg-yellow">经济周期</span>影响市场的资金成本和资金供应量</p>
+<p class="indent-1">④<span class="hl-bg-yellow">经济周期</span>影响市场对未来的预期</p>
+<h3>6. 不同经济阶段证券市场的表现</h3>
+<p class="para-indent"><strong>①萧条时：</strong>证券价格低位徘徊，大部分投资者离场观望，只有少部分投资者默默吸纳</p>
+<p class="para-indent"><strong>②复苏时：</strong>证券价格实际上已回升至一定水平，初步形成底部反转之势，投资者认同感加强，推动证券价格不断走高</p>
+<p class="para-indent"><strong>③繁荣：</strong>他投资回报不断增加，投资者热情高涨，推动证券价格大幅上扬</p>
+<p class="para-indent"><strong>④衰退：</strong>投资者大量抛售证券，使证券价格长期筑顶，形成向下的趋势</p>
+<h3>7. 投资策略</h3>
+<p class="para-indent"><strong>复苏期：</strong>持有<span class="hl-bg-blue">股票</span>、繁荣期：中后期卖出<span class="hl-bg-blue">股票</span>；<span class="hl-fg-magenta">衰退期</span>：持有现金；萧条期：末期买进<span class="hl-bg-blue">股票</span></p>
+</div>
+</section>
+
+<section class="full-sec-block" id="terms">
+<div class="volume-banner">第二部分 · 名词解释 · 第二部分 名词解释汇总</div>
+<div class="vol3-scope">
+<h1 class="center-title" id="sec_22">第二部分 名词解释汇总</h1>
+<p><strong>1. 债券：</strong>是政府、金融机构、工商企业等机构直接向社会筹措资金时，向投资者发行的，同时承诺在一定期限内向<span class="hl-bg-blue">债券</span>持有人或投资者还本付息的债权债务凭证</p>
+<p><strong>2. 附息债券：</strong>在<span class="hl-bg-blue">债券</span>券面上附有息票的<span class="hl-bg-blue">债券</span>，或是按照<span class="hl-bg-blue">债券</span>票面载明的利率及支付方式支付利息的<span class="hl-bg-blue">债券</span></p>
+<p><strong>3. 实物债券：</strong>具有标准格式实物券面的<span class="hl-bg-blue">债券</span></p>
+<p><strong>4. 凭证式债券：</strong><span class="hl-fg-magenta">债权人</span>认购<span class="hl-bg-blue">债券</span>的收款凭证</p>
+<p><strong>5. 记账式债券：</strong>无实物资产，通过电脑系统完成<span class="hl-bg-blue">债券</span>发行，交易及兑付的全过程</p>
+<p><strong>6. 政府债券：</strong>国家为<span class="hl-bg-yellow">筹集资金</span>而向投资者出具的、承诺在一定时期支付利息和到期偿还本金的<span class="hl-bg-blue">债券</span>凭证，具有最高的信用度，最安全的投资工具</p>
+<p><strong>7. 金融债券：</strong>银行的金融机构作为筹资主体向投资者发行的一种<span class="hl-bg-blue">有价证券</span></p>
+<p><strong>8. 企业债券：</strong>企业依照法定程序发行的，约定在一定期限内还本付息的<span class="hl-bg-blue">有价证券</span></p>
+<p><strong>9. 可转换债券：</strong>在特定时期内可以按照某一固定的比例转化成<span class="hl-bg-blue">普通股</span>的<span class="hl-bg-blue">债券</span>，具有债务和权益的双重属性，属于混合性质筹资方式</p>
+<p><strong>10. 不可转换债券（普通债券）：</strong>不能转化为<span class="hl-bg-blue">普通股</span>的<span class="hl-bg-blue">债券</span>，利率一般高于<span class="hl-bg-blue">可转换债券</span></p>
+<p><strong>11. 股票：</strong>是<span class="hl-bg-blue">有价证券</span>的一种主要形式，它是股份有限公司发行的、用以证明投资者的<span class="hl-fg-magenta">股东</span>身份和权益，并据以获得股息和红利的凭证</p>
+<p><strong>12. 普通股股票：</strong>股份有限公司发行的对<span class="hl-fg-magenta">股东</span>不加特别限制，<span class="hl-fg-magenta">股东</span>享有平等权利，并随公司利润的大小而分取相应的股息，红利等<span class="hl-bg-blue">股票</span></p>
+<p><strong>13. 优先股股票：</strong>是与<span class="hl-bg-blue">普通股</span><span class="hl-bg-blue">股票</span>相对应的一种特别<span class="hl-bg-blue">股票</span>，指在公司收益和剩余资产分配方面比<span class="hl-bg-blue">普通股</span>具有优先权的<span class="hl-bg-blue">股票</span></p>
+<p><strong>14. A股：</strong>人民币<span class="hl-bg-blue">普通股</span>，境内公司发行，人民币认购和交易</p>
+<p><strong>15. B股：</strong>人民币特种<span class="hl-bg-blue">股票</span>，内地注册上市</p>
+<p><strong>16. H股：</strong>境内公司发行，香港联合交易所上市</p>
+<p><strong>17. N股：</strong>境内公司发行，纽约证券交易所上市</p>
+<p><strong>18. S股：</strong>境内公司发行，新加坡交易所上市</p>
+<p><strong>19. 证券投资基金：</strong>是一种投资组合、专业管理、利益共享、风险共担的集合投资方式</p>
+<p><strong>20. 封闭式基金：</strong>基金的单位数目在基金设立时就已确定，在基金存续期内基金单位的数目一般不发生变化</p>
+<p><strong>21. 开放式基金：</strong>基金股份总数可以变动，向投资者销售任多的基金单位，随时应投资者要求赎回已发行的基金单位</p>
+<p><strong>22. 股票基金：</strong>投资标的是<span class="hl-bg-blue">股票</span>。</p>
+<p><strong>23. 债券基金：</strong>投资标的是<span class="hl-bg-blue">债券</span></p>
+<p><strong>24. 货币基金：</strong>投资标的是货币市场的金融产品</p>
+<p><strong>25. 公募基金：</strong>是指以公开方式向社会公众投资者<span class="hl-bg-yellow">筹集资金</span>并以证券为主要投资对象的<span class="hl-bg-blue">证券投资基金</span>（对象不特定）</p>
+<p><strong>26. 私募基金：</strong>是指以非公开方式向特定投资者募集资金并以特定目标为为投资对象的<span class="hl-bg-blue">证券投资基金</span>（对象特定）</p>
+<p><strong>27. 主动型基金：</strong>是指由基金经理根据基金契约约定，主动进行资产配置的基金。目的是取得超越市场的业绩表现</p>
+<p><strong>28. 被动型基金（指数型基金）：</strong>选取特定的指股成份股作为投资对象的基金，通过复制指数，达到跟踪市场行情的目的。大盘指数、行业指数</p>
+<p><strong>29. 股票市场：</strong><span class="hl-bg-blue">股票</span>发行和买卖交易的场所</p>
+<p><strong>30. 债券市场：</strong><span class="hl-bg-blue">债券</span>发行和买卖交易的场所</p>
+<p><strong>31. 基金市场：</strong><span class="hl-bg-blue">证券投资基金</span>发行和买卖交易的场所</p>
+<p><strong>32. 一级市场：</strong>通过发行证券进行筹资活动的市场。新发行的<span class="hl-bg-blue">股票</span>包括首次公开发行和<span class="hl-fg-blue">增发</span>的<span class="hl-bg-blue">股票</span>，前者是公司第一次向投资者出售的原始股，后者是在原股基础上增加新的份额。</p>
+<p><strong>33. 二级市场：</strong>交易市场，<span class="hl-bg-blue">有价证券</span>的交易场所</p>
+<ul><li>主板（一板）市场是一国家或地区证券发行、上市及交易的主要场所。发行人的要求标准高</li>
+<li><strong>二板市场（创业/科创板）：</strong>是专门为中小高新技术企业或快速成长的企业而设立的证券融资市场。上市门槛相对较低</li>
+<li><strong>三板市场：</strong>柜台交易市场，全国中小企业股份转让系统</li>
+<li><strong>场内市场：</strong>交易所市场，有组织、制度化，上市门槛高</li>
+<li><strong>场外市场：</strong>在证券交易所之外进行证券交易的市场，如柜台市场（店头市场）：通过证券交易商进行，采用协议价格。</li>
+</ul>
+<p><strong>34. 证券公司：</strong>是指依照《公司法》和《证券法》的规定设立的，并经国务院证券监督管理机构审查批准而成立的专门经营证券业务，具有独立法人地位的金融机构</p>
+<p><strong>35. 证券交易所：</strong>是指依据国家有关法律，经政府证券主管机关批准设立的集中进行证券交易的有形场所</p>
+<p><strong>36. 股息：</strong>是股份有限公司定期按照<span class="hl-bg-blue">股票</span>份额的一定比例支付给<span class="hl-fg-magenta">股东</span>的权益</p>
+<p><strong>37. 资本公积：</strong>是指企业在经营过程中由于接受捐赠，股本溢价以及法定财产重估增值等原因所形成的公积金。</p>
+<p><strong>38. 盈余公积：</strong>是指企业从税后利润中提取出来形成的，存留于企业内部，具有特定用途的收益积累</p>
+</div>
+</section>
+
+<section class="full-sec-block" id="exam">
+<div class="volume-banner">第三部分 · 真题与模拟题 · 2022 期末考试模拟题</div>
+<div class="vol3-scope">
+<h2 class="center-title" id="sec_24">2022 学年《证券投资学》课程（期末）考试模拟题</h2>
+<h3>一、单选题（每小题 1 分，共 10 分）</h3>
+<p>1、石油和电信行业属于（ ）</p>
+<div class="mcq-options-lines"><div class="mcq-opt-line">A 完全竞争</div>
+<div class="mcq-opt-line">B 垄断竞争</div>
+<div class="mcq-opt-line">C 寡头垄断</div>
+</div>
+<p>2、债券按照券面形态可以分为实物债券，记账式债券和（ ）</p>
+<div class="mcq-options-lines"><div class="mcq-opt-line">A 凭证式债券</div>
+<div class="mcq-opt-line">B 零息债券</div>
+<div class="mcq-opt-line">C 股票债券</div>
+<div class="mcq-opt-line">D 不可转化债券</div>
+</div>
+<p>3、RSI 指标衡量的是（ ）</p>
+<div class="mcq-options-lines"><div class="mcq-opt-line">A 相对强弱指标</div>
+<div class="mcq-opt-line">B 相对质量指标</div>
+<div class="mcq-opt-line">C 周转率</div>
+<div class="mcq-opt-line">D 应收账款周转率</div>
+</div>
+<p>4、反映公司在一定时期内均经营成果的财务报表是（ ）</p>
+<div class="mcq-options-lines"><div class="mcq-opt-line">A 资产负债表</div>
+<div class="mcq-opt-line">B 利润表</div>
+<div class="mcq-opt-line">C 现金流量表</div>
+<div class="mcq-opt-line">D 利润分配表</div>
+</div>
+<p>5、我们通常用哪个概念表示股票真正的投资价值（ ）</p>
+<div class="mcq-options-lines"><div class="mcq-opt-line">A 股票的票面价值</div>
+<div class="mcq-opt-line">B 股票的账面价值</div>
+<div class="mcq-opt-line">C 股票的内在价值</div>
+<div class="mcq-opt-line">D 股票的发行价格</div>
+</div>
+<p>6、下面哪一个合适的买入点（ ）</p>
+<div class="mcq-options-lines"><div class="mcq-opt-line">A 平均线从上升开始走平，k 线从上向下穿过平均线</div>
+<div class="mcq-opt-line">B k 线连续上升远离平均线突然下跌，但在平均线附近再度上升</div>
+<div class="mcq-opt-line">C k 线连续下降远离平均线突然上升，但在平均线附近再度下降</div>
+<div class="mcq-opt-line">D k 线向上穿越平均线，并连续暴涨，远离平均线</div>
+</div>
+<p>7、下面哪一个形态出现说明空方力量强大（ ）</p>
+<div class="mcq-options-lines"><div class="mcq-opt-line">A 光头光脚阴线</div>
+<div class="mcq-opt-line">B 光头光脚阳线</div>
+<div class="mcq-opt-line">C 上影线很长的阳线</div>
+<div class="mcq-opt-line">D 十字星</div>
+</div>
+<p>8、下列不属于封闭式基金的特点是（ ）</p>
+<div class="mcq-options-lines"><div class="mcq-opt-line">A 有明确的存续期限</div>
+<div class="mcq-opt-line">B 价格不是由市场供求关系决定的</div>
+<div class="mcq-opt-line">C 规模固定</div>
+<div class="mcq-opt-line">D 在证券交易所交易</div>
+</div>
+<p>9、委比指的是（ ）</p>
+<div class="mcq-options-lines"><div class="mcq-opt-line">A 空方力量的绝对优势</div>
+<div class="mcq-opt-line">B 多方力量的绝对优势</div>
+<div class="mcq-opt-line">C 委比的绝对值表示空方力量的绝对优势</div>
+<div class="mcq-opt-line">D 没有任何意义</div>
+</div>
+<p>10、某股票的贝塔值为 0.31，市场预期收益率为 10%，无风险利率为 3%，计算该股票的贴现率（ ）</p>
+<div class="mcq-options-lines"><div class="mcq-opt-line">A 0.051</div>
+<div class="mcq-opt-line">B 0.015</div>
+<div class="mcq-opt-line">C 0.023</div>
+<div class="mcq-opt-line">D 0.014</div>
+</div>
+<h3>二、多选题（2*10=20 分）</h3>
+<p>1、下列属于机构投资者的是（ ）</p>
+<div class="mcq-options-lines"><div class="mcq-opt-line">A 保险公司</div>
+<div class="mcq-opt-line">B 证券公司</div>
+<div class="mcq-opt-line">C 基金公司</div>
+<div class="mcq-opt-line">D 商业银行</div>
+</div>
+<p>2、可以反映企业盈利能力的指标是（ ）</p>
+<div class="mcq-options-lines"><div class="mcq-opt-line">A 经资产增长率</div>
+<div class="mcq-opt-line">B 毛利率</div>
+<div class="mcq-opt-line">C 总资产收益率</div>
+<div class="mcq-opt-line">D 经资产收益率</div>
+</div>
+<p>3、证券交易所的主要交易原则（ ）</p>
+<div class="mcq-options-lines"><div class="mcq-opt-line">A 时间优先</div>
+<div class="mcq-opt-line">B 数量优先</div>
+<div class="mcq-opt-line">C 价格优先</div>
+<div class="mcq-opt-line">D 客户优先</div>
+</div>
+<p>4、用股权自由现金流进行贴现时，需要知道的计算量有哪些（ ）</p>
+<div class="mcq-options-lines"><div class="mcq-opt-line">A 历年自由现金流</div>
+<div class="mcq-opt-line">B <span class="katex"><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0528em;">β</span></span></span></span> 值</div>
+<div class="mcq-opt-line">C 无风险资产收益率</div>
+<div class="mcq-opt-line">D 市场收益率</div>
+</div>
+<p>5、在通过 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.2222em;">Y</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.7667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal">A</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0502em;">B</span><span class="mord mathnormal">x</span></span></span></span> 回归分析得到 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0528em;">β</span></span></span></span> 值时候说法正确的（ ）</p>
+<div class="mcq-options-lines"><div class="mcq-opt-line">A <span class="katex"><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0528em;">β</span></span></span></span> 值等于回归系数 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0502em;">B</span></span></span></span> 的值</div>
+<div class="mcq-opt-line">B <span class="katex"><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.2222em;">Y</span></span></span></span> 代表某证券收益率</div>
+<div class="mcq-opt-line">C <span class="katex"><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0785em;">X</span></span></span></span> 代表市场收益率</div>
+<div class="mcq-opt-line">D <span class="katex"><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0528em;">β</span></span></span></span> 值等于回归方程常数项 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal">A</span></span></span></span> 的值</div>
+</div>
+<p>6、证券交易所的功能（ ）</p>
+<div class="mcq-options-lines"><div class="mcq-opt-line">A 提供证券交易的场所</div>
+<div class="mcq-opt-line">B 引导资金合理流动</div>
+<div class="mcq-opt-line">C 形成较为合理的价格</div>
+<div class="mcq-opt-line">D 预测，反映经济动态</div>
+</div>
+<p>7、根据债券是否可以转化为股票，可将债券分为（ ）</p>
+<div class="mcq-options-lines"><div class="mcq-opt-line">A 优先股</div>
+<div class="mcq-opt-line">B 可转化债券</div>
+<div class="mcq-opt-line">C 不可转化债券</div>
+<div class="mcq-opt-line">D 普通股</div>
+</div>
+<p>8、对股票价格有影响的因素是（ ）</p>
+<div class="mcq-options-lines"><div class="mcq-opt-line">A 发行公司的经营状况</div>
+<div class="mcq-opt-line">B 宏观经济发展状况</div>
+<div class="mcq-opt-line">C 一国政治形态</div>
+<div class="mcq-opt-line">D 投资者心里</div>
+</div>
+<p>9、根据经济周期与行业发展状况，可将行业分为（ ）</p>
+<div class="mcq-options-lines"><div class="mcq-opt-line">A 增长型行业</div>
+<div class="mcq-opt-line">B 周期型行业</div>
+<div class="mcq-opt-line">C 防御型行业</div>
+<div class="mcq-opt-line">D 开放型行业</div>
+</div>
+<p>10、影响行业兴衰的主要因素有（ ）</p>
+<div class="mcq-options-lines"><div class="mcq-opt-line">A 技术进步、产品更新</div>
+<div class="mcq-opt-line">B 政府政策的扶持</div>
+<div class="mcq-opt-line">C 社会习惯的改变</div>
+<div class="mcq-opt-line">D 行业周期的更替</div>
+</div>
+<h3>三、简答题（5*5=25 分）</h3>
+<p>1、简述开放式基金和封闭式基金的区别</p>
+<div class="answer-space ans-short"></div>
+<p>2、简述股票与债券的区别</p>
+<div class="answer-space ans-short"></div>
+<p>3、简述垄断竞争行业的特点</p>
+<p>4、简述货币政策对证券价格的影响</p>
+<p>5、简述经济周期与股市联动的原因</p>
+<h3>四、案例分析（1*25=25 分）</h3>
+<p>利用自由现金流贴现模型分析某上市公司的内在价值，分析该公司的运营情况。贝塔值为 0.11，无风险资产收益率为 3%，市场预期收益率为 10%。</p>
+<p class="indent-1">（1）简述利用自由现金流贴现模型计算某公司股票内在价值的步骤（5 分）</p>
+<div class="answer-space ans-calc"></div>
+<p class="indent-1">（2）假设公司净利润增长率每年以 3%，5%和 8%的速度稳定增长，分别计算每个增长速度下该公司的内在价值，并给出投资者投资建议，并分析投资建议的合理性（10 分）</p>
+<div class="answer-space ans-calc"></div>
+<p class="indent-1">（3）运用相对估值法，公司未来三年净资产增长率保持在 5%，三年后市盈率下降为 40，公司以当前价格买入股票，三年后的投资收益率为多少（10 分）</p>
+<div class="answer-space ans-calc"></div>
+<h3>五、论述题（1*10=10 分）</h3>
+<p>根据自己的投资模拟经验，比较基本分析和技术分析的优缺点，并分析他们的适用范围</p>
+<div class="answer-space ans-essay"></div>
+</div>
+</section>
+      </div>
+    </main>
+  </div>
+<script>
+(function() {
+  const sb = document.getElementById('full-sidebar');
+  const shell = document.getElementById('sec-shell');
+  document.getElementById('toggle-toc').addEventListener('click', () => sb.classList.toggle('collapsed'));
+  document.getElementById('print-btn').addEventListener('click', () => window.print());
+
+  function applyTheme(data) {
+    if (!data || typeof data !== 'object') return;
+    const paper = data.paperTheme || data.paper;
+    const font = data.fontTheme || data.font;
+    if (paper) document.documentElement.setAttribute('data-paper', String(paper));
+    if (font) document.documentElement.setAttribute('data-font', String(font));
+    let darkVal = null;
+    if (typeof data.isDark === 'boolean') darkVal = data.isDark;
+    else if (typeof data.dark === 'boolean') darkVal = data.dark;
+    else if (data.theme === 'dark' || data.theme === 'light') darkVal = data.theme === 'dark';
+    if (darkVal !== null) {
+      document.documentElement.setAttribute('data-dark', darkVal ? 'true' : 'false');
+      document.documentElement.classList.toggle('dark', darkVal);
+    }
+    if (typeof data.fontSize === 'number' && shell) {
+      shell.style.fontSize = Math.round(data.fontSize * 0.62 * 10) / 10 + 'pt';
+    }
+  }
+  function jump(id) {
+    const clean = String(id || '').replace(/^#/, '').trim();
+    const el = document.getElementById(clean);
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  window.addEventListener('message', (e) => {
+    const d = e && e.data;
+    if (!d || typeof d !== 'object') return;
+    if (d.type === 'HANDBOOK_THEME_SYNC' || d.type === 'ECON_THEME_SYNC') applyTheme(d);
+    else if (d.type === 'HANDBOOK_SCROLL_TO' || d.type === 'ECON_SCROLL_TO') jump(d.anchor || d.id || d.hash);
+  });
+  window.addEventListener('hashchange', () => { if (location.hash) jump(location.hash); });
+  window.addEventListener('DOMContentLoaded', () => {
+    if (location.hash) setTimeout(() => jump(location.hash), 40);
+    try { if (window.parent && window.parent !== window) window.parent.postMessage({ type: 'HANDBOOK_SECTION_READY', sectionId: 'full' }, '*'); } catch (_) {}
+  });
+})();
+</script>
+</body>
+</html>

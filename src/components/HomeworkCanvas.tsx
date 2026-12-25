@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import {
   BookOpen,
+  BookOpenText,
   Eye,
   EyeOff,
 } from 'lucide-react';
@@ -9,6 +10,7 @@ import { ClayQuestionNav } from './common/ClayQuestionNav';
 import { ChapterSelect } from './common/ChapterSelect';
 import { MarkdownViewer, MathText } from './common/MarkdownViewer';
 import { HOMEWORK_PPT_REFS, stripTrailingPptTag } from '../data/pptRefs';
+import { mapConsoleChapterToHandbookSection } from '../data/handbookSections';
 import { useBookPageTurn } from '../hooks/useBookPageTurn';
 
 type HomeworkFilter = 'all' | 'completed' | 'uncompleted' | 'starred';
@@ -31,6 +33,7 @@ interface HomeworkCanvasProps {
   chapters?: ChapterMeta[];
   selectedChapterId?: number | null;
   onSelectChapter?: (chId: number | null) => void;
+  onOpenHandbook?: (sectionId: string) => void;
 }
 
 export const HomeworkCanvas: React.FC<HomeworkCanvasProps> = ({
@@ -51,6 +54,7 @@ export const HomeworkCanvas: React.FC<HomeworkCanvasProps> = ({
   chapters = [],
   selectedChapterId = null,
   onSelectChapter,
+  onOpenHandbook,
 }) => {
   const [maskHeadings, setMaskHeadings] = useState<boolean>(false);
   const [isMasking, setIsMasking] = useState<boolean>(false);
@@ -260,6 +264,22 @@ export const HomeworkCanvas: React.FC<HomeworkCanvasProps> = ({
               maskHeadings={maskHeadings}
             />
           </div>
+
+          {onOpenHandbook && (
+            <div className="flex items-center justify-between gap-2 pt-4 mt-5 border-t border-dashed border-stone-300/70 dark:border-stone-700/70">
+              <span className="text-xs text-stone-500 dark:text-stone-400">
+                {currentQ.chapterTitle || '证券投资学'}
+              </span>
+              <button
+                type="button"
+                onClick={() => onOpenHandbook(mapConsoleChapterToHandbookSection(currentQ.chapterId))}
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-semibold text-teal-700 dark:text-teal-300 hover:bg-teal-500/10 transition-colors cursor-pointer shrink-0"
+              >
+                <BookOpenText className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>直达讲义</span>
+              </button>
+            </div>
+          )}
         </article>
       </div>
     </div>

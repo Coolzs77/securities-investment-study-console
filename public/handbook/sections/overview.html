@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-paper="default" data-font="system" data-dark="false">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>概述 · 证券投资学讲义</title>
+<link rel="stylesheet" href="../handbook-section.css" />
+</head>
+<body>
+  <div class="sec-wrap">
+    <article class="sec-shell" id="sec-shell">
+      <div class="sec-eyebrow">
+        <span class="sec-eyebrow-group">第一部分 · 复习总结</span>
+        <span class="sec-eyebrow-idx">1 / 10</span>
+      </div>
+      <div class="sec-body">
+<div class="vol3-scope">
+<h2 id="sec_2">概述</h2>
+<p class="para-indent"><strong>证券投资学考试题型</strong></p>
+<div class="formula-card">单选题 <span class="hl-fg-green">20*1=20</span> 多选题 <span class="hl-fg-green">10*2=20</span> 简答题 <span class="hl-fg-green">5*5=25</span> 案例分析 <span class="hl-fg-green">1*25=25</span> 论述 <span class="hl-fg-green">1*10=10</span></div>
+<p><strong>1. 证券市场对经济的作用</strong></p>
+<ul>
+<li>①是<span class="hl-bg-yellow">筹集资金</span>的重要渠道</li>
+<li>②有利于证券的<span class="hl-bg-yellow">合理定价</span></li>
+<li>③是<span class="hl-bg-yellow">资源合理配置</span>的有效场所</li>
+<li>④提供<span class="hl-bg-yellow">风险管理</span>的方法</li>
+<li>⑤是中央银行<span class="hl-bg-yellow">宏观调控</span>的场所</li>
+</ul>
+<p class="para-indent"><strong>对上市公司的影响：</strong></p>
+<ul>
+<li>①可使股份公司<span class="hl-fg-orange">获得营运所需资金</span></li>
+<li>②为公司创始团队实现自身价值和退出提供渠道</li>
+<li>③<span class="hl-fg-orange">扩大上市公司的知名度</span>，<span class="hl-fg-orange">提高上市公司的信誉</span></li>
+<li>④数量极大的投资者成为上市公司的顾客</li>
+</ul>
+<p class="para-indent"><strong>对个人的影响：</strong></p>
+<ul>
+<li>①将来就业岗位的需要</li>
+<li>②家庭资产保值，增值</li>
+</ul>
+</div>
+      </div>
+      <nav class="sec-nav" aria-label="章节翻页">
+        <div style="flex:0 1 48%;"></div>
+        <button type="button" class="sec-nav-btn next" data-nav-section="ch1"><span class="sec-nav-label">下一节 →</span><span class="sec-nav-title">第 1 章 证券与证券投资</span></button>
+      </nav>
+    </article>
+  </div>
+<script>
+(function() {
+  const SECTION_ID = "overview";
+  const shell = document.getElementById('sec-shell');
+
+  function applyTheme(data) {
+    if (!data || typeof data !== 'object') return;
+    const paper = data.paperTheme || data.paper;
+    const font = data.fontTheme || data.font;
+    if (paper) document.documentElement.setAttribute('data-paper', String(paper));
+    if (font) document.documentElement.setAttribute('data-font', String(font));
+    let darkVal = null;
+    if (typeof data.isDark === 'boolean') darkVal = data.isDark;
+    else if (typeof data.dark === 'boolean') darkVal = data.dark;
+    else if (data.theme === 'dark' || data.theme === 'light') darkVal = data.theme === 'dark';
+    if (darkVal !== null) {
+      document.documentElement.setAttribute('data-dark', darkVal ? 'true' : 'false');
+      document.documentElement.classList.toggle('dark', darkVal);
+    }
+    if (typeof data.fontSize === 'number' && data.fontSize >= 12 && data.fontSize <= 24 && shell) {
+      shell.style.fontSize = Math.round(data.fontSize * 0.62 * 10) / 10 + 'pt';
+    }
+  }
+
+  function scrollToAnchor(rawId, behavior) {
+    if (!rawId) return;
+    const id = String(rawId).replace(/^#/, '').trim();
+    if (!id) return;
+    const el = document.getElementById(id);
+    if (el) {
+      el.scrollIntoView({ behavior: behavior || 'smooth', block: 'start' });
+    }
+  }
+
+  window.addEventListener('message', (e) => {
+    const data = e && e.data;
+    if (!data || typeof data !== 'object') return;
+    if (data.type === 'HANDBOOK_THEME_SYNC' || data.type === 'ECON_THEME_SYNC') {
+      applyTheme(data);
+    } else if (data.type === 'HANDBOOK_SCROLL_TO' || data.type === 'ECON_SCROLL_TO') {
+      scrollToAnchor(data.anchor || data.id || data.hash, 'smooth');
+    }
+  });
+
+  window.addEventListener('hashchange', () => {
+    if (location.hash) scrollToAnchor(location.hash, 'smooth');
+  });
+
+  document.querySelectorAll('[data-nav-section]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const targetId = btn.getAttribute('data-nav-section');
+      if (!targetId) return;
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({ type: 'HANDBOOK_NAV', sectionId: targetId }, '*');
+      } else {
+        location.href = './' + targetId + '.html';
+      }
+    });
+  });
+
+  window.addEventListener('DOMContentLoaded', () => {
+    if (location.hash) {
+      setTimeout(() => scrollToAnchor(location.hash, 'auto'), 40);
+    }
+    try {
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({ type: 'HANDBOOK_SECTION_READY', sectionId: SECTION_ID }, '*');
+        window.parent.postMessage({ type: 'ECON_HANDBOOK_READY', sectionId: SECTION_ID }, '*');
+      }
+    } catch (_) {}
+  });
+})();
+</script>
+</body>
+</html>

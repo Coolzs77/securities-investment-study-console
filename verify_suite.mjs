@@ -114,6 +114,14 @@ async function runTests() {
   const cssCode = fs.readFileSync(path.join(ROOT_DIR, 'src/index.css'), 'utf-8');
   assert(cssCode.includes('.paper-canvas::before') && cssCode.includes('.paper-canvas > header'), 'index.css enforces 3-zone SVG texture and header z-index guardrails');
 
+  for (const id of ['overview', 'ch1', 'ch2', 'ch3', 'ch4', 'ch7', 'ch8', 'ch9', 'terms', 'exam']) {
+    assert(fs.existsSync(path.join(ROOT_DIR, `public/handbook/sections/${id}.html`)), `Handbook section exists: sections/${id}.html`);
+  }
+  assert(fs.existsSync(path.join(ROOT_DIR, 'public/handbook/index.html')) && fs.existsSync(path.join(ROOT_DIR, 'public/handbook/handbook-section.css')), 'Handbook index.html and handbook-section.css exist');
+  const hbCode = fs.readFileSync(path.join(ROOT_DIR, 'src/components/HandbookCanvas.tsx'), 'utf-8');
+  assert(hbCode.includes('HANDBOOK_THEME_SYNC') && hbCode.includes('HANDBOOK_NAV') && hbCode.includes('handbook/sections/') && !hbCode.includes('<select'), 'HandbookCanvas uses sectioned HTML + HANDBOOK_THEME_SYNC/HANDBOOK_NAV with zero native <select>');
+  assert(hbCode.includes('import.meta.env?.BASE_URL'), 'HandbookCanvas reads BASE_URL SSR-safely');
+
   console.log(`\nSummary: ${passedAssertions} passed, ${failedAssertions} failed.`);
   if (failedAssertions > 0) process.exit(1);
 }

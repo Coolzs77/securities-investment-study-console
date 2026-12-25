@@ -2,12 +2,14 @@ import React, { useState, useEffect } from 'react';
 import {
   Zap,
   BookOpen,
+  BookOpenText,
 } from 'lucide-react';
 import { RecitationQuestion, ChapterMeta } from '../data/types';
 import { ClayQuestionNav } from './common/ClayQuestionNav';
 import { ChapterSelect } from './common/ChapterSelect';
 import { MarkdownViewer } from './common/MarkdownViewer';
 import { RECITATION_PPT_REFS, stripTrailingPptTag } from '../data/pptRefs';
+import { mapConsoleChapterToHandbookSection } from '../data/handbookSections';
 import { useBookPageTurn } from '../hooks/useBookPageTurn';
 
 type RecitationFilter = 'all' | 'memorized' | 'unmemorized' | 'starred';
@@ -30,6 +32,7 @@ interface RecitationCanvasProps {
   chapters?: ChapterMeta[];
   selectedChapterId?: number | null;
   onSelectChapter?: (chId: number | null) => void;
+  onOpenHandbook?: (sectionId: string) => void;
 }
 
 export const RecitationCanvas: React.FC<RecitationCanvasProps> = ({
@@ -50,6 +53,7 @@ export const RecitationCanvas: React.FC<RecitationCanvasProps> = ({
   chapters = [],
   selectedChapterId = null,
   onSelectChapter,
+  onOpenHandbook,
 }) => {
   const [isMasking, setIsMasking] = useState<boolean>(true);
   const [copied, setCopied] = useState<boolean>(false);
@@ -250,6 +254,22 @@ export const RecitationCanvas: React.FC<RecitationCanvasProps> = ({
           <div className="pt-2">
             <MarkdownViewer content={currentQ.content} keywords={currentQ.keywords} maskHeadings={isMasking} />
           </div>
+
+          {onOpenHandbook && (
+            <div className="flex items-center justify-between gap-2 pt-4 mt-5 border-t border-dashed border-stone-300/70 dark:border-stone-700/70">
+              <span className="text-xs text-stone-500 dark:text-stone-400">
+                {currentQ.chapterTitle}
+              </span>
+              <button
+                type="button"
+                onClick={() => onOpenHandbook(mapConsoleChapterToHandbookSection(currentQ.chapterId))}
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-semibold text-teal-700 dark:text-teal-300 hover:bg-teal-500/10 transition-colors cursor-pointer shrink-0"
+              >
+                <BookOpenText className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>直达讲义</span>
+              </button>
+            </div>
+          )}
         </article>
       </div>
     </div>

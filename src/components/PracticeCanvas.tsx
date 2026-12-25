@@ -9,6 +9,7 @@ import {
   Calculator,
   Compass,
   Trash2,
+  BookOpenText,
 } from 'lucide-react';
 import {
   ChapterMeta,
@@ -19,6 +20,7 @@ import {
   ComprehensiveAnalysisQuestion,
 } from '../data/types';
 import { chaptersMeta } from '../data/chapters';
+import { mapConsoleChapterToHandbookSection } from '../data/handbookSections';
 import { MarkdownViewer, MathText } from './common/MarkdownViewer';
 import { ClayQuestionNav } from './common/ClayQuestionNav';
 import { ChapterSelect } from './common/ChapterSelect';
@@ -164,6 +166,7 @@ interface PracticeCanvasProps {
   onJumpToCompIndex?: (idx: number) => void;
   activePracticeTab?: PracticeTab;
   onPracticeTabChange?: (tab: PracticeTab) => void;
+  onOpenHandbook?: (sectionId: string) => void;
 }
 
 export const PracticeCanvas: React.FC<PracticeCanvasProps> = ({
@@ -224,6 +227,7 @@ export const PracticeCanvas: React.FC<PracticeCanvasProps> = ({
   onJumpToCompIndex,
   activePracticeTab,
   onPracticeTabChange,
+  onOpenHandbook,
 }) => {
   const [internalTab, setInternalTab] = useState<PracticeTab>('choice');
   const activeTab = activePracticeTab || internalTab;
@@ -962,6 +966,16 @@ export const PracticeCanvas: React.FC<PracticeCanvasProps> = ({
       <span className="text-xs text-stone-600 dark:text-stone-400">
         {chapterTitleOverride || getChapterTitle(chapterId)}
       </span>
+      {onOpenHandbook && (
+        <button
+          type="button"
+          onClick={() => onOpenHandbook(mapConsoleChapterToHandbookSection(chapterId))}
+          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-semibold text-teal-700 dark:text-teal-300 hover:bg-teal-500/10 transition-colors cursor-pointer shrink-0"
+        >
+          <BookOpenText className="w-3.5 h-3.5" aria-hidden="true" />
+          <span>直达讲义</span>
+        </button>
+      )}
     </div>
   );
 

@@ -1,0 +1,437 @@
+@font-face{font-display:block;font-family:KaTeX_AMS;font-style:normal;font-weight:400;src:url("./fonts/KaTeX_AMS-Regular.woff2") format("woff2")}@font-face{font-display:block;font-family:KaTeX_Caligraphic;font-style:normal;font-weight:700;src:url("./fonts/KaTeX_Caligraphic-Bold.woff2") format("woff2")}@font-face{font-display:block;font-family:KaTeX_Caligraphic;font-style:normal;font-weight:400;src:url("./fonts/KaTeX_Caligraphic-Regular.woff2") format("woff2")}@font-face{font-display:block;font-family:KaTeX_Fraktur;font-style:normal;font-weight:700;src:url("./fonts/KaTeX_Fraktur-Bold.woff2") format("woff2")}@font-face{font-display:block;font-family:KaTeX_Fraktur;font-style:normal;font-weight:400;src:url("./fonts/KaTeX_Fraktur-Regular.woff2") format("woff2")}@font-face{font-display:block;font-family:KaTeX_Main;font-style:normal;font-weight:700;src:url("./fonts/KaTeX_Main-Bold.woff2") format("woff2")}@font-face{font-display:block;font-family:KaTeX_Main;font-style:italic;font-weight:700;src:url("./fonts/KaTeX_Main-BoldItalic.woff2") format("woff2")}@font-face{font-display:block;font-family:KaTeX_Main;font-style:italic;font-weight:400;src:url("./fonts/KaTeX_Main-Italic.woff2") format("woff2")}@font-face{font-display:block;font-family:KaTeX_Main;font-style:normal;font-weight:400;src:url("./fonts/KaTeX_Main-Regular.woff2") format("woff2")}@font-face{font-display:block;font-family:KaTeX_Math;font-style:italic;font-weight:700;src:url("./fonts/KaTeX_Math-BoldItalic.woff2") format("woff2")}@font-face{font-display:block;font-family:KaTeX_Math;font-style:italic;font-weight:400;src:url("./fonts/KaTeX_Math-Italic.woff2") format("woff2")}@font-face{font-display:block;font-family:"KaTeX_SansSerif";font-style:normal;font-weight:700;src:url("./fonts/KaTeX_SansSerif-Bold.woff2") format("woff2")}@font-face{font-display:block;font-family:"KaTeX_SansSerif";font-style:italic;font-weight:400;src:url("./fonts/KaTeX_SansSerif-Italic.woff2") format("woff2")}@font-face{font-display:block;font-family:"KaTeX_SansSerif";font-style:normal;font-weight:400;src:url("./fonts/KaTeX_SansSerif-Regular.woff2") format("woff2")}@font-face{font-display:block;font-family:KaTeX_Script;font-style:normal;font-weight:400;src:url("./fonts/KaTeX_Script-Regular.woff2") format("woff2")}@font-face{font-display:block;font-family:KaTeX_Size1;font-style:normal;font-weight:400;src:url("./fonts/KaTeX_Size1-Regular.woff2") format("woff2")}@font-face{font-display:block;font-family:KaTeX_Size2;font-style:normal;font-weight:400;src:url("./fonts/KaTeX_Size2-Regular.woff2") format("woff2")}@font-face{font-display:block;font-family:KaTeX_Size3;font-style:normal;font-weight:400;src:url("./fonts/KaTeX_Size3-Regular.woff2") format("woff2")}@font-face{font-display:block;font-family:KaTeX_Size4;font-style:normal;font-weight:400;src:url("./fonts/KaTeX_Size4-Regular.woff2") format("woff2")}@font-face{font-display:block;font-family:KaTeX_Typewriter;font-style:normal;font-weight:400;src:url("./fonts/KaTeX_Typewriter-Regular.woff2") format("woff2")}.katex{font:normal 1.21em KaTeX_Main,math,Times New Roman,serif;line-height:1.2;position:relative;text-indent:0;text-rendering:auto}.katex *{-ms-high-contrast-adjust:none!important;border-color:currentColor}.katex .katex-version:after{content:"0.19.1"}.katex .katex-mathml{border:0;-webkit-clip-path:inset(50%);clip-path:inset(50%);height:1px;overflow:hidden;padding:0;position:absolute;width:1px}.katex .katex-html>.katex-newline{display:block}.katex .katex-base{position:relative;white-space:nowrap;width:-webkit-min-content;width:-moz-min-content;width:min-content}.katex .katex-base,.katex .katex-strut{display:inline-block}.katex .textbf{font-weight:700}.katex .textit{font-style:italic}.katex .textrm{font-family:KaTeX_Main}.katex .textsf{font-family:KaTeX_SansSerif}.katex .texttt{font-family:KaTeX_Typewriter}.katex .mathnormal{font-family:KaTeX_Math;font-style:italic}.katex .mathit{font-family:KaTeX_Main;font-style:italic}.katex .mathrm{font-style:normal}.katex .mathbf{font-family:KaTeX_Main;font-weight:700}.katex .boldsymbol{font-family:KaTeX_Math;font-style:italic;font-weight:700}.katex .amsrm,.katex .mathbb,.katex .textbb{font-family:KaTeX_AMS}.katex .mathcal{font-family:KaTeX_Caligraphic}.katex .mathfrak,.katex .textfrak{font-family:KaTeX_Fraktur}.katex .mathboldfrak,.katex .textboldfrak{font-family:KaTeX_Fraktur;font-weight:700}.katex .mathtt{font-family:KaTeX_Typewriter}.katex .mathscr,.katex .textscr{font-family:KaTeX_Script}.katex .mathsf,.katex .textsf{font-family:KaTeX_SansSerif}.katex .mathboldsf,.katex .textboldsf{font-family:KaTeX_SansSerif;font-weight:700}.katex .mathitsf,.katex .mathsfit,.katex .textitsf{font-family:KaTeX_SansSerif;font-style:italic}.katex .mainrm{font-family:KaTeX_Main;font-style:normal}.katex .vlist-t{border-collapse:collapse;display:inline-table;table-layout:fixed}.katex .vlist-r{display:table-row}.katex .vlist{display:table-cell;position:relative;vertical-align:bottom}.katex .vlist>span{display:block;height:0;position:relative}.katex .vlist>span>span{display:inline-block}.katex .vlist>span>.pstrut{overflow:hidden;width:0}.katex .vlist-t2{margin-right:-2px}.katex .vlist-s{display:table-cell;font-size:1px;min-width:2px;vertical-align:bottom;width:2px}.katex .katex-vbox{align-items:baseline;display:inline-flex;flex-direction:column}.katex .katex-thinbox{display:inline-flex;flex-direction:row;max-width:0;width:0}.katex .msupsub{text-align:left}.katex .mfrac>span>span{text-align:center}.katex .mfrac .frac-line{border-bottom-style:solid;display:inline-block;width:100%}.katex .katex-hdashline,.katex .katex-hline,.katex .katex-overline .overline-line,.katex .katex-rule,.katex .katex-underline .underline-line,.katex .mfrac .frac-line{min-height:1px}.katex .mspace{display:inline-block}.katex .katex-smash{display:inline;line-height:0}.katex .clap,.katex .llap,.katex .rlap{position:relative;width:0}.katex .clap>.katex-inner,.katex .llap>.katex-inner,.katex .rlap>.katex-inner{position:absolute}.katex .clap>.katex-fix,.katex .llap>.katex-fix,.katex .rlap>.katex-fix{display:inline-block}.katex .llap>.katex-inner{right:0}.katex .clap>.katex-inner,.katex .rlap>.katex-inner{left:0}.katex .clap>.katex-inner>span{margin-left:-50%;margin-right:50%}.katex .katex-rule{border:0 solid;display:inline-block;position:relative}.katex .katex-hline,.katex .katex-overline .overline-line,.katex .katex-underline .underline-line{border-bottom-style:solid;display:inline-block;width:100%}.katex .katex-hdashline{border-bottom-style:dashed;display:inline-block;width:100%}.katex .sqrt>.katex-root{margin-left:.2777777778em;margin-right:-.5555555556em}.katex .fontsize-ensurer.reset-size1.size1,.katex .katex-sizing.reset-size1.size1{font-size:1em}.katex .fontsize-ensurer.reset-size1.size2,.katex .katex-sizing.reset-size1.size2{font-size:1.2em}.katex .fontsize-ensurer.reset-size1.size3,.katex .katex-sizing.reset-size1.size3{font-size:1.4em}.katex .fontsize-ensurer.reset-size1.size4,.katex .katex-sizing.reset-size1.size4{font-size:1.6em}.katex .fontsize-ensurer.reset-size1.size5,.katex .katex-sizing.reset-size1.size5{font-size:1.8em}.katex .fontsize-ensurer.reset-size1.size6,.katex .katex-sizing.reset-size1.size6{font-size:2em}.katex .fontsize-ensurer.reset-size1.size7,.katex .katex-sizing.reset-size1.size7{font-size:2.4em}.katex .fontsize-ensurer.reset-size1.size8,.katex .katex-sizing.reset-size1.size8{font-size:2.88em}.katex .fontsize-ensurer.reset-size1.size9,.katex .katex-sizing.reset-size1.size9{font-size:3.456em}.katex .fontsize-ensurer.reset-size1.size10,.katex .katex-sizing.reset-size1.size10{font-size:4.148em}.katex .fontsize-ensurer.reset-size1.size11,.katex .katex-sizing.reset-size1.size11{font-size:4.976em}.katex .fontsize-ensurer.reset-size2.size1,.katex .katex-sizing.reset-size2.size1{font-size:.8333333333em}.katex .fontsize-ensurer.reset-size2.size2,.katex .katex-sizing.reset-size2.size2{font-size:1em}.katex .fontsize-ensurer.reset-size2.size3,.katex .katex-sizing.reset-size2.size3{font-size:1.1666666667em}.katex .fontsize-ensurer.reset-size2.size4,.katex .katex-sizing.reset-size2.size4{font-size:1.3333333333em}.katex .fontsize-ensurer.reset-size2.size5,.katex .katex-sizing.reset-size2.size5{font-size:1.5em}.katex .fontsize-ensurer.reset-size2.size6,.katex .katex-sizing.reset-size2.size6{font-size:1.6666666667em}.katex .fontsize-ensurer.reset-size2.size7,.katex .katex-sizing.reset-size2.size7{font-size:2em}.katex .fontsize-ensurer.reset-size2.size8,.katex .katex-sizing.reset-size2.size8{font-size:2.4em}.katex .fontsize-ensurer.reset-size2.size9,.katex .katex-sizing.reset-size2.size9{font-size:2.88em}.katex .fontsize-ensurer.reset-size2.size10,.katex .katex-sizing.reset-size2.size10{font-size:3.4566666667em}.katex .fontsize-ensurer.reset-size2.size11,.katex .katex-sizing.reset-size2.size11{font-size:4.1466666667em}.katex .fontsize-ensurer.reset-size3.size1,.katex .katex-sizing.reset-size3.size1{font-size:.7142857143em}.katex .fontsize-ensurer.reset-size3.size2,.katex .katex-sizing.reset-size3.size2{font-size:.8571428571em}.katex .fontsize-ensurer.reset-size3.size3,.katex .katex-sizing.reset-size3.size3{font-size:1em}.katex .fontsize-ensurer.reset-size3.size4,.katex .katex-sizing.reset-size3.size4{font-size:1.1428571429em}.katex .fontsize-ensurer.reset-size3.size5,.katex .katex-sizing.reset-size3.size5{font-size:1.2857142857em}.katex .fontsize-ensurer.reset-size3.size6,.katex .katex-sizing.reset-size3.size6{font-size:1.4285714286em}.katex .fontsize-ensurer.reset-size3.size7,.katex .katex-sizing.reset-size3.size7{font-size:1.7142857143em}.katex .fontsize-ensurer.reset-size3.size8,.katex .katex-sizing.reset-size3.size8{font-size:2.0571428571em}.katex .fontsize-ensurer.reset-size3.size9,.katex .katex-sizing.reset-size3.size9{font-size:2.4685714286em}.katex .fontsize-ensurer.reset-size3.size10,.katex .katex-sizing.reset-size3.size10{font-size:2.9628571429em}.katex .fontsize-ensurer.reset-size3.size11,.katex .katex-sizing.reset-size3.size11{font-size:3.5542857143em}.katex .fontsize-ensurer.reset-size4.size1,.katex .katex-sizing.reset-size4.size1{font-size:.625em}.katex .fontsize-ensurer.reset-size4.size2,.katex .katex-sizing.reset-size4.size2{font-size:.75em}.katex .fontsize-ensurer.reset-size4.size3,.katex .katex-sizing.reset-size4.size3{font-size:.875em}.katex .fontsize-ensurer.reset-size4.size4,.katex .katex-sizing.reset-size4.size4{font-size:1em}.katex .fontsize-ensurer.reset-size4.size5,.katex .katex-sizing.reset-size4.size5{font-size:1.125em}.katex .fontsize-ensurer.reset-size4.size6,.katex .katex-sizing.reset-size4.size6{font-size:1.25em}.katex .fontsize-ensurer.reset-size4.size7,.katex .katex-sizing.reset-size4.size7{font-size:1.5em}.katex .fontsize-ensurer.reset-size4.size8,.katex .katex-sizing.reset-size4.size8{font-size:1.8em}.katex .fontsize-ensurer.reset-size4.size9,.katex .katex-sizing.reset-size4.size9{font-size:2.16em}.katex .fontsize-ensurer.reset-size4.size10,.katex .katex-sizing.reset-size4.size10{font-size:2.5925em}.katex .fontsize-ensurer.reset-size4.size11,.katex .katex-sizing.reset-size4.size11{font-size:3.11em}.katex .fontsize-ensurer.reset-size5.size1,.katex .katex-sizing.reset-size5.size1{font-size:.5555555556em}.katex .fontsize-ensurer.reset-size5.size2,.katex .katex-sizing.reset-size5.size2{font-size:.6666666667em}.katex .fontsize-ensurer.reset-size5.size3,.katex .katex-sizing.reset-size5.size3{font-size:.7777777778em}.katex .fontsize-ensurer.reset-size5.size4,.katex .katex-sizing.reset-size5.size4{font-size:.8888888889em}.katex .fontsize-ensurer.reset-size5.size5,.katex .katex-sizing.reset-size5.size5{font-size:1em}.katex .fontsize-ensurer.reset-size5.size6,.katex .katex-sizing.reset-size5.size6{font-size:1.1111111111em}.katex .fontsize-ensurer.reset-size5.size7,.katex .katex-sizing.reset-size5.size7{font-size:1.3333333333em}.katex .fontsize-ensurer.reset-size5.size8,.katex .katex-sizing.reset-size5.size8{font-size:1.6em}.katex .fontsize-ensurer.reset-size5.size9,.katex .katex-sizing.reset-size5.size9{font-size:1.92em}.katex .fontsize-ensurer.reset-size5.size10,.katex .katex-sizing.reset-size5.size10{font-size:2.3044444444em}.katex .fontsize-ensurer.reset-size5.size11,.katex .katex-sizing.reset-size5.size11{font-size:2.7644444444em}.katex .fontsize-ensurer.reset-size6.size1,.katex .katex-sizing.reset-size6.size1{font-size:.5em}.katex .fontsize-ensurer.reset-size6.size2,.katex .katex-sizing.reset-size6.size2{font-size:.6em}.katex .fontsize-ensurer.reset-size6.size3,.katex .katex-sizing.reset-size6.size3{font-size:.7em}.katex .fontsize-ensurer.reset-size6.size4,.katex .katex-sizing.reset-size6.size4{font-size:.8em}.katex .fontsize-ensurer.reset-size6.size5,.katex .katex-sizing.reset-size6.size5{font-size:.9em}.katex .fontsize-ensurer.reset-size6.size6,.katex .katex-sizing.reset-size6.size6{font-size:1em}.katex .fontsize-ensurer.reset-size6.size7,.katex .katex-sizing.reset-size6.size7{font-size:1.2em}.katex .fontsize-ensurer.reset-size6.size8,.katex .katex-sizing.reset-size6.size8{font-size:1.44em}.katex .fontsize-ensurer.reset-size6.size9,.katex .katex-sizing.reset-size6.size9{font-size:1.728em}.katex .fontsize-ensurer.reset-size6.size10,.katex .katex-sizing.reset-size6.size10{font-size:2.074em}.katex .fontsize-ensurer.reset-size6.size11,.katex .katex-sizing.reset-size6.size11{font-size:2.488em}.katex .fontsize-ensurer.reset-size7.size1,.katex .katex-sizing.reset-size7.size1{font-size:.4166666667em}.katex .fontsize-ensurer.reset-size7.size2,.katex .katex-sizing.reset-size7.size2{font-size:.5em}.katex .fontsize-ensurer.reset-size7.size3,.katex .katex-sizing.reset-size7.size3{font-size:.5833333333em}.katex .fontsize-ensurer.reset-size7.size4,.katex .katex-sizing.reset-size7.size4{font-size:.6666666667em}.katex .fontsize-ensurer.reset-size7.size5,.katex .katex-sizing.reset-size7.size5{font-size:.75em}.katex .fontsize-ensurer.reset-size7.size6,.katex .katex-sizing.reset-size7.size6{font-size:.8333333333em}.katex .fontsize-ensurer.reset-size7.size7,.katex .katex-sizing.reset-size7.size7{font-size:1em}.katex .fontsize-ensurer.reset-size7.size8,.katex .katex-sizing.reset-size7.size8{font-size:1.2em}.katex .fontsize-ensurer.reset-size7.size9,.katex .katex-sizing.reset-size7.size9{font-size:1.44em}.katex .fontsize-ensurer.reset-size7.size10,.katex .katex-sizing.reset-size7.size10{font-size:1.7283333333em}.katex .fontsize-ensurer.reset-size7.size11,.katex .katex-sizing.reset-size7.size11{font-size:2.0733333333em}.katex .fontsize-ensurer.reset-size8.size1,.katex .katex-sizing.reset-size8.size1{font-size:.3472222222em}.katex .fontsize-ensurer.reset-size8.size2,.katex .katex-sizing.reset-size8.size2{font-size:.4166666667em}.katex .fontsize-ensurer.reset-size8.size3,.katex .katex-sizing.reset-size8.size3{font-size:.4861111111em}.katex .fontsize-ensurer.reset-size8.size4,.katex .katex-sizing.reset-size8.size4{font-size:.5555555556em}.katex .fontsize-ensurer.reset-size8.size5,.katex .katex-sizing.reset-size8.size5{font-size:.625em}.katex .fontsize-ensurer.reset-size8.size6,.katex .katex-sizing.reset-size8.size6{font-size:.6944444444em}.katex .fontsize-ensurer.reset-size8.size7,.katex .katex-sizing.reset-size8.size7{font-size:.8333333333em}.katex .fontsize-ensurer.reset-size8.size8,.katex .katex-sizing.reset-size8.size8{font-size:1em}.katex .fontsize-ensurer.reset-size8.size9,.katex .katex-sizing.reset-size8.size9{font-size:1.2em}.katex .fontsize-ensurer.reset-size8.size10,.katex .katex-sizing.reset-size8.size10{font-size:1.4402777778em}.katex .fontsize-ensurer.reset-size8.size11,.katex .katex-sizing.reset-size8.size11{font-size:1.7277777778em}.katex .fontsize-ensurer.reset-size9.size1,.katex .katex-sizing.reset-size9.size1{font-size:.2893518519em}.katex .fontsize-ensurer.reset-size9.size2,.katex .katex-sizing.reset-size9.size2{font-size:.3472222222em}.katex .fontsize-ensurer.reset-size9.size3,.katex .katex-sizing.reset-size9.size3{font-size:.4050925926em}.katex .fontsize-ensurer.reset-size9.size4,.katex .katex-sizing.reset-size9.size4{font-size:.462962963em}.katex .fontsize-ensurer.reset-size9.size5,.katex .katex-sizing.reset-size9.size5{font-size:.5208333333em}.katex .fontsize-ensurer.reset-size9.size6,.katex .katex-sizing.reset-size9.size6{font-size:.5787037037em}.katex .fontsize-ensurer.reset-size9.size7,.katex .katex-sizing.reset-size9.size7{font-size:.6944444444em}.katex .fontsize-ensurer.reset-size9.size8,.katex .katex-sizing.reset-size9.size8{font-size:.8333333333em}.katex .fontsize-ensurer.reset-size9.size9,.katex .katex-sizing.reset-size9.size9{font-size:1em}.katex .fontsize-ensurer.reset-size9.size10,.katex .katex-sizing.reset-size9.size10{font-size:1.2002314815em}.katex .fontsize-ensurer.reset-size9.size11,.katex .katex-sizing.reset-size9.size11{font-size:1.4398148148em}.katex .fontsize-ensurer.reset-size10.size1,.katex .katex-sizing.reset-size10.size1{font-size:.2410800386em}.katex .fontsize-ensurer.reset-size10.size2,.katex .katex-sizing.reset-size10.size2{font-size:.2892960463em}.katex .fontsize-ensurer.reset-size10.size3,.katex .katex-sizing.reset-size10.size3{font-size:.337512054em}.katex .fontsize-ensurer.reset-size10.size4,.katex .katex-sizing.reset-size10.size4{font-size:.3857280617em}.katex .fontsize-ensurer.reset-size10.size5,.katex .katex-sizing.reset-size10.size5{font-size:.4339440694em}.katex .fontsize-ensurer.reset-size10.size6,.katex .katex-sizing.reset-size10.size6{font-size:.4821600771em}.katex .fontsize-ensurer.reset-size10.size7,.katex .katex-sizing.reset-size10.size7{font-size:.5785920926em}.katex .fontsize-ensurer.reset-size10.size8,.katex .katex-sizing.reset-size10.size8{font-size:.6943105111em}.katex .fontsize-ensurer.reset-size10.size9,.katex .katex-sizing.reset-size10.size9{font-size:.8331726133em}.katex .fontsize-ensurer.reset-size10.size10,.katex .katex-sizing.reset-size10.size10{font-size:1em}.katex .fontsize-ensurer.reset-size10.size11,.katex .katex-sizing.reset-size10.size11{font-size:1.1996142719em}.katex .fontsize-ensurer.reset-size11.size1,.katex .katex-sizing.reset-size11.size1{font-size:.2009646302em}.katex .fontsize-ensurer.reset-size11.size2,.katex .katex-sizing.reset-size11.size2{font-size:.2411575563em}.katex .fontsize-ensurer.reset-size11.size3,.katex .katex-sizing.reset-size11.size3{font-size:.2813504823em}.katex .fontsize-ensurer.reset-size11.size4,.katex .katex-sizing.reset-size11.size4{font-size:.3215434084em}.katex .fontsize-ensurer.reset-size11.size5,.katex .katex-sizing.reset-size11.size5{font-size:.3617363344em}.katex .fontsize-ensurer.reset-size11.size6,.katex .katex-sizing.reset-size11.size6{font-size:.4019292605em}.katex .fontsize-ensurer.reset-size11.size7,.katex .katex-sizing.reset-size11.size7{font-size:.4823151125em}.katex .fontsize-ensurer.reset-size11.size8,.katex .katex-sizing.reset-size11.size8{font-size:.578778135em}.katex .fontsize-ensurer.reset-size11.size9,.katex .katex-sizing.reset-size11.size9{font-size:.6945337621em}.katex .fontsize-ensurer.reset-size11.size10,.katex .katex-sizing.reset-size11.size10{font-size:.8336012862em}.katex .fontsize-ensurer.reset-size11.size11,.katex .katex-sizing.reset-size11.size11{font-size:1em}.katex .delimsizing.size1{font-family:KaTeX_Size1}.katex .delimsizing.size2{font-family:KaTeX_Size2}.katex .delimsizing.size3{font-family:KaTeX_Size3}.katex .delimsizing.size4{font-family:KaTeX_Size4}.katex .delimsizing.mult .delim-size1>span{font-family:KaTeX_Size1}.katex .delimsizing.mult .delim-size4>span{font-family:KaTeX_Size4}.katex .nulldelimiter{display:inline-block;width:.12em}.katex .delimcenter,.katex .op-symbol{position:relative}.katex .op-symbol.small-op{font-family:KaTeX_Size1}.katex .op-symbol.large-op{font-family:KaTeX_Size2}.katex .katex-accent>.vlist-t,.katex .op-limits>.vlist-t{text-align:center}.katex .katex-accent .accent-body{position:relative}.katex .katex-accent .accent-body:not(.accent-full){width:0}.katex .katex-overlay{display:block}.katex .mtable .vertical-separator{display:inline-block;min-width:1px}.katex .mtable .arraycolsep{display:inline-block}.katex .mtable .col-align-c>.vlist-t{text-align:center}.katex .mtable .col-align-l>.vlist-t{text-align:left}.katex .mtable .col-align-r>.vlist-t{text-align:right}.katex .svg-align{text-align:left}.katex svg{fill:currentColor;stroke:currentColor;display:block;height:inherit;position:absolute;width:100%}.katex svg path{stroke:none}.katex svg{fill-rule:nonzero;fill-opacity:1;stroke-width:1;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1}.katex img{border-style:none;max-height:none;max-width:none;min-height:0;min-width:0}.katex .katex-stretchy{display:block;overflow:hidden;position:relative;width:100%}.katex .katex-stretchy:after,.katex .katex-stretchy:before{content:""}.katex .hide-tail{overflow:hidden;position:relative;width:100%}.katex .halfarrow-left{left:0;overflow:hidden;position:absolute;width:50.2%}.katex .halfarrow-right{overflow:hidden;position:absolute;right:0;width:50.2%}.katex .brace-left{left:0;overflow:hidden;position:absolute;width:25.1%}.katex .brace-center{left:25%;overflow:hidden;position:absolute;width:50%}.katex .brace-right{overflow:hidden;position:absolute;right:0;width:25.1%}.katex .x-arrow-pad{padding:0 .5em}.katex .cd-arrow-pad{padding:0 .55556em 0 .27778em}.katex .mover,.katex .munder,.katex .x-arrow{text-align:center}.katex .boxpad{padding:0 .3em}.katex .fbox,.katex .fcolorbox{border:.04em solid;box-sizing:border-box}.katex .cancel-pad{padding:0 .2em}.katex .cancel-lap{margin-left:-.2em;margin-right:-.2em}.katex .katex-sout{border-bottom-style:solid;border-bottom-width:.08em}.katex .angl{border-right:.049em solid;border-top:.049em solid;box-sizing:border-box;margin-right:.03889em}.katex .anglpad{padding:0 .03889em}.katex .reflectbox{display:inline-block;transform:scaleX(-1)}.katex .eqn-num:before{content:"(" counter(katexEqnNo) ")";counter-increment:katexEqnNo}.katex .mml-eqn-num:before{content:"(" counter(mmlEqnNo) ")";counter-increment:mmlEqnNo}.katex .mtr-glue{width:50%}.katex .cd-vert-arrow{display:inline-block;position:relative}.katex .cd-label-left{display:inline-block;position:absolute;right:calc(50% + .3em);text-align:left}.katex .cd-label-right{display:inline-block;left:calc(50% + .3em);position:absolute;text-align:right}.katex-display{display:block;margin:1em 0;text-align:center}.katex-display>.katex{display:block;text-align:center;white-space:nowrap}.katex-display>.katex>.katex-html{display:block;position:relative}.katex-display>.katex>.katex-html>.katex-tag{position:absolute;right:0}.katex-display.leqno>.katex>.katex-html>.katex-tag{left:0;right:auto}.katex-display.fleqn>.katex{padding-left:2em;text-align:left}body{counter-reset:katexEqnNo mmlEqnNo}
+
+
+/* ==================== 共享分章讲义样式（7 套暖纸 + 7 套字体 + 暗色兼容 + 10 色高亮 + 矢量 EViews 表） ==================== */
+:root {
+  --hb-bg: #f4f6f9;
+  --hb-page: #ffffff;
+  --hb-ink: #1f2937;
+  --hb-heading: #0f172a;
+  --hb-muted: #64748b;
+  --hb-border: #cbd5e1;
+  --hb-border-soft: #e2e8f0;
+  --hb-surface: #f8fafc;
+  --hb-accent: #1d4ed8;
+  --hb-accent-soft: #eff6ff;
+  --hb-font: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", -apple-system, BlinkMacSystemFont, sans-serif;
+  --hb-paper-pattern: none;
+}
+
+html[data-paper="ivory"] {
+  --hb-bg: #efe9dc; --hb-page: #f9f5eb; --hb-ink: #2c261f; --hb-heading: #1f1912;
+  --hb-muted: #6e6353; --hb-border: #d5cbb8; --hb-border-soft: #e6dfd0;
+  --hb-surface: #f2ece0; --hb-accent: #1e40af; --hb-accent-soft: #e8eef7;
+}
+html[data-paper="parchment"] {
+  --hb-bg: #e6d5b0; --hb-page: #f2e5c6; --hb-ink: #342618; --hb-heading: #24190d;
+  --hb-muted: #725c42; --hb-border: #ceb892; --hb-border-soft: #e0cfa9;
+  --hb-surface: #ebdcb8; --hb-accent: #92400e; --hb-accent-soft: #f7ecd4;
+}
+html[data-paper="sage"] {
+  --hb-bg: #dde9de; --hb-page: #edf5ee; --hb-ink: #1f2f24; --hb-heading: #132218;
+  --hb-muted: #526a58; --hb-border: #c2d5c4; --hb-border-soft: #d6e4d8;
+  --hb-surface: #e3eee4; --hb-accent: #0f766e; --hb-accent-soft: #dff0ec;
+}
+html[data-paper="kraft"] {
+  --hb-bg: #dcc8a8; --hb-page: #eadac0; --hb-ink: #312316; --hb-heading: #21160b;
+  --hb-muted: #6e5840; --hb-border: #c6af8b; --hb-border-soft: #d9c5a4;
+  --hb-surface: #e2cfa9; --hb-accent: #854d0e; --hb-accent-soft: #f1e3cb;
+}
+html[data-paper="grid"] {
+  --hb-bg: #eceae2; --hb-page: #fbf9f3; --hb-ink: #242933; --hb-heading: #111827;
+  --hb-muted: #64748b; --hb-border: #d4d8de; --hb-border-soft: #e3e6ea;
+  --hb-surface: #f3f1ea; --hb-accent: #1d4ed8; --hb-accent-soft: #e7eefb;
+  --hb-paper-pattern:
+    linear-gradient(to right, rgba(100,116,139,0.08) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(100,116,139,0.08) 1px, transparent 1px);
+}
+html[data-paper="lined"] {
+  --hb-bg: #efece3; --hb-page: #fcfaf3; --hb-ink: #23262e; --hb-heading: #111827;
+  --hb-muted: #64748b; --hb-border: #d8d5cc; --hb-border-soft: #e6e3da;
+  --hb-surface: #f5f2ea; --hb-accent: #be123c; --hb-accent-soft: #fcebf0;
+  --hb-paper-pattern: repeating-linear-gradient(to bottom, transparent 0px, transparent 29px, rgba(59,130,246,0.09) 29px, rgba(59,130,246,0.09) 30px);
+}
+html[data-paper="default"] {
+  --hb-bg: #f4f6f9; --hb-page: #fcfcfd; --hb-ink: #1f2937; --hb-heading: #0f172a;
+  --hb-muted: #64748b; --hb-border: #cbd5e1; --hb-border-soft: #e2e8f0;
+  --hb-surface: #f8fafc; --hb-accent: #1d4ed8; --hb-accent-soft: #eff6ff;
+}
+
+/* 暗色模式兼容 data-dark="true" 与 .dark */
+html[data-dark="true"], html.dark {
+  --hb-bg: #0f131a; --hb-page: #171c25; --hb-ink: #e2e8f0; --hb-heading: #f8fafc;
+  --hb-muted: #94a3b8; --hb-border: #334155; --hb-border-soft: #263040;
+  --hb-surface: #1e2532; --hb-accent: #60a5fa; --hb-accent-soft: #1e2f4a;
+}
+html[data-dark="true"][data-paper="ivory"], html.dark[data-paper="ivory"] { --hb-bg: #12110f; --hb-page: #191815; --hb-surface: #22201c; }
+html[data-dark="true"][data-paper="parchment"], html.dark[data-paper="parchment"] { --hb-bg: #14110d; --hb-page: #1c1813; --hb-surface: #262019; }
+html[data-dark="true"][data-paper="sage"], html.dark[data-paper="sage"] { --hb-bg: #0e1410; --hb-page: #141b17; --hb-surface: #1c2620; }
+html[data-dark="true"][data-paper="kraft"], html.dark[data-paper="kraft"] { --hb-bg: #13100c; --hb-page: #1b1713; --hb-surface: #251f19; }
+
+html[data-font="system"] { --hb-font: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; }
+html[data-font="song"] { --hb-font: "Songti SC", "SimSun", "Source Han Serif SC", "Noto Serif SC", serif; }
+html[data-font="kai"] { --hb-font: "KaiTi", "STKaiti", "Kaiti SC", "cwTeXKai", serif; }
+html[data-font="fangsong"] { --hb-font: "FangSong", "STFangsong", "FangSong_GB2312", "Noto Serif SC", serif; }
+html[data-font="yuanti"] { --hb-font: "Hiragino Sans GB", "YouYuan", "STYuanti", "Microsoft YaHei", sans-serif; }
+html[data-font="serif-mix"] { --hb-font: "Times New Roman", "Songti SC", "SimSun", "Noto Serif SC", serif; }
+html[data-font="mono-clean"] { --hb-font: "JetBrains Mono", "Cascadia Code", "Consolas", "Microsoft YaHei", monospace; }
+
+@page { size: A4 portrait; margin: 15mm 14mm; }
+* { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--hb-bg);
+  color: var(--hb-ink);
+  font-family: var(--hb-font);
+  font-size: 10.2pt;
+  line-height: 1.82;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+  scroll-behavior: smooth;
+}
+[id] { scroll-margin-top: 16px; }
+
+.sec-wrap {
+  padding: 18px 16px 36px;
+}
+.sec-shell {
+  max-width: 900px;
+  margin: 0 auto;
+  background-color: var(--hb-page);
+  background-image: var(--hb-paper-pattern);
+  background-size: 24px 24px;
+  border: 1px solid var(--hb-border-soft);
+  border-radius: 12px;
+  padding: 26px 36px 24px;
+  box-shadow: 0 6px 24px rgba(15, 23, 42, 0.05);
+}
+html[data-paper="lined"] .sec-shell { background-size: 100% 30px; }
+
+.sec-eyebrow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 12px;
+  color: var(--hb-muted);
+  border-bottom: 1px dashed var(--hb-border);
+  padding-bottom: 8px;
+  margin-bottom: 16px;
+}
+.sec-eyebrow-group { font-weight: 700; color: var(--hb-accent); letter-spacing: 0.04em; }
+.sec-eyebrow-idx { font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+.sec-body { min-width: 0; }
+
+/* 底部上一节 / 下一节 */
+.sec-nav {
+  display: flex;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 28px;
+  padding-top: 16px;
+  border-top: 1px solid var(--hb-border-soft);
+}
+.sec-nav-btn {
+  appearance: none;
+  flex: 0 1 48%;
+  min-width: 0;
+  border: 1px solid var(--hb-border);
+  background: var(--hb-surface);
+  color: var(--hb-heading);
+  border-radius: 9px;
+  padding: 9px 14px;
+  font-family: inherit;
+  font-size: 12.5px;
+  line-height: 1.4;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  text-align: left;
+  transition: border-color 0.15s, background 0.15s, color 0.15s;
+}
+.sec-nav-btn.next { text-align: right; margin-left: auto; }
+.sec-nav-btn:hover { border-color: var(--hb-accent); background: var(--hb-accent-soft); color: var(--hb-accent); }
+.sec-nav-label { font-size: 11px; color: var(--hb-muted); font-weight: 600; }
+.sec-nav-title { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* KaTeX 防拥挤留白 */
+.katex { font-size: 1.04em; padding: 0 2px; }
+.katex-display { margin: 0.45em 0; overflow-x: auto; overflow-y: hidden; padding: 3px 2px; }
+.katex-error { color: #b91c1c; background: #fee2e2; padding: 0 4px; border-radius: 3px; font-family: Consolas, monospace; }
+.formula-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 20px; align-items: center; }
+.keep-together { page-break-inside: avoid !important; break-inside: avoid !important; }
+
+/* 标题与横幅 */
+.volume-banner {
+  background: linear-gradient(90deg, #1e3a8a, #2563eb);
+  color: #ffffff;
+  font-size: 11.2pt;
+  font-weight: 700;
+  padding: 8px 14px;
+  border-radius: 6px;
+  margin: 0 0 12px 0;
+  letter-spacing: 0.3px;
+}
+h2.chapter {
+  font-size: 15pt;
+  color: #1e3a8a;
+  border-bottom: 2.2px solid #1e3a8a;
+  padding-bottom: 5px;
+  margin: 8px 0 12px 0;
+}
+html[data-dark="true"] h2.chapter, html.dark h2.chapter { color: #93c5fd; border-bottom-color: #3b82f6; }
+h3.sec {
+  font-size: 11.2pt;
+  color: var(--hb-heading);
+  background: var(--hb-surface);
+  border-left: 4px solid #2563eb;
+  padding: 5px 11px;
+  margin: 15px 0 8px 0;
+  border-radius: 0 4px 4px 0;
+}
+p { margin: 6px 0 8px 0; text-align: justify; }
+ul, ol { margin: 4px 0 9px 0; padding-left: 22px; }
+li { margin-bottom: 5px; line-height: 1.8; }
+code {
+  font-family: "Consolas", "Courier New", monospace;
+  background: var(--hb-surface);
+  color: var(--hb-heading);
+  border: 1px solid var(--hb-border-soft);
+  padding: 0 5px;
+  border-radius: 3px;
+  font-size: 0.91em;
+}
+
+/* 封面导览卡片（intro.html 用） */
+.cover-summary-card {
+  background: var(--hb-surface);
+  border: 1px solid var(--hb-border-soft);
+  border-radius: 10px;
+  padding: 14px 18px;
+  margin-bottom: 14px;
+}
+.cover-toc-title { font-size: 10.5pt; font-weight: 700; color: var(--hb-heading); border-bottom: 1px solid var(--hb-border-soft); padding-bottom: 5px; margin-bottom: 10px; text-align: center; }
+.cover-toc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 18px; font-size: 9.2pt; line-height: 1.65; }
+.legend-box { background: var(--hb-page); border: 1px solid var(--hb-border-soft); border-radius: 10px; padding: 12px 16px; font-size: 9pt; line-height: 1.75; margin-top: 10px; }
+.legend-title { font-weight: 700; color: var(--hb-heading); text-align: center; margin-bottom: 6px; }
+.legend-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 14px; }
+.pill { display: inline-block; padding: 0 7px; border-radius: 4px; font-size: 8.4pt; font-weight: 700; margin-right: 4px; }
+.pill-story { background: #dbeafe; color: #1e40af; }
+.pill-prep { background: #f3e8ff; color: #6b21a8; }
+.pill-proof { background: #d1fae5; color: #065f46; }
+.pill-example { background: #fef3c7; color: #92400e; }
+.pill-pitfall { background: #fee2e2; color: #991b1b; }
+
+/* 卷一/卷二 行内高亮与卡片 */
+.hl-y { background: #fef08a; color: #111827; padding: 0 4px; border-radius: 3px; font-weight: 600; }
+.hl-r { background: #fee2e2; color: #991b1b; padding: 0 4px; border-radius: 3px; font-weight: 600; }
+.math-box {
+  background: var(--hb-surface);
+  border: 1px solid var(--hb-border-soft);
+  border-left: 4px solid #059669;
+  border-radius: 6px;
+  padding: 10px 16px;
+  margin: 11px 0;
+  page-break-inside: avoid;
+}
+.story-box, .math-prep, .proof-box, .example-box, .pitfall-box {
+  border-radius: 6px;
+  padding: 10px 14px;
+  margin: 10px 0 12px 0;
+  font-size: 9.65pt;
+  line-height: 1.8;
+  color: #1f2937;
+  page-break-inside: avoid;
+}
+.box-title { font-weight: 700; margin-bottom: 5px; font-size: 9.9pt; }
+.story-box { background: #eff6ff; border: 1px solid #bfdbfe; border-left: 4px solid #2563eb; }
+.story-box .box-title { color: #1e40af; }
+.math-prep { background: #faf5ff; border: 1px solid #e9d5ff; border-left: 4px solid #7c3aed; }
+.math-prep .box-title { color: #6b21a8; }
+.proof-box { background: #f0fdf4; border: 1px solid #bbf7d0; border-left: 4px solid #059669; page-break-inside: auto; }
+.proof-box .box-title { color: #065f46; }
+.example-box { background: #fffbeb; border: 1px solid #fde68a; border-left: 4px solid #d97706; }
+.example-box .box-title { color: #92400e; }
+.pitfall-box { background: #fef2f2; border: 1px solid #fecaca; border-left: 4px solid #dc2626; }
+.pitfall-box .box-title { color: #991b1b; }
+
+html[data-dark="true"] .story-box, html.dark .story-box { background: #172338; border-color: #26406b; color: #e2e8f0; }
+html[data-dark="true"] .story-box .box-title, html.dark .story-box .box-title { color: #93c5fd; }
+html[data-dark="true"] .math-prep, html.dark .math-prep { background: #231b33; border-color: #46326b; color: #e2e8f0; }
+html[data-dark="true"] .math-prep .box-title, html.dark .math-prep .box-title { color: #d8b4fe; }
+html[data-dark="true"] .proof-box, html.dark .proof-box { background: #132820; border-color: #235340; color: #e2e8f0; }
+html[data-dark="true"] .proof-box .box-title, html.dark .proof-box .box-title { color: #6ee7b7; }
+html[data-dark="true"] .example-box, html.dark .example-box { background: #2a2212; border-color: #5c461a; color: #e2e8f0; }
+html[data-dark="true"] .example-box .box-title, html.dark .example-box .box-title { color: #fcd34d; }
+html[data-dark="true"] .pitfall-box, html.dark .pitfall-box { background: #2c1719; border-color: #63272c; color: #e2e8f0; }
+html[data-dark="true"] .pitfall-box .box-title, html.dark .pitfall-box .box-title { color: #fca5a5; }
+html[data-dark="true"] .katex, html.dark .katex { color: inherit; }
+
+table.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 10px 0 13px 0;
+  font-size: 9.15pt;
+  line-height: 1.65;
+  display: table;
+  overflow-x: auto;
+  page-break-inside: avoid;
+}
+table.data-table th, table.data-table td { border: 1px solid var(--hb-border); padding: 6px 8px; text-align: left; vertical-align: top; }
+table.data-table th { background: var(--hb-surface); color: var(--hb-heading); font-weight: 700; }
+
+.img-wrap { text-align: center; margin: 12px 0 14px 0; page-break-inside: avoid; }
+.img-wrap img { max-width: 82%; height: auto; border: 1px solid var(--hb-border); border-radius: 6px; box-shadow: 0 2px 10px rgba(15, 23, 42, 0.08); }
+.img-caption { font-size: 8.9pt; color: var(--hb-muted); margin-top: 5px; }
+
+/* 卷三 & 证券投资学精髓样式（10 色高亮 + 纯矢量 EViews 表格） */
+.vol3-scope { line-height: 1.78; font-size: 9.9pt; }
+.vol3-scope h1 {
+  font-size: 14.5pt;
+  font-weight: 700;
+  color: #1e3a8a;
+  border-bottom: 1.8pt solid #1d4ed8;
+  padding-bottom: 4px;
+  margin: 22px 0 10px 0;
+  page-break-before: auto;
+  page-break-after: avoid;
+}
+.vol3-scope > h1:first-child, .vol3-scope > h2:first-child { margin-top: 4px; }
+html[data-dark="true"] .vol3-scope h1, html.dark .vol3-scope h1 { color: #93c5fd; border-bottom-color: #3b82f6; }
+.vol3-scope h2 { font-size: 11.8pt; font-weight: 700; color: var(--hb-heading); margin: 14px 0 6px 0; }
+.vol3-scope h3 { font-size: 10.6pt; font-weight: 700; color: var(--hb-heading); margin: 10px 0 4px 0; }
+.vol3-scope table:not(.eviews-table) {
+  width: auto;
+  min-width: 60%;
+  max-width: 100%;
+  border-collapse: collapse;
+  margin: 8pt auto;
+  font-size: 9.2pt;
+  page-break-inside: avoid;
+}
+.vol3-scope table:not(.eviews-table) th, .vol3-scope table:not(.eviews-table) td {
+  border: 0.6pt solid #9ca3af;
+  padding: 4pt 6pt;
+  text-align: left;
+  vertical-align: top;
+}
+.vol3-scope table:not(.eviews-table) th { background-color: var(--hb-surface); font-weight: 700; }
+
+/* 5 种背景高亮 */
+.hl-bg-yellow { background-color: #fef08a; color: #000000; padding: 0 2pt; border-radius: 2pt; font-weight: 600; }
+.hl-bg-blue { background-color: #dbeafe; color: #1e3a8a; padding: 0 2pt; border-radius: 2pt; font-weight: 600; }
+.hl-bg-red { background-color: #fee2e2; color: #991b1b; padding: 0 2pt; border-radius: 2pt; font-weight: 700; }
+.hl-bg-green { background-color: #dcfce7; color: #14532d; padding: 0 2pt; border-radius: 2pt; font-weight: 600; }
+.hl-bg-purple { background-color: #f3e8ff; color: #581c87; padding: 0 2.5pt; border-radius: 2pt; font-weight: 700; }
+
+/* 5 种纯字体颜色 */
+.hl-fg-blue { color: #1d4ed8; font-weight: 600; }
+.hl-fg-green { color: #047857; font-weight: 600; }
+.hl-fg-orange { color: #c2410c; }
+.hl-fg-magenta { color: #be185d; font-weight: 600; }
+.hl-fg-teal { color: #0f766e; }
+
+html[data-dark="true"] .hl-fg-blue, html.dark .hl-fg-blue { color: #60a5fa; }
+html[data-dark="true"] .hl-fg-green, html.dark .hl-fg-green { color: #34d399; }
+html[data-dark="true"] .hl-fg-orange, html.dark .hl-fg-orange { color: #fb923c; }
+html[data-dark="true"] .hl-fg-magenta, html.dark .hl-fg-magenta { color: #f472b6; }
+html[data-dark="true"] .hl-fg-teal, html.dark .hl-fg-teal { color: #2dd4bf; }
+
+.formula-card {
+  background-color: #dcfce7;
+  color: #0f172a;
+  border-left: 3pt solid #15803d;
+  padding: 5pt 10pt;
+  margin: 6pt 0;
+  border-radius: 0 4pt 4pt 0;
+  text-align: left;
+  overflow-x: auto;
+}
+.formula-card .katex { color: #0f172a; }
+html[data-dark="true"] .formula-card, html.dark .formula-card { background-color: #143222; color: #e2e8f0; border-left-color: #22c55e; }
+html[data-dark="true"] .formula-card .katex, html.dark .formula-card .katex { color: #e2e8f0; }
+
+.ans-block {
+  background-color: #f3e8ff;
+  color: #581c87;
+  border-left: 3pt solid #7c3aed;
+  padding: 5pt 10pt;
+  margin: 5pt 0;
+  border-radius: 0 4pt 4pt 0;
+}
+html[data-dark="true"] .ans-block, html.dark .ans-block { background-color: #2a1d3d; color: #e9d5ff; }
+
+.para-indent { text-indent: 2em; }
+.indent-1 { padding-left: 2em; text-indent: 0; }
+.indent-2 { padding-left: 3.6em; text-indent: 0; }
+.center-title { text-align: center !important; font-weight: 700; margin: 10pt 0 8pt 0; }
+.table-caption { text-align: center !important; font-weight: 700; font-size: 9.6pt; margin: 8pt 0 3pt 0; }
+.formula-center { text-align: center !important; margin: 8pt auto !important; line-height: 1.9; overflow-x: auto; }
+.exam-q { margin-top: 8pt; margin-bottom: 3pt; }
+.mcq-options-lines { padding-left: 2em; margin: 3pt 0 8pt 0; }
+.mcq-opt-line { display: block; line-height: 1.65; margin-bottom: 2.5pt; padding-right: 10px; }
+
+.eviews-wrap {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  margin: 10pt auto 12pt auto;
+  padding: 6pt 4pt;
+  font-family: "Times New Roman", "SimSun", serif;
+  font-size: 9.3pt;
+  line-height: 1.45;
+  color: var(--hb-ink);
+  page-break-inside: avoid;
+}
+.eviews-table { width: fit-content; min-width: 72%; max-width: 100%; margin: 0 auto; border-collapse: collapse; font-size: 9.2pt; }
+.eviews-table th, .eviews-table td { border: none !important; background: transparent !important; padding: 2pt 6pt; vertical-align: middle; color: inherit; }
+.eviews-meta-th { border: none !important; background: transparent !important; padding: 0 6pt 5pt 6pt !important; text-align: left !important; font-family: "Times New Roman", serif !important; font-weight: normal !important; font-size: 9pt !important; line-height: 1.4 !important; }
+.eviews-coef-head th { border-top: 0.9pt solid currentColor !important; border-bottom: 0.9pt solid currentColor !important; font-weight: normal; font-family: "Times New Roman", serif; text-align: right; }
+.eviews-coef-head th:first-child { text-align: left; }
+.eviews-coef-row td { text-align: right; font-variant-numeric: tabular-nums; }
+.eviews-coef-row td:first-child { text-align: left; }
+.eviews-divider-top td, .eviews-divider-top th { border-top: 2.2pt double currentColor !important; padding-top: 4pt; }
+.eviews-divider-bot td { border-bottom: 2.2pt double currentColor !important; padding-bottom: 4pt; }
+.eviews-stat-row td:nth-child(1), .eviews-stat-row td:nth-child(3) { text-align: left; }
+.eviews-stat-row td:nth-child(2), .eviews-stat-row td:nth-child(4) { text-align: right; font-variant-numeric: tabular-nums; padding-right: 12pt; }
+.eviews-stat-row td:nth-child(4) { padding-right: 6pt; }
+
+.answer-space { width: 100%; margin: 3pt 0 8pt 0; border-bottom: 0.6pt dashed var(--hb-border); page-break-inside: avoid; }
+.ans-tf-fix { height: 20px; }
+.ans-short { height: 32px; }
+.ans-calc { height: 46px; }
+.ans-essay { height: 60px; }
+
+/* 卷三试卷内部紧凑分隔 */
+.paper-divider { margin: 28px 0 18px; border-top: 2px dashed var(--hb-border); padding-top: 12px; }
+
+/* 手机端响应式 */
+@media (max-width: 720px) {
+  .sec-wrap { padding: 8px 6px 28px; }
+  .sec-shell { padding: 16px 14px 18px; border-radius: 8px; }
+  .formula-grid-2, .cover-toc-grid, .legend-grid { grid-template-columns: 1fr !important; }
+  .sec-nav { flex-direction: column; }
+  .sec-nav-btn { flex: 1 1 auto; }
+  .sec-nav-btn.next { text-align: left; margin-left: 0; }
+  .img-wrap img { max-width: 100%; }
+}
+
+/* 打印模式 */
+@media print {
+  html, body, html[data-paper], html[data-dark="true"], html.dark {
+    background: #ffffff !important;
+    color: #111827 !important;
+    --hb-bg: #ffffff; --hb-page: #ffffff; --hb-ink: #111827; --hb-heading: #0f172a;
+    --hb-muted: #475569; --hb-border: #cbd5e1; --hb-border-soft: #e2e8f0;
+    --hb-surface: #f8fafc; --hb-accent: #1d4ed8; --hb-accent-soft: #eff6ff;
+    --hb-paper-pattern: none;
+  }
+  .sec-wrap { padding: 0; }
+  .sec-shell { padding: 0; max-width: none; border: none; border-radius: 0; box-shadow: none; background: #ffffff !important; }
+  .sec-nav { display: none !important; }
+  .katex-display, .formula-center, .eviews-wrap, .formula-card { overflow: visible !important; }
+}

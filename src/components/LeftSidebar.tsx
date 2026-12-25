@@ -1,6 +1,7 @@
 import React from 'react';
 import {
   BookOpen,
+  BookOpenText,
   Edit3,
   Award,
   Layers,
@@ -10,8 +11,9 @@ import {
   Clock,
 } from 'lucide-react';
 import { ChapterMeta } from '../data/types';
+import { HANDBOOK_SECTIONS } from '../data/handbookSections';
 
-export type AppMode = 'recitation' | 'homework' | 'practice' | 'mock-exam';
+export type AppMode = 'recitation' | 'homework' | 'practice' | 'mock-exam' | 'handbook';
 
 export interface LeftSidebarPracticeProgress {
   tabLabel: string;
@@ -38,6 +40,8 @@ interface LeftSidebarProps {
   onToggleCollapse?: () => void;
   onQuickFilter?: (target: 'pending' | 'done') => void;
   activeQuickFilter?: 'pending' | 'done' | null;
+  handbookSectionId?: string;
+  onSelectHandbookSection?: (sectionId: string) => void;
 }
 
 function matchesChapterItem(
@@ -69,6 +73,8 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({
   onToggleCollapse,
   onQuickFilter,
   activeQuickFilter = null,
+  handbookSectionId = 'overview',
+  onSelectHandbookSection,
 }) => {
   const modes = [
     {
@@ -94,6 +100,12 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({
       name: '期末模考',
       icon: Award,
       color: 'text-amber-600 dark:text-amber-400',
+    },
+    {
+      id: 'handbook' as AppMode,
+      name: '全本讲义',
+      icon: BookOpenText,
+      color: 'text-teal-600 dark:text-teal-400',
     },
   ];
 
@@ -206,8 +218,8 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({
           })}
         </div>
 
-        {/* Interactive Progress Filter Pills (hidden in mock-exam mode) */}
-        {currentMode !== 'mock-exam' && (
+        {/* Interactive Progress Filter Pills (hidden in mock-exam and handbook modes) */}
+        {currentMode !== 'mock-exam' && currentMode !== 'handbook' && (
           <>
             <div className="w-6 h-px bg-[var(--paper-border)] my-0.5" />
             <div className="flex flex-col items-center gap-2">
@@ -306,7 +318,47 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({
         </div>
       </div>
 
-      {/* Chapters Tree (Book TOC Rows) */}
+      {/* Chapters Tree (Book TOC Rows) or Handbook Sections */}
+      {currentMode === 'handbook' ? (
+        <div className="flex flex-col gap-2 flex-1 min-h-0">
+          <div className="flex items-center justify-between px-1">
+            <span className="text-[11px] font-semibold text-stone-600 dark:text-stone-400">
+              讲义目录 · {HANDBOOK_SECTIONS.length} 节
+            </span>
+          </div>
+          <div className="flex flex-col overflow-y-auto overscroll-contain pr-0.5">
+            {HANDBOOK_SECTIONS.map((sec) => {
+              const isSelected = handbookSectionId === sec.id;
+              return (
+                <button
+                  key={sec.id}
+                  type="button"
+                  onClick={() => {
+                    onSelectHandbookSection?.(sec.id);
+                    if (onCloseMobile) onCloseMobile();
+                  }}
+                  className={`text-left px-2.5 py-2 border-b border-dashed border-stone-300/70 dark:border-stone-800/90 border-l-2 transition-colors flex items-center gap-2 text-xs cursor-pointer ${
+                    isSelected
+                      ? 'border-l-teal-600 dark:border-l-teal-400 bg-teal-500/10 font-bold text-teal-900 dark:text-teal-100'
+                      : 'border-l-transparent text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-200 hover:bg-stone-200/40 dark:hover:bg-stone-800/40'
+                  }`}
+                >
+                  <span
+                    className={`font-mono text-[10px] font-bold px-1.5 py-0.5 rounded shrink-0 leading-none ${
+                      isSelected
+                        ? 'bg-teal-600/15 text-teal-700 dark:text-teal-300'
+                        : 'bg-stone-200/70 dark:bg-stone-800 text-stone-500 dark:text-stone-400'
+                    }`}
+                  >
+                    {sec.badge}
+                  </span>
+                  <span className="truncate">{sec.shortLabel}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      ) : (
       <div className="flex flex-col gap-2 flex-1 min-h-0">
         <div className="flex items-center justify-between px-1">
           <span className="text-[11px] font-semibold text-stone-600 dark:text-stone-400">
@@ -386,6 +438,7 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({
           })}
         </div>
       </div>
+      )}
     </aside>
   );
 };

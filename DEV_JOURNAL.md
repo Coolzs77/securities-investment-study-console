@@ -558,3 +558,81 @@ sequenceDiagram
 - `node verify_suite.mjs` → `Summary: 45 passed, 0 failed.`
 - 真实 `dweet.cc` 端到端往返测试（账号 `si_verify_roundtrip_1798183192915`）→ `BACKUP: {"ok":true}`、`PULL ok/found: true true`、`DWEET LIVE SYNC ROUNDTRIP PASSED`。
 - `npx tsc --noEmit && npm run build` → 0 报错，`vite build` 14.55s 完成打包（`dist/assets/index-S4NYLdoU.js` 632.33 kB、`SyncModal-Dn2G1FZV.js` 13.65 kB、`PracticeCanvas-qyMXNUz-.js` 37.15 kB）。
+
+
+---
+
+## 第 7 轮 [2026-12-25 19:42]：新增第 5 主模式「全本讲义」（10 个独立分章 HTML + 单层无横滚工具栏）
+
+### 1. 本轮需求与目标 (User Intent & Goal)
+- 将计量经济学控制台验证通过的分章独立展示版「全本讲义」同步升级到《证券投资学》备考控制台（`e:\workspace\securities-investment-study-console`），避免整本单页与双层重复工具栏问题。
+- 接入 `sec_final.html` 拆分出的 10 个独立章节 HTML（`overview`、`ch1`–`ch4`、`ch7`–`ch9`、`terms`、`exam`）及整本备用版 `index.html`，预渲染 KaTeX 公式（跳过货币 `$`），支持 7 套纸张主题实时同步、零原生 `<select>` 与双端零横向溢出，并在各刷题卡片底部安全栏增加唯一「直达讲义」按钮。
+
+### 2. 核心技术实现与代码改动 (Implementation & Changes)
+- **静态讲义资产**（`public/handbook/`）：共享 `handbook-section.css`（41.7 KB）、20 个 KaTeX `.woff2` 字体、整本 `index.html`（112.7 KB）与 10 个分章 `sections/*.html`（合计 22 个 KaTeX 行内公式，0 报错、0 货币误判、0 残留定界符）。
+- **前端第 5 主模式**：
+  - 新增 [src/vite-env.d.ts](file:///e:/workspace/securities-investment-study-console/src/vite-env.d.ts) 与 [src/data/handbookSections.ts](file:///e:/workspace/securities-investment-study-console/src/data/handbookSections.ts)（10 节元数据、分组与控制台 1–8 章到讲义 sectionId 映射：`1→ch1, 2→ch3, 3→ch9, 4→ch8, 5→ch7, 6→ch7, 7→ch4, 8→ch4`）。
+  - 新增 [src/components/HandbookCanvas.tsx](file:///e:/workspace/securities-investment-study-console/src/components/HandbookCanvas.tsx)：默认加载 `${base}handbook/sections/${sectionId}.html`（`import.meta.env?.BASE_URL || '/'` SSR 安全），单层工具栏含左侧自定义分组下拉（`role="listbox"`，零原生 `<select>`）+ 上/下一节与右侧 `整本`/`沉浸(F)`/`打印`/`新窗口打开`；双向 `HANDBOOK_THEME_SYNC` / `HANDBOOK_SCROLL_TO` / `HANDBOOK_NAV` / `HANDBOOK_SECTION_READY` + 暗黑模式 `MutationObserver`。
+  - 更新 [src/components/LeftSidebar.tsx](file:///e:/workspace/securities-investment-study-console/src/components/LeftSidebar.tsx)、[src/App.tsx](file:///e:/workspace/securities-investment-study-console/src/App.tsx)（懒加载 `HandbookCanvas` 独立分包 11.35 kB，讲义模式隐藏 `RightSidebar`）以及 `RecitationCanvas.tsx` / `HomeworkCanvas.tsx` / `PracticeCanvas.tsx`（仅卡片底部安全栏新增唯一「直达讲义」按钮）。
+- **QA 测试补齐**：在 [tests/verifyPracticeUI.tsx](file:///e:/workspace/securities-investment-study-console/tests/verifyPracticeUI.tsx) 与 [verify_suite.mjs](file:///e:/workspace/securities-investment-study-console/verify_suite.mjs) 新增 10 个分章 HTML、`handbook-section.css`、SSR `BASE_URL` 守卫、零原生 `<select>` 及 `HANDBOOK_THEME_SYNC`/`HANDBOOK_NAV` 契约断言。
+
+### 3. 遇到问题、根因分析与解决方案 (Issues, RCA & Fixes)
+- **问题现象**：初版自动化脚本拉起 `sec_r2_qa.mjs` 时，`Start-Process` 后台预览进程未保活导致 `ERR_CONNECTION_REFUSED`，且 PowerShell `-Replace` 写入脚本出现 UTF-8 编码乱码。
+- **根本原因 (RCA)**：Windows PowerShell 5.1 管道中直接用 `Start-Process cmd /c npx ...` 会随子 Shell 结束退出；脚本替换字符串未统一 UTF-8 读写。
+- **具体解法**：改用独立 Python 生成脚本（显式 `encoding='utf-8'`）并以 `IsDaemon: true` 守护方式启动 `npx vite preview --host 127.0.0.1 --port 4175 --strictPort`，复测一次通过（`10 PASSED, 0 FAILED`）。
+
+### 4. 架构与机制演进图 (Architectural Evolution Diagram)
+
+```mermaid
+flowchart LR
+    Src["sec_final.html<br/>(110 KB, 10 色高亮)"] --> Split["KaTeX 静态预渲染<br/>(22 行内公式, 0 货币误判)"]
+    Split --> CSS["handbook-section.css<br/>+ 20 个 .woff2"]
+    Split --> Sec["10 个分章 sections/*.html<br/>(overview/ch1-4/ch7-9/terms/exam)"]
+    Split --> Full["整本 index.html<br/>(112.7 KB 备用)"]
+    Sec & Full -->|按需 iframe 加载| HC["HandbookCanvas.tsx<br/>(11.35 kB 独立分包)"]
+```
+
+**图 1 解析（讲义资产拆分与按需加载链路）**：
+- **核心流向**：原始讲义经 KaTeX 预渲染后拆分为 10 个轻量分章 HTML（5–29 KB）与共享样式表，整本版保留供 `整本` 模式切换或整本打印。
+- **工程收益**：按章浏览首屏仅加载数 KB 静态 HTML，避免重复目录/搜索栏，主包无多余讲义体积负担。
+
+```mermaid
+sequenceDiagram
+    participant C as 控制台刷题卡片 (1-8章)
+    participant A as App.tsx
+    participant H as HandbookCanvas
+    participant I as iframe (sections/*.html)
+    C->>A: 点击底部「直达讲义」(chapterId)
+    A->>H: mapConsoleChapterToHandbookSection (如 2→ch3)
+    H->>I: 加载 sections/ch3.html
+    I-->>H: HANDBOOK_SECTION_READY
+    H->>I: HANDBOOK_THEME_SYNC (paperTheme, fontTheme, isDark)
+    I-->>H: 用户点击页底「下一节」→ HANDBOOK_NAV (ch4)
+    H->>I: 切换到 sections/ch4.html 并同步主题
+```
+
+**图 2 解析（控制台章节映射与 iframe 双向通信时序）**：
+- **核心流向**：刷题区 1–8 章编号与原复习讲义章节号（1–4、7–9）存在差异，统一由 `mapConsoleChapterToHandbookSection` 映射；每次分章加载完成或切换纸张主题时重发 `HANDBOOK_THEME_SYNC`，页底导航按钮反向发送 `HANDBOOK_NAV` 保持外层序号一致。
+
+```mermaid
+flowchart TD
+    Top["单层工具栏 (h 紧凑, 零横滚)"] --> L["左侧: 分组下拉 (role=listbox)<br/>+ 上一节 / 下一节 (N / 10)"]
+    Top --> R["右侧: 整本 / 沉浸(F) / 打印 / 新窗口"]
+    L & R --> D["桌面 1440×900: barOverflow=false, scrollW=1440"]
+    L & R --> M["手机 375×812: 紧凑图标, scrollW=375"]
+```
+
+**图 3 解析（双端单层工具栏响应式约束）**：
+- **核心流向**：桌面端与手机端共用同一套单行工具栏，窄屏自动隐藏按钮文字保留图标，彻底消除横向滚动条与文字截断。
+
+### 5. 优化改进与体验打磨 (Improvements & Enhancements)
+- `HandbookCanvas` 独立分包 `11.35 kB`（gzip `3.76 kB`），桌面/移动零横向溢出、零原生 `<select>`、底部「直达讲义」彻底避开右上角印章区域。
+
+### 6. 验证结果与可复现方法 (Verification & Reproduction)
+- `npx tsc --noEmit`：EXIT `0`
+- `npx tsx tests/verifyData.ts`：PASS（8 章 / 67 速记 / 14 案例 / 50 单选 / 40 判断 / 20 简答 / 12 计算 / 8 综合 / 100 分模考）
+- `npx tsx tests/verifyHomeworkHierarchy.ts`：PASS（14/14）
+- `npx tsx tests/verifyPracticeUI.tsx`：PASS（含 `HandbookCanvas sectioned SSR verified`）
+- `node verify_suite.mjs`：**`58 passed, 0 failed.`**
+- `npm run build`：EXIT `0`（`dist/handbook/sections/` 10 个 HTML、`dist/handbook/fonts/` 20 个 `.woff2`）
+- 真机 Chrome（`vite preview --port 4175`，`scratch/sec_r2_qa.mjs`）：**`10 PASSED, 0 FAILED`**（默认 `sections/overview.html`、下拉无 `<select>`、`ch3.html` 9 个 KaTeX、`ch4.html` 1 个 KaTeX、主题 `ivory`→`parchment` 实时同步、`整本` 切 `index.html#ch4`、手机 `375×812` `scrollW=375`、0 控制台错误）。
