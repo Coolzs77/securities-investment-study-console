@@ -1,0 +1,1217 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>《证券投资学》第 7–8 章 K 线理论与技术分析全 SVG 图解</title>
+  <style>
+:root {
+  --background: #f8f6f0;
+  --card: #ffffff;
+  --card-border: #dfd8cb;
+  --border: #d4cbb9;
+  --foreground: #1c1917;
+  --muted-foreground: #57534e;
+  --primary: #0369a1;
+  --primary-foreground: #ffffff;
+}
+*, *::before, *::after { box-sizing: border-box; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif; background: var(--background); color: var(--foreground); margin: 0; line-height: 1.5; }
+.max-w-6xl { max-width: 1152px; }
+.mx-auto { margin-left: auto; margin-right: auto; }
+.px-4 { padding-left: 16px; padding-right: 16px; }
+.py-6 { padding-top: 24px; padding-bottom: 24px; }
+.p-4 { padding: 16px; }
+.pb-4 { padding-bottom: 16px; }
+.pt-4 { padding-top: 16px; }
+.pl-3 { padding-left: 12px; }
+.py-2\.5 { padding-top: 10px; padding-bottom: 10px; }
+.px-2 { padding-left: 8px; padding-right: 8px; }
+.px-2\.5 { padding-left: 10px; padding-right: 10px; }
+.px-3 { padding-left: 12px; padding-right: 12px; }
+.py-0\.5 { padding-top: 2px; padding-bottom: 2px; }
+.py-1 { padding-top: 4px; padding-bottom: 4px; }
+.py-1\.5 { padding-top: 6px; padding-bottom: 6px; }
+.mt-1 { margin-top: 4px; }
+.space-y-2 > * + * { margin-top: 8px; }
+.space-y-3 > * + * { margin-top: 12px; }
+.space-y-5 > * + * { margin-top: 20px; }
+.space-y-6 > * + * { margin-top: 24px; }
+.flex { display: flex; }
+.inline-flex { display: inline-flex; }
+.inline-block { display: inline-block; }
+.flex-col { flex-direction: column; }
+.flex-wrap { flex-wrap: wrap; }
+.items-center { align-items: center; }
+.justify-between { justify-content: space-between; }
+.gap-1\.5 { gap: 6px; }
+.gap-2 { gap: 8px; }
+.gap-3 { gap: 12px; }
+.gap-4 { gap: 16px; }
+.grid { display: grid; }
+.grid-cols-1 { grid-template-columns: repeat(1, minmax(0, 1fr)); }
+.rounded-sm { border-radius: 3px; }
+.rounded-lg { border-radius: 8px; }
+.rounded-xl { border-radius: 12px; }
+.rounded-full { border-radius: 9999px; }
+.border { border: 1px solid var(--card-border); }
+.border-b { border-bottom: 1px solid var(--card-border); }
+.border-t { border-top: 1px solid var(--card-border); }
+.border-l-4 { border-left: 4px solid var(--primary); }
+.bg-\[var\(--card\)\] { background: var(--card); }
+.bg-\[var\(--background\)\], .bg-\[var\(--background\)\]\/95 { background: rgba(248, 246, 240, 0.96); }
+.border-\[var\(--card-border\)\] { border-color: var(--card-border); }
+.text-\[var\(--muted-foreground\)\] { color: var(--muted-foreground); }
+.text-xs { font-size: 12px; }
+.text-sm { font-size: 14px; }
+.text-lg { font-size: 18px; }
+.text-xl { font-size: 20px; }
+.font-medium { font-weight: 500; }
+.font-semibold { font-weight: 600; }
+.font-bold { font-weight: 700; }
+.font-mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+.leading-relaxed { line-height: 1.625; }
+.tracking-tight { letter-spacing: -0.02em; }
+.w-2\.5 { width: 10px; }
+.h-2\.5 { height: 10px; }
+.min-w-0 { min-width: 0; }
+.min-w-\[580px\] { min-width: 580px; }
+.min-w-\[600px\] { min-width: 600px; }
+.min-w-\[620px\] { min-width: 620px; }
+.min-w-\[640px\] { min-width: 640px; }
+.overflow-x-auto { overflow-x: auto; }
+.whitespace-nowrap { white-space: nowrap; }
+.cursor-pointer { cursor: pointer; }
+.sticky { position: sticky; }
+.top-0 { top: 0; }
+.z-20 { z-index: 20; }
+.backdrop-blur { backdrop-filter: blur(8px); }
+.tab-btn { background: var(--card); color: var(--foreground); border: 1px solid var(--card-border); }
+@media (min-width: 640px) {
+  .sm\:px-6 { padding-left: 24px; padding-right: 24px; }
+  .sm\:p-5 { padding: 20px; }
+  .sm\:text-sm { font-size: 14px; }
+  .sm\:text-2xl { font-size: 24px; }
+  .sm\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 1024px) {
+  .lg\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .lg\:grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media print {
+  nav { display: none !important; }
+  body { background: #fff; }
+  .rounded-xl { break-inside: avoid; }
+  .module-sec { display: block !important; }
+}
+</style>
+  <style>
+    html { scroll-behavior: smooth; }
+    .svg-box svg { display: block; width: 100%; height: auto; }
+    .tab-btn[aria-pressed="true"] {
+      background: var(--primary);
+      color: var(--primary-foreground);
+      border-color: var(--primary);
+    }
+    .svg-label { fill: currentColor; font-size: 12px; }
+    .svg-label-bold { fill: currentColor; font-size: 12px; font-weight: 700; }
+    .svg-title { fill: currentColor; font-size: 13px; font-weight: 700; }
+    .svg-muted { fill: var(--muted-foreground); font-size: 12px; }
+    .svg-grid { stroke: var(--border); stroke-width: 1; stroke-dasharray: 4 4; }
+    .svg-axis { stroke: var(--muted-foreground); stroke-width: 1.2; }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 py-6 space-y-6 min-w-0">
+
+    <!-- Header -->
+    <header class="pb-4 border-b border-[var(--card-border)] space-y-2">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h1 class="text-xl sm:text-2xl font-bold tracking-tight">《证券投资学》第 7–8 章 K 线理论与技术分析全 SVG 图解</h1>
+        <div class="flex flex-wrap items-center gap-3 text-xs">
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-[var(--card-border)] bg-[var(--card)]">
+            <span class="inline-block w-2.5 h-2.5 rounded-sm" style="background:#dc2626"></span>
+            阳线（红涨 · 收盘 &gt; 开盘）
+          </span>
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-[var(--card-border)] bg-[var(--card)]">
+            <span class="inline-block w-2.5 h-2.5 rounded-sm" style="background:#16a34a"></span>
+            阴线（绿跌 · 收盘 &lt; 开盘）
+          </span>
+        </div>
+      </div>
+      <p class="text-xs sm:text-sm text-[var(--muted-foreground)] leading-relaxed">
+        依据课程第 7 章课件《7.证券投资技术分析理论.pdf》（39 页）、第 8 章课件《8.证券投资技术分析.pdf》（55 页）及《复习课程讲义》P12–P14 绘制。注：原课件引用经典教材以白色实体表示阳线、黑色实体表示阴线，本图解统一采用 A 股通行的红涨绿跌配色，形态含义完全一致。
+      </p>
+    </header>
+
+    <!-- Sticky Section Switcher -->
+    <nav aria-label="图解模块筛选" class="sticky top-0 z-20 -mx-4 sm:-mx-6 px-4 sm:px-6 py-2.5 bg-[var(--background)]/95 backdrop-blur border-b border-[var(--card-border)]">
+      <div class="flex items-center gap-2 overflow-x-auto whitespace-nowrap pb-0.5 text-xs">
+        <button type="button" class="tab-btn px-3 py-1.5 rounded-lg border border-[var(--card-border)] bg-[var(--card)] font-medium cursor-pointer transition" data-filter="all" aria-pressed="true">全部展示 (5 大模块)</button>
+        <button type="button" class="tab-btn px-3 py-1.5 rounded-lg border border-[var(--card-border)] bg-[var(--card)] font-medium cursor-pointer transition" data-filter="sec1" aria-pressed="false">1. 单根 K 线 (9 种)</button>
+        <button type="button" class="tab-btn px-3 py-1.5 rounded-lg border border-[var(--card-border)] bg-[var(--card)] font-medium cursor-pointer transition" data-filter="sec2" aria-pressed="false">2. 五区域与 K 线组合</button>
+        <button type="button" class="tab-btn px-3 py-1.5 rounded-lg border border-[var(--card-border)] bg-[var(--card)] font-medium cursor-pointer transition" data-filter="sec3" aria-pressed="false">3. 支撑压力·趋势·道氏</button>
+        <button type="button" class="tab-btn px-3 py-1.5 rounded-lg border border-[var(--card-border)] bg-[var(--card)] font-medium cursor-pointer transition" data-filter="sec4" aria-pressed="false">4. 四大技术指标</button>
+        <button type="button" class="tab-btn px-3 py-1.5 rounded-lg border border-[var(--card-border)] bg-[var(--card)] font-medium cursor-pointer transition" data-filter="sec5" aria-pressed="false">5. 反转与整理形态</button>
+      </div>
+    </nav>
+
+    <!-- ===================== SECTION 1: 单根 K 线解剖与全部 9 种形态 ===================== -->
+    <section id="sec1" class="module-sec space-y-5">
+      <div class="border-l-4 pl-3" style="border-color: var(--primary)">
+        <h2 class="text-lg font-bold">一、第 7 章 · 单根 K 线解剖与全部 9 种形态（Ch7 P13–P19 · 讲义 P12–P13）</h2>
+        <p class="text-xs text-[var(--muted-foreground)] mt-1">
+          三大假设：① 市场行为包容一切（基石）；② 价格以趋势方式演变（核心）；③ 历史会重演。单根 K 线记录周期内 4 个价格：开盘价、收盘价、最高价、最低价。
+        </p>
+      </div>
+
+      <!-- Anatomy SVG -->
+      <div class="rounded-xl border border-[var(--card-border)] bg-[var(--card)] p-4 sm:p-5 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="text-sm font-bold">图 1-1：标准阳线与标准阴线结构解剖</h3>
+          <span class="text-xs text-[var(--muted-foreground)]">上影线代表卖方压力；下影线代表买方支撑；实体越长，单边力量越强</span>
+        </div>
+        <div class="svg-box overflow-x-auto">
+          <svg viewBox="0 0 820 260" class="min-w-[600px]">
+            <!-- Background guides -->
+            <line x1="20" y1="36" x2="800" y2="36" class="svg-grid" />
+            <line x1="20" y1="224" x2="800" y2="224" class="svg-grid" />
+            <line x1="410" y1="20" x2="410" y2="245" class="svg-grid" />
+
+            <!-- BULLISH (Yang) -->
+            <text x="205" y="24" text-anchor="middle" class="svg-title" style="fill:#dc2626">阳线（收盘价 &gt; 开盘价 · 涨）</text>
+            <line x1="205" y1="36" x2="205" y2="224" stroke="#dc2626" stroke-width="3" />
+            <rect x="177" y="84" width="56" height="92" rx="3" fill="#dc2626" />
+            <!-- Left annotations -->
+            <line x1="120" y1="36" x2="198" y2="36" class="svg-axis" />
+            <text x="114" y="40" text-anchor="end" class="svg-label-bold">最高价</text>
+            <line x1="120" y1="60" x2="198" y2="60" class="svg-axis" stroke-dasharray="3 3" />
+            <text x="114" y="64" text-anchor="end" class="svg-label">上影线（卖压）</text>
+            <line x1="120" y1="130" x2="173" y2="130" class="svg-axis" />
+            <text x="114" y="134" text-anchor="end" class="svg-label-bold">阳线实体</text>
+            <line x1="120" y1="200" x2="198" y2="200" class="svg-axis" stroke-dasharray="3 3" />
+            <text x="114" y="204" text-anchor="end" class="svg-label">下影线（支撑）</text>
+            <line x1="120" y1="224" x2="198" y2="224" class="svg-axis" />
+            <text x="114" y="228" text-anchor="end" class="svg-label-bold">最低价</text>
+            <!-- Right price labels -->
+            <line x1="238" y1="84" x2="278" y2="84" stroke="#dc2626" stroke-width="1.5" />
+            <text x="284" y="88" class="svg-label-bold" style="fill:#dc2626">收盘价（实体上沿）</text>
+            <line x1="238" y1="176" x2="278" y2="176" stroke="#dc2626" stroke-width="1.5" />
+            <text x="284" y="180" class="svg-label-bold" style="fill:#dc2626">开盘价（实体下沿）</text>
+
+            <!-- BEARISH (Yin) -->
+            <text x="615" y="24" text-anchor="middle" class="svg-title" style="fill:#16a34a">阴线（收盘价 &lt; 开盘价 · 跌）</text>
+            <line x1="615" y1="36" x2="615" y2="224" stroke="#16a34a" stroke-width="3" />
+            <rect x="587" y="84" width="56" height="92" rx="3" fill="#16a34a" />
+            <!-- Left annotations -->
+            <line x1="530" y1="36" x2="608" y2="36" class="svg-axis" />
+            <text x="524" y="40" text-anchor="end" class="svg-label-bold">最高价</text>
+            <line x1="530" y1="60" x2="608" y2="60" class="svg-axis" stroke-dasharray="3 3" />
+            <text x="524" y="64" text-anchor="end" class="svg-label">上影线（卖压）</text>
+            <line x1="530" y1="130" x2="583" y2="130" class="svg-axis" />
+            <text x="524" y="134" text-anchor="end" class="svg-label-bold">阴线实体</text>
+            <line x1="530" y1="200" x2="608" y2="200" class="svg-axis" stroke-dasharray="3 3" />
+            <text x="524" y="204" text-anchor="end" class="svg-label">下影线（支撑）</text>
+            <line x1="530" y1="224" x2="608" y2="224" class="svg-axis" />
+            <text x="524" y="228" text-anchor="end" class="svg-label-bold">最低价</text>
+            <!-- Right price labels -->
+            <line x1="648" y1="84" x2="688" y2="84" stroke="#16a34a" stroke-width="1.5" />
+            <text x="694" y="88" class="svg-label-bold" style="fill:#16a34a">开盘价（实体上沿）</text>
+            <line x1="648" y1="176" x2="688" y2="176" stroke="#16a34a" stroke-width="1.5" />
+            <text x="694" y="180" class="svg-label-bold" style="fill:#16a34a">收盘价（实体下沿）</text>
+
+            <text x="410" y="250" text-anchor="middle" class="svg-muted">注：不同时间周期可绘制日 K、周 K、月 K、30/60 分钟 K 线（Ch7 P14）</text>
+          </svg>
+        </div>
+      </div>
+
+      <!-- 9 Single Candlesticks Grid -->
+      <div class="space-y-2">
+        <h3 class="text-sm font-bold">图 1-2：课程规定的全部 9 种单根 K 线形态（Ch7 P16–P19 · 讲义 P12–P13）</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+
+          <!-- 1. 光头光脚阳线 -->
+          <div class="rounded-xl border border-[var(--card-border)] bg-[var(--card)] p-4 flex flex-col gap-2">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-bold text-sm">1. 光头光脚阳线</span>
+              <span class="px-2 py-0.5 rounded-full font-semibold" style="background:#dc26261a;color:#dc2626">极强</span>
+            </div>
+            <div class="svg-box">
+              <svg viewBox="0 0 220 130">
+                <line x1="16" y1="20" x2="204" y2="20" class="svg-grid" />
+                <line x1="16" y1="110" x2="204" y2="110" class="svg-grid" />
+                <rect x="66" y="20" width="38" height="90" rx="2" fill="#dc2626" />
+                <text x="116" y="26" class="svg-label">收盘 = 最高</text>
+                <text x="116" y="69" class="svg-muted">无上下影线</text>
+                <text x="116" y="114" class="svg-label">开盘 = 最低</text>
+              </svg>
+            </div>
+            <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">教材称长白色实体。极度强壮，常见于牛市持续或熊市底部反转组合。</p>
+          </div>
+
+          <!-- 2. 光头光脚阴线 -->
+          <div class="rounded-xl border border-[var(--card-border)] bg-[var(--card)] p-4 flex flex-col gap-2">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-bold text-sm">2. 光头光脚阴线</span>
+              <span class="px-2 py-0.5 rounded-full font-semibold" style="background:#16a34a1a;color:#16a34a">极弱</span>
+            </div>
+            <div class="svg-box">
+              <svg viewBox="0 0 220 130">
+                <line x1="16" y1="20" x2="204" y2="20" class="svg-grid" />
+                <line x1="16" y1="110" x2="204" y2="110" class="svg-grid" />
+                <rect x="66" y="20" width="38" height="90" rx="2" fill="#16a34a" />
+                <text x="116" y="26" class="svg-label">开盘 = 最高</text>
+                <text x="116" y="69" class="svg-muted">无上下影线</text>
+                <text x="116" y="114" class="svg-label">收盘 = 最低</text>
+              </svg>
+            </div>
+            <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">教材称长黑色实体。极度脆弱，常见于熊市持续或顶部向下反转组合。</p>
+          </div>
+
+          <!-- 3. 收盘无影线：秃头阳线 -->
+          <div class="rounded-xl border border-[var(--card-border)] bg-[var(--card)] p-4 flex flex-col gap-2">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-bold text-sm">3. 秃头阳线（收盘无影）</span>
+              <span class="px-2 py-0.5 rounded-full font-semibold" style="background:#dc26261a;color:#dc2626">强</span>
+            </div>
+            <div class="svg-box">
+              <svg viewBox="0 0 220 130">
+                <line x1="16" y1="22" x2="204" y2="22" class="svg-grid" />
+                <line x1="85" y1="74" x2="85" y2="112" stroke="#dc2626" stroke-width="2.5" />
+                <rect x="66" y="22" width="38" height="54" rx="2" fill="#dc2626" />
+                <text x="116" y="28" class="svg-label">收盘 = 最高</text>
+                <text x="116" y="74" class="svg-label">开盘价</text>
+                <text x="116" y="112" class="svg-muted">下影探底回升</text>
+              </svg>
+            </div>
+            <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">盘中一度回落但尾盘收于最高价，买方完全占优（Ch7 P17）。</p>
+          </div>
+
+          <!-- 4. 收盘无影线：光脚阴线 -->
+          <div class="rounded-xl border border-[var(--card-border)] bg-[var(--card)] p-4 flex flex-col gap-2">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-bold text-sm">4. 光脚阴线（收盘无影）</span>
+              <span class="px-2 py-0.5 rounded-full font-semibold" style="background:#16a34a1a;color:#16a34a">弱</span>
+            </div>
+            <div class="svg-box">
+              <svg viewBox="0 0 220 130">
+                <line x1="16" y1="110" x2="204" y2="110" class="svg-grid" />
+                <line x1="85" y1="18" x2="85" y2="56" stroke="#16a34a" stroke-width="2.5" />
+                <rect x="66" y="56" width="38" height="54" rx="2" fill="#16a34a" />
+                <text x="116" y="26" class="svg-muted">上影冲高回落</text>
+                <text x="116" y="62" class="svg-label">开盘价</text>
+                <text x="116" y="112" class="svg-label">收盘 = 最低</text>
+              </svg>
+            </div>
+            <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">冲高受阻后一路下跌收于最低价，卖方控制全局（Ch7 P17）。</p>
+          </div>
+
+          <!-- 5. 开盘无影线：光脚阳线 -->
+          <div class="rounded-xl border border-[var(--card-border)] bg-[var(--card)] p-4 flex flex-col gap-2">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-bold text-sm">5. 光脚阳线（开盘无影）</span>
+              <span class="px-2 py-0.5 rounded-full font-semibold" style="background:#dc26261a;color:#dc2626">较强</span>
+            </div>
+            <div class="svg-box">
+              <svg viewBox="0 0 220 130">
+                <line x1="16" y1="110" x2="204" y2="110" class="svg-grid" />
+                <line x1="85" y1="18" x2="85" y2="56" stroke="#dc2626" stroke-width="2.5" />
+                <rect x="66" y="56" width="38" height="54" rx="2" fill="#dc2626" />
+                <text x="116" y="28" class="svg-muted">上影略遇抛压</text>
+                <text x="116" y="62" class="svg-label">收盘价</text>
+                <text x="116" y="112" class="svg-label">开盘 = 最低</text>
+              </svg>
+            </div>
+            <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">开盘即为最低价并向上推进，上方留有抛压影线（Ch7 P18）。</p>
+          </div>
+
+          <!-- 6. 开盘无影线：秃头阴线 -->
+          <div class="rounded-xl border border-[var(--card-border)] bg-[var(--card)] p-4 flex flex-col gap-2">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-bold text-sm">6. 秃头阴线（开盘无影）</span>
+              <span class="px-2 py-0.5 rounded-full font-semibold" style="background:#16a34a1a;color:#16a34a">较弱</span>
+            </div>
+            <div class="svg-box">
+              <svg viewBox="0 0 220 130">
+                <line x1="16" y1="22" x2="204" y2="22" class="svg-grid" />
+                <line x1="85" y1="74" x2="85" y2="112" stroke="#16a34a" stroke-width="2.5" />
+                <rect x="66" y="22" width="38" height="54" rx="2" fill="#16a34a" />
+                <text x="116" y="28" class="svg-label">开盘 = 最高</text>
+                <text x="116" y="74" class="svg-label">收盘价</text>
+                <text x="116" y="112" class="svg-muted">下影略有承接</text>
+              </svg>
+            </div>
+            <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">开盘即最高价并向下打压，低位有少量买盘接盘（Ch7 P18）。</p>
+          </div>
+
+          <!-- 7. 标准十字星 -->
+          <div class="rounded-xl border border-[var(--card-border)] bg-[var(--card)] p-4 flex flex-col gap-2">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-bold text-sm">7. 十字星（无实体线）</span>
+              <span class="px-2 py-0.5 rounded-full font-semibold" style="background:#d977061a;color:#d97706">警示</span>
+            </div>
+            <div class="svg-box">
+              <svg viewBox="0 0 220 130">
+                <line x1="16" y1="65" x2="204" y2="65" class="svg-grid" />
+                <line x1="85" y1="30" x2="85" y2="100" stroke="currentColor" stroke-width="2.5" />
+                <line x1="62" y1="65" x2="108" y2="65" stroke="currentColor" stroke-width="3.5" />
+                <text x="118" y="36" class="svg-muted">最高价</text>
+                <text x="118" y="69" class="svg-label-bold">开盘 = 收盘</text>
+                <text x="118" y="102" class="svg-muted">最低价</text>
+              </svg>
+            </div>
+            <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">多空力量暂时均衡，出现于波段高点/低点暗示涨势/跌势结束（Ch7 P19）。</p>
+          </div>
+
+          <!-- 8. 大无实体线 -->
+          <div class="rounded-xl border border-[var(--card-border)] bg-[var(--card)] p-4 flex flex-col gap-2">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-bold text-sm">8. 大无实体线（长十字）</span>
+              <span class="px-2 py-0.5 rounded-full font-semibold" style="background:#d977061a;color:#d97706">变盘</span>
+            </div>
+            <div class="svg-box">
+              <svg viewBox="0 0 220 130">
+                <line x1="16" y1="65" x2="204" y2="65" class="svg-grid" />
+                <line x1="85" y1="12" x2="85" y2="118" stroke="currentColor" stroke-width="2.5" />
+                <line x1="60" y1="65" x2="110" y2="65" stroke="currentColor" stroke-width="3.5" />
+                <text x="118" y="22" class="svg-muted">全天大幅冲高</text>
+                <text x="118" y="69" class="svg-label-bold">开盘 = 收盘</text>
+                <text x="118" y="114" class="svg-muted">全天大幅探底</text>
+              </svg>
+            </div>
+            <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">全天大起大落最终回到开盘价，多空分歧剧烈，是趋势改变警告（讲义 P13）。</p>
+          </div>
+
+          <!-- 9. T 字线 / 倒 T 字线 -->
+          <div class="rounded-xl border border-[var(--card-border)] bg-[var(--card)] p-4 flex flex-col gap-2">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-bold text-sm">9. T 字线 / 倒 T 字线</span>
+              <span class="px-2 py-0.5 rounded-full font-semibold" style="background:#0284c71a;color:#0284c7">极值</span>
+            </div>
+            <div class="svg-box">
+              <svg viewBox="0 0 220 130">
+                <!-- T line -->
+                <line x1="62" y1="26" x2="62" y2="104" stroke="#dc2626" stroke-width="2.5" />
+                <line x1="42" y1="26" x2="82" y2="26" stroke="#dc2626" stroke-width="3.5" />
+                <text x="62" y="122" text-anchor="middle" class="svg-label">T字 (开=收=高)</text>
+                <!-- Inverted T line -->
+                <line x1="158" y1="26" x2="158" y2="104" stroke="#16a34a" stroke-width="2.5" />
+                <line x1="138" y1="104" x2="178" y2="104" stroke="#16a34a" stroke-width="3.5" />
+                <text x="158" y="122" text-anchor="middle" class="svg-label">倒T (开=收=低)</text>
+              </svg>
+            </div>
+            <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">无实体线的两种极端形式：T 字线长下影支撑强；倒 T 字线长上影抛压重。</p>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== SECTION 2: 五区域划分与 K 线组合 ===================== -->
+    <section id="sec2" class="module-sec space-y-5">
+      <div class="border-l-4 pl-3" style="border-color: #d97706">
+        <h2 class="text-lg font-bold">二、第 7 章 · 五区域划分与全部经典 K 线组合（Ch7 P20–P28 · 讲义 P13）</h2>
+        <p class="text-xs text-[var(--muted-foreground)] mt-1">
+          组合分析两步法：① 先逐一分析每根 K 线的实体与影线；② 再看最后一根 K 线处于前一根 K 线划分的哪一个区域。
+        </p>
+      </div>
+
+      <!-- 5-zone diagram -->
+      <div class="rounded-xl border border-[var(--card-border)] bg-[var(--card)] p-4 sm:p-5 space-y-3">
+        <h3 class="text-sm font-bold">图 2-1：前一根 K 线的五个区域划分（Ch7 P20）</h3>
+        <div class="svg-box overflow-x-auto">
+          <svg viewBox="0 0 800 220" class="min-w-[580px]">
+            <!-- Highlight bands -->
+            <rect x="260" y="20" width="240" height="36" fill="#dc2626" fill-opacity="0.14" />
+            <rect x="260" y="56" width="240" height="36" fill="#dc2626" fill-opacity="0.07" />
+            <rect x="260" y="92" width="240" height="36" fill="#d97706" fill-opacity="0.08" />
+            <rect x="260" y="128" width="240" height="36" fill="#16a34a" fill-opacity="0.07" />
+            <rect x="260" y="164" width="240" height="36" fill="#16a34a" fill-opacity="0.14" />
+
+            <!-- Reference candle -->
+            <line x1="185" y1="56" x2="185" y2="164" stroke="#dc2626" stroke-width="3" />
+            <rect x="167" y="92" width="36" height="36" rx="2" fill="#dc2626" />
+            <text x="185" y="216" text-anchor="middle" class="svg-label-bold">前一根参考 K 线</text>
+
+            <!-- Dividers -->
+            <line x1="150" y1="56" x2="500" y2="56" class="svg-axis" stroke-dasharray="5 4" />
+            <line x1="150" y1="92" x2="500" y2="92" class="svg-axis" stroke-dasharray="5 4" />
+            <line x1="150" y1="128" x2="500" y2="128" class="svg-axis" stroke-dasharray="5 4" />
+            <line x1="150" y1="164" x2="500" y2="164" class="svg-axis" stroke-dasharray="5 4" />
+
+            <!-- Zone labels -->
+            <text x="380" y="42" text-anchor="middle" class="svg-label-bold" style="fill:#dc2626">区域 1（高于最高价）— 极强多方</text>
+            <text x="380" y="78" text-anchor="middle" class="svg-label">区域 2（上影线区间）— 偏多</text>
+            <text x="380" y="114" text-anchor="middle" class="svg-label">区域 3（实体区间）— 中性拉锯</text>
+            <text x="380" y="150" text-anchor="middle" class="svg-label">区域 4（下影线区间）— 偏空</text>
+            <text x="380" y="186" text-anchor="middle" class="svg-label-bold" style="fill:#16a34a">区域 5（低于最低价）— 极强空方</text>
+
+            <!-- Arrow explanation -->
+            <line x1="540" y1="36" x2="540" y2="188" stroke="currentColor" stroke-width="2" />
+            <polygon points="534,184 546,184 540,196" fill="currentColor" />
+            <text x="560" y="56" class="svg-label-bold">从区域 1 到区域 5：</text>
+            <text x="560" y="82" class="svg-label">• 多方力量逐渐减弱</text>
+            <text x="560" y="106" class="svg-label">• 空方力量逐渐增强</text>
+            <text x="560" y="142" class="svg-label-bold">判断口诀：</text>
+            <text x="560" y="166" class="svg-label">后一根 K 线位置越高，越利涨；</text>
+            <text x="560" y="188" class="svg-label">后一根 K 线位置越低，越利跌。</text>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Combination cards 2x2 + 1 -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+
+        <!-- Hammer -->
+        <div class="rounded-xl border border-[var(--card-border)] bg-[var(--card)] p-4 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-sm font-bold">图 2-2：下降趋势中的锤形线（看涨反转）</h3>
+            <span class="text-xs px-2 py-0.5 rounded-full font-semibold" style="background:#dc26261a;color:#dc2626">Ch7 P21–22</span>
+          </div>
+          <div class="svg-box">
+            <svg viewBox="0 0 400 185">
+              <text x="52" y="20" class="svg-muted">下降趋势</text>
+              <!-- Downtrend bars -->
+              <line x1="42" y1="30" x2="42" y2="72" stroke="#16a34a" stroke-width="2" />
+              <rect x="34" y="34" width="16" height="34" fill="#16a34a" />
+              <line x1="78" y1="54" x2="78" y2="100" stroke="#16a34a" stroke-width="2" />
+              <rect x="70" y="58" width="16" height="36" fill="#16a34a" />
+              <line x1="114" y1="78" x2="114" y2="124" stroke="#16a34a" stroke-width="2" />
+              <rect x="106" y="84" width="16" height="34" fill="#16a34a" />
+              <!-- Hammer -->
+              <rect x="148" y="92" width="60" height="80" rx="6" fill="#d97706" fill-opacity="0.08" stroke="#d97706" stroke-dasharray="4 3" />
+              <line x1="178" y1="100" x2="178" y2="162" stroke="#dc2626" stroke-width="2.5" />
+              <rect x="167" y="102" width="22" height="14" rx="1" fill="#dc2626" />
+              <text x="178" y="86" text-anchor="middle" class="svg-label-bold" style="fill:#d97706">锤形线</text>
+              <!-- Confirmation -->
+              <line x1="252" y1="50" x2="252" y2="106" stroke="#dc2626" stroke-width="2.5" />
+              <rect x="242" y="54" width="20" height="44" rx="1" fill="#dc2626" />
+              <text x="252" y="42" text-anchor="middle" class="svg-label-bold" style="fill:#dc2626">次日确认</text>
+              <!-- Notes -->
+              <text x="282" y="72" class="svg-label">• 小实体偏上</text>
+              <text x="282" y="94" class="svg-label">• 颜色不重要</text>
+              <text x="282" y="116" class="svg-label">• 下影线长 2–3 倍</text>
+              <text x="282" y="138" class="svg-label">• 几乎无上影线</text>
+              <text x="282" y="160" class="svg-muted">次日高开高收确认</text>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Hanging Man -->
+        <div class="rounded-xl border border-[var(--card-border)] bg-[var(--card)] p-4 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-sm font-bold">图 2-3：上升趋势中的上吊线（看跌反转）</h3>
+            <span class="text-xs px-2 py-0.5 rounded-full font-semibold" style="background:#16a34a1a;color:#16a34a">Ch7 P23–24</span>
+          </div>
+          <div class="svg-box">
+            <svg viewBox="0 0 400 185">
+              <text x="46" y="158" class="svg-muted">上升趋势</text>
+              <!-- Uptrend bars -->
+              <line x1="42" y1="100" x2="42" y2="144" stroke="#dc2626" stroke-width="2" />
+              <rect x="34" y="106" width="16" height="32" fill="#dc2626" />
+              <line x1="78" y1="74" x2="78" y2="118" stroke="#dc2626" stroke-width="2" />
+              <rect x="70" y="78" width="16" height="34" fill="#dc2626" />
+              <line x1="114" y1="48" x2="114" y2="92" stroke="#dc2626" stroke-width="2" />
+              <rect x="106" y="52" width="16" height="34" fill="#dc2626" />
+              <!-- Hanging Man -->
+              <rect x="148" y="24" width="60" height="82" rx="6" fill="#16a34a" fill-opacity="0.08" stroke="#16a34a" stroke-dasharray="4 3" />
+              <line x1="178" y1="34" x2="178" y2="98" stroke="#16a34a" stroke-width="2.5" />
+              <rect x="167" y="36" width="22" height="14" rx="1" fill="#16a34a" />
+              <text x="178" y="18" text-anchor="middle" class="svg-label-bold" style="fill:#16a34a">上吊线</text>
+              <!-- Confirm bearish -->
+              <line x1="252" y1="54" x2="252" y2="118" stroke="#16a34a" stroke-width="2.5" />
+              <rect x="242" y="60" width="20" height="48" rx="1" fill="#16a34a" />
+              <text x="252" y="135" text-anchor="middle" class="svg-label-bold" style="fill:#16a34a">次日低开阴线</text>
+              <!-- Notes -->
+              <text x="282" y="58" class="svg-label">• 外形同锤形线</text>
+              <text x="282" y="80" class="svg-label">• 出现在高位顶部</text>
+              <text x="282" y="102" class="svg-label">• 暴露疯狂卖出</text>
+              <text x="282" y="124" class="svg-label">• 小阴线更危险</text>
+              <text x="282" y="156" class="svg-muted">注：Ch7 P23 亦称上升趋势锤型线</text>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Shooting Star -->
+        <div class="rounded-xl border border-[var(--card-border)] bg-[var(--card)] p-4 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-sm font-bold">图 2-4：射击之星（讲义 P13 · Ch7 P25–26）</h3>
+            <span class="text-xs px-2 py-0.5 rounded-full font-semibold" style="background:#16a34a1a;color:#16a34a">看跌反转</span>
+          </div>
+          <div class="svg-box">
+            <svg viewBox="0 0 400 185">
+              <!-- Uptrend bars -->
+              <line x1="42" y1="108" x2="42" y2="152" stroke="#dc2626" stroke-width="2" />
+              <rect x="34" y="114" width="16" height="32" fill="#dc2626" />
+              <line x1="82" y1="80" x2="82" y2="124" stroke="#dc2626" stroke-width="2" />
+              <rect x="74" y="86" width="16" height="32" fill="#dc2626" />
+              <!-- Gap up line -->
+              <line x1="94" y1="84" x2="178" y2="84" stroke="#d97706" stroke-width="1" stroke-dasharray="3 3" />
+              <text x="115" y="99" class="svg-muted">跳空高开</text>
+              <!-- Shooting Star -->
+              <rect x="148" y="16" width="58" height="68" rx="6" fill="#16a34a" fill-opacity="0.08" stroke="#16a34a" stroke-dasharray="4 3" />
+              <line x1="177" y1="22" x2="177" y2="78" stroke="#16a34a" stroke-width="2.5" />
+              <rect x="166" y="64" width="22" height="12" rx="1" fill="#16a34a" />
+              <!-- Confirm gap down -->
+              <line x1="242" y1="90" x2="242" y2="154" stroke="#16a34a" stroke-width="2.5" />
+              <rect x="232" y="96" width="20" height="48" rx="1" fill="#16a34a" />
+              <text x="242" y="168" text-anchor="middle" class="svg-label-bold" style="fill:#16a34a">次日跳空低开</text>
+              <!-- Notes -->
+              <text x="272" y="42" class="svg-label">• 上影线长为实体 2–3 倍</text>
+              <text x="272" y="64" class="svg-label">• 小实体处于低部</text>
+              <text x="272" y="86" class="svg-label">• 几乎无下影线</text>
+              <text x="272" y="108" class="svg-label">• 高价无法持续</text>
+              <text x="272" y="132" class="svg-muted">注：Ch7 P25 幻灯片标题亦误标上吊线</text>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Engulfing (Bullish + Bearish) -->
+        <div class="rounded-xl border border-[var(--card-border)] bg-[var(--card)] p-4 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-sm font-bold">图 2-5：鲸吞线 / 吞没形态（含成交量配合）</h3>
+            <span class="text-xs px-2 py-0.5 rounded-full font-semibold" style="background:#0284c71a;color:#0284c7">Ch7 P27–28</span>
+          </div>
+          <div class="svg-box">
+            <svg viewBox="0 0 400 185">
+              <!-- Bullish Engulfing (left) -->
+              <text x="102" y="18" text-anchor="middle" class="svg-label-bold" style="fill:#dc2626">牛市鲸吞（底部看涨）</text>
+              <line x1="40" y1="30" x2="40" y2="66" stroke="#16a34a" stroke-width="2" />
+              <rect x="33" y="34" width="14" height="28" fill="#16a34a" />
+              <!-- Day 1 small -->
+              <line x1="80" y1="68" x2="80" y2="104" stroke="#16a34a" stroke-width="2" />
+              <rect x="72" y="76" width="16" height="20" fill="#16a34a" />
+              <!-- Day 2 big red engulfing -->
+              <line x1="116" y1="48" x2="116" y2="114" stroke="#dc2626" stroke-width="2.5" />
+              <rect x="106" y="54" width="20" height="52" rx="1" fill="#dc2626" />
+              <!-- Day 3 confirm -->
+              <line x1="154" y1="36" x2="154" y2="66" stroke="#dc2626" stroke-width="2" />
+              <rect x="146" y="40" width="16" height="22" fill="#dc2626" />
+              <!-- Volume bars -->
+              <line x1="20" y1="168" x2="176" y2="168" class="svg-axis" />
+              <rect x="72" y="154" width="16" height="14" fill="#16a34a" fill-opacity="0.6" />
+              <rect x="106" y="128" width="20" height="40" fill="#dc2626" fill-opacity="0.85" />
+              <rect x="146" y="142" width="16" height="26" fill="#dc2626" fill-opacity="0.6" />
+              <text x="116" y="182" text-anchor="middle" class="svg-muted">第2日须放大量</text>
+
+              <line x1="200" y1="16" x2="200" y2="175" class="svg-grid" />
+
+              <!-- Bearish Engulfing (right) -->
+              <text x="302" y="18" text-anchor="middle" class="svg-label-bold" style="fill:#16a34a">熊市鲸吞（顶部看跌）</text>
+              <line x1="238" y1="68" x2="238" y2="108" stroke="#dc2626" stroke-width="2" />
+              <rect x="231" y="74" width="14" height="28" fill="#dc2626" />
+              <!-- Day 1 small red -->
+              <line x1="278" y1="46" x2="278" y2="82" stroke="#dc2626" stroke-width="2" />
+              <rect x="270" y="54" width="16" height="20" fill="#dc2626" />
+              <!-- Day 2 big green engulfing -->
+              <line x1="314" y1="36" x2="314" y2="104" stroke="#16a34a" stroke-width="2.5" />
+              <rect x="304" y="42" width="20" height="54" rx="1" fill="#16a34a" />
+              <!-- Day 3 confirm -->
+              <line x1="352" y1="78" x2="352" y2="112" stroke="#16a34a" stroke-width="2" />
+              <rect x="344" y="84" width="16" height="22" fill="#16a34a" />
+              <!-- Volume -->
+              <line x1="220" y1="168" x2="380" y2="168" class="svg-axis" />
+              <rect x="270" y="152" width="16" height="16" fill="#dc2626" fill-opacity="0.6" />
+              <rect x="304" y="130" width="20" height="38" fill="#16a34a" fill-opacity="0.85" />
+              <rect x="344" y="144" width="16" height="24" fill="#16a34a" fill-opacity="0.6" />
+              <text x="302" y="182" text-anchor="middle" class="svg-muted">次日实体完全包住前一日实体</text>
+            </svg>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Harami (孕育型) full width -->
+      <div class="rounded-xl border border-[var(--card-border)] bg-[var(--card)] p-4 sm:p-5 space-y-2">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="text-sm font-bold">图 2-6：孕育型 / 孕线（牛市孕育 vs 熊市孕育 · 讲义 P13）</h3>
+          <span class="text-xs text-[var(--muted-foreground)]">第 1 日长实体顺原趋势；第 2 日反向小实体完全包含在第 1 日实体内；第 3 日提供反转确认</span>
+        </div>
+        <div class="svg-box overflow-x-auto">
+          <svg viewBox="0 0 800 165" class="min-w-[580px]">
+            <!-- Bullish Harami -->
+            <text x="195" y="20" text-anchor="middle" class="svg-title" style="fill:#dc2626">牛市孕育型（下降趋势底部 · 看涨）</text>
+            <line x1="115" y1="36" x2="115" y2="132" stroke="#16a34a" stroke-width="2.5" />
+            <rect x="97" y="42" width="36" height="84" rx="2" fill="#16a34a" />
+            <text x="115" y="152" text-anchor="middle" class="svg-label">1. 长阴线</text>
+
+            <rect x="148" y="42" width="56" height="84" rx="4" fill="none" stroke="#d97706" stroke-dasharray="4 3" />
+            <line x1="176" y1="68" x2="176" y2="102" stroke="#dc2626" stroke-width="2.5" />
+            <rect x="164" y="74" width="24" height="22" rx="1" fill="#dc2626" />
+            <text x="176" y="152" text-anchor="middle" class="svg-label">2. 小阳孕入</text>
+
+            <line x1="238" y1="36" x2="238" y2="86" stroke="#dc2626" stroke-width="2.5" />
+            <rect x="226" y="42" width="24" height="38" rx="1" fill="#dc2626" />
+            <text x="238" y="152" text-anchor="middle" class="svg-label">3. 上涨确认</text>
+            <text x="276" y="76" class="svg-muted">次日放量超</text>
+            <text x="276" y="96" class="svg-muted">前一日更强</text>
+
+            <line x1="400" y1="16" x2="400" y2="155" class="svg-grid" />
+
+            <!-- Bearish Harami -->
+            <text x="605" y="20" text-anchor="middle" class="svg-title" style="fill:#16a34a">熊市孕育型（上升趋势顶部 · 看跌）</text>
+            <line x1="515" y1="36" x2="515" y2="132" stroke="#dc2626" stroke-width="2.5" />
+            <rect x="497" y="42" width="36" height="84" rx="2" fill="#dc2626" />
+            <text x="515" y="152" text-anchor="middle" class="svg-label">1. 长阳线</text>
+
+            <rect x="548" y="42" width="56" height="84" rx="4" fill="none" stroke="#d97706" stroke-dasharray="4 3" />
+            <line x1="576" y1="68" x2="576" y2="102" stroke="#16a34a" stroke-width="2.5" />
+            <rect x="564" y="74" width="24" height="22" rx="1" fill="#16a34a" />
+            <text x="576" y="152" text-anchor="middle" class="svg-label">2. 小阴孕入</text>
+
+            <line x1="638" y1="84" x2="638" y2="134" stroke="#16a34a" stroke-width="2.5" />
+            <rect x="626" y="90" width="24" height="38" rx="1" fill="#16a34a" />
+            <text x="638" y="152" text-anchor="middle" class="svg-label">3. 下跌确认</text>
+            <text x="676" y="76" class="svg-muted">多头动能枯竭</text>
+            <text x="676" y="96" class="svg-muted">警惕见顶反转</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== SECTION 3: 支撑压力、趋势线与道氏理论 ===================== -->
+    <section id="sec3" class="module-sec space-y-5">
+      <div class="border-l-4 pl-3" style="border-color: #0284c7">
+        <h2 class="text-lg font-bold">三、第 7 章 · 支撑/压力线互换、趋势线与道氏理论（Ch7 P8–11, P29–39 · 讲义 P14）</h2>
+        <p class="text-xs text-[var(--muted-foreground)] mt-1">
+          支撑与压力本质源自多头、空头、旁观者三类群体的心理价位记忆；趋势线需至少 3 个点验证。
+        </p>
+      </div>
+
+      <!-- Support/Resistance Role Reversal -->
+      <div class="rounded-xl border border-[var(--card-border)] bg-[var(--card)] p-4 sm:p-5 space-y-2">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="text-sm font-bold">图 3-1：支撑线、压力线角色互换（含有效突破 vs 假突破 · Ch7 P29–32）</h3>
+        </div>
+        <div class="svg-box overflow-x-auto">
+          <svg viewBox="0 0 820 250" class="min-w-[620px]">
+            <!-- Main S/R line -->
+            <line x1="30" y1="126" x2="790" y2="126" stroke="#0284c7" stroke-width="2.5" stroke-dasharray="8 5" />
+            <text x="38" y="116" class="svg-label-bold" style="fill:#0284c7">原压力线（阻力位）</text>
+            <text x="530" y="116" class="svg-label-bold" style="fill:#dc2626">有效突破后 → 转化为新支撑线</text>
+
+            <!-- Price line -->
+            <polyline points="35,208 95,130 145,186 215,128 265,172 315,104 352,146 392,164 445,86 500,52 548,122 610,64 662,124 745,42" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round" />
+
+            <!-- Touch points A, B -->
+            <circle cx="95" cy="126" r="5" fill="#16a34a" />
+            <text x="95" y="102" text-anchor="middle" class="svg-label-bold">A</text>
+            <circle cx="215" cy="126" r="5" fill="#16a34a" />
+            <text x="215" y="102" text-anchor="middle" class="svg-label-bold">B</text>
+
+            <!-- False breakout -->
+            <circle cx="315" cy="104" r="5" fill="#d97706" />
+            <text x="315" y="88" text-anchor="middle" class="svg-label-bold" style="fill:#d97706">假突破</text>
+            <text x="315" y="72" text-anchor="middle" class="svg-muted">（很快跌回线下）</text>
+
+            <!-- Effective breakout -->
+            <circle cx="424" cy="126" r="6" fill="#dc2626" />
+            <text x="458" y="152" class="svg-label-bold" style="fill:#dc2626">有效突破</text>
+            <text x="458" y="170" class="svg-muted">（偏离足够远）</text>
+
+            <!-- New support bounces -->
+            <circle cx="548" cy="126" r="5" fill="#dc2626" />
+            <text x="548" y="152" text-anchor="middle" class="svg-label">回踩获支撑</text>
+            <circle cx="662" cy="126" r="5" fill="#dc2626" />
+            <text x="662" y="152" text-anchor="middle" class="svg-label">再次确认支撑</text>
+
+            <!-- Lower support line -->
+            <line x1="30" y1="208" x2="290" y2="176" stroke="#16a34a" stroke-width="1.6" stroke-dasharray="5 4" />
+            <text x="152" y="218" class="svg-muted">前期多头增持/空头回补形成支撑心理价位</text>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Trendlines pair -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="rounded-xl border border-[var(--card-border)] bg-[var(--card)] p-4 space-y-2">
+          <h3 class="text-sm font-bold">图 3-2：上升趋势线（3 点验证 + 加速见顶 · Ch7 P35, P38）</h3>
+          <div class="svg-box">
+            <svg viewBox="0 0 400 215">
+              <!-- Price path -->
+              <polyline points="24,184 72,140 100,156 156,104 188,124 252,66 286,90 326,28 370,118" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" />
+              <!-- Normal trendline (3 touches) -->
+              <line x1="20" y1="186" x2="310" y2="82" stroke="#dc2626" stroke-width="2.2" />
+              <!-- Acceleration line -->
+              <line x1="286" y1="90" x2="338" y2="18" stroke="#d97706" stroke-width="2" stroke-dasharray="5 4" />
+              <!-- 3 validation dots -->
+              <circle cx="24" cy="184" r="4.5" fill="#dc2626" />
+              <circle cx="100" cy="156" r="4.5" fill="#dc2626" />
+              <circle cx="188" cy="124" r="4.5" fill="#dc2626" />
+              <circle cx="286" cy="90" r="4.5" fill="#dc2626" />
+              <text x="48" y="198" class="svg-label">低点 1</text>
+              <text x="112" y="172" class="svg-label">低点 2</text>
+              <text x="200" y="140" class="svg-label">点 3 验证</text>
+              <text x="234" y="34" class="svg-label-bold" style="fill:#d97706">斜率加速 → 即将见顶</text>
+              <text x="312" y="140" class="svg-label-bold" style="fill:#16a34a">跌破反转</text>
+              <text x="20" y="24" class="svg-muted">连接两个低点，起支撑作用（一底比一底高）</text>
+            </svg>
+          </div>
+        </div>
+
+        <div class="rounded-xl border border-[var(--card-border)] bg-[var(--card)] p-4 space-y-2">
+          <h3 class="text-sm font-bold">图 3-3：下降趋势线（3 点验证 + 加速见底 · Ch7 P35, P39）</h3>
+          <div class="svg-box">
+            <svg viewBox="0 0 400 215">
+              <!-- Price path -->
+              <polyline points="24,42 66,86 104,70 150,118 190,99 246,154 276,129 318,186 368,94" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" />
+              <!-- Normal trendline (3 touches) -->
+              <line x1="18" y1="40" x2="318" y2="144" stroke="#16a34a" stroke-width="2.2" />
+              <!-- Acceleration line -->
+              <line x1="276" y1="129" x2="328" y2="198" stroke="#d97706" stroke-width="2" stroke-dasharray="5 4" />
+              <!-- Touch dots -->
+              <circle cx="24" cy="42" r="4.5" fill="#16a34a" />
+              <circle cx="104" cy="70" r="4.5" fill="#16a34a" />
+              <circle cx="190" cy="99" r="4.5" fill="#16a34a" />
+              <circle cx="276" cy="129" r="4.5" fill="#16a34a" />
+              <text x="26" y="30" class="svg-label">高点 1</text>
+              <text x="108" y="58" class="svg-label">高点 2</text>
+              <text x="194" y="88" class="svg-label">点 3 验证</text>
+              <text x="208" y="198" class="svg-label-bold" style="fill:#d97706">加速下挫 → 即将见底</text>
+              <text x="312" y="82" class="svg-label-bold" style="fill:#dc2626">突破反转</text>
+              <text x="20" y="210" class="svg-muted">连接两个高点，起压力作用（一顶比一顶低）</text>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- Dow Theory & Volume-Price -->
+      <div class="rounded-xl border border-[var(--card-border)] bg-[var(--card)] p-4 sm:p-5 space-y-2">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="text-sm font-bold">图 3-4：道氏理论三种趋势 + 顶放天量/底极缩量配合图（Ch7 P8–11 · 讲义 P14）</h3>
+        </div>
+        <div class="svg-box overflow-x-auto">
+          <svg viewBox="0 0 820 265" class="min-w-[620px]">
+            <!-- Primary trend dashed -->
+            <line x1="40" y1="162" x2="430" y2="34" stroke="#dc2626" stroke-width="2" stroke-dasharray="7 5" />
+            <line x1="430" y1="34" x2="770" y2="156" stroke="#16a34a" stroke-width="2" stroke-dasharray="7 5" />
+            <text x="190" y="72" class="svg-label-bold" style="fill:#dc2626">主要上升趋势（持续最长）</text>
+            <text x="615" y="72" class="svg-label-bold" style="fill:#16a34a">主要下降趋势</text>
+
+            <!-- Secondary & minor waves -->
+            <polyline points="40,162 110,118 140,136 225,84 260,110 355,48 390,72 430,34 475,86 520,62 595,124 635,100 725,152 770,156" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round" />
+
+            <!-- Secondary callout -->
+            <rect x="220" y="84" width="54" height="32" rx="4" fill="none" stroke="#d97706" stroke-dasharray="3 2" />
+            <text x="278" y="122" class="svg-label" style="fill:#d97706">次要趋势（中期回调）</text>
+            <text x="360" y="142" class="svg-muted">短暂趋势 = 次要趋势中的短期波动（收盘价最重要，信号滞后）</text>
+
+            <!-- Divider -->
+            <line x1="30" y1="178" x2="790" y2="178" class="svg-axis" />
+            <text x="34" y="196" class="svg-muted">成交量（Volume）</text>
+
+            <!-- Volume bars: huge at top (x=430), tiny at bottom (x=760) -->
+            <rect x="52" y="232" width="12" height="18" fill="#16a34a" />
+            <rect x="96" y="218" width="12" height="32" fill="#dc2626" />
+            <rect x="140" y="234" width="12" height="16" fill="#16a34a" />
+            <rect x="208" y="210" width="12" height="40" fill="#dc2626" />
+            <rect x="256" y="230" width="12" height="20" fill="#16a34a" />
+            <rect x="342" y="200" width="12" height="50" fill="#dc2626" />
+            <rect x="424" y="182" width="14" height="68" fill="#dc2626" />
+            <text x="431" y="262" text-anchor="middle" class="svg-label-bold" style="fill:#dc2626">见顶放历史天量</text>
+
+            <rect x="478" y="220" width="12" height="30" fill="#16a34a" />
+            <rect x="520" y="228" width="12" height="22" fill="#dc2626" />
+            <rect x="595" y="230" width="12" height="20" fill="#16a34a" />
+            <rect x="655" y="238" width="12" height="12" fill="#16a34a" />
+            <rect x="720" y="242" width="12" height="8" fill="#16a34a" />
+            <rect x="760" y="244" width="12" height="6" fill="#dc2626" />
+            <text x="735" y="262" text-anchor="middle" class="svg-label-bold" style="fill:#16a34a">见底极度缩量</text>
+            <line x1="30" y1="250" x2="790" y2="250" class="svg-axis" />
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== SECTION 4: 四大技术指标 ===================== -->
+    <section id="sec4" class="module-sec space-y-5">
+      <div class="border-l-4 pl-3" style="border-color: #7c3aed">
+        <h2 class="text-lg font-bold">四、第 8 章 · 四大技术指标全图解（Ch8 P3–P34）</h2>
+        <p class="text-xs text-[var(--muted-foreground)] mt-1">
+          核心分工：<strong>MA、MACD</strong> 属于趋势指标（判定大方向）；<strong>KDJ</strong> 属于震荡指标（寻找具体入场时机）；<strong>RSI</strong> 衡量买卖双方强弱与超买超卖。
+        </p>
+      </div>
+
+      <!-- 4.1 MA -->
+      <div class="rounded-xl border border-[var(--card-border)] bg-[var(--card)] p-4 sm:p-5 space-y-2">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="text-sm font-bold">图 4-1：移动平均线 MA（金叉买入 / 死叉卖出 / 中长期均线支撑阻力 · Ch8 P4–10）</h3>
+          <span class="text-xs text-[var(--muted-foreground)]">大参数信号少但滞后、错误率低；60/90/120/150 日均线起中长期助涨助跌作用</span>
+        </div>
+        <div class="svg-box overflow-x-auto">
+          <svg viewBox="0 0 820 220" class="min-w-[620px]">
+            <!-- Legend -->
+            <line x1="32" y1="20" x2="58" y2="20" stroke="currentColor" stroke-width="2" />
+            <text x="64" y="24" class="svg-label">股价曲线</text>
+            <line x1="145" y1="20" x2="171" y2="20" stroke="#dc2626" stroke-width="2.5" />
+            <text x="177" y="24" class="svg-label" style="fill:#dc2626">MA30（快线）</text>
+            <line x1="290" y1="20" x2="316" y2="20" stroke="#0284c7" stroke-width="2.5" />
+            <text x="322" y="24" class="svg-label" style="fill:#0284c7">MA60（慢线）</text>
+
+            <!-- Grid -->
+            <line x1="30" y1="115" x2="790" y2="115" class="svg-grid" />
+
+            <!-- Price -->
+            <path d="M 35,172 Q 110,185 165,142 T 315,78 T 440,56 T 555,112 T 680,152 T 785,178" fill="none" stroke="currentColor" stroke-width="1.8" stroke-opacity="0.7" />
+            <!-- MA60 (slow) -->
+            <path d="M 35,146 C 180,156 320,132 455,104 C 570,84 685,118 785,144" fill="none" stroke="#0284c7" stroke-width="2.6" />
+            <!-- MA30 (fast) -->
+            <path d="M 35,168 C 145,176 235,112 370,74 C 460,52 520,76 588,128 C 660,174 725,168 785,176" fill="none" stroke="#dc2626" stroke-width="2.6" />
+
+            <!-- Golden Cross -->
+            <circle cx="204" cy="144" r="7" fill="#dc2626" />
+            <text x="204" y="182" text-anchor="middle" class="svg-label-bold" style="fill:#dc2626">金叉买入</text>
+            <text x="204" y="198" text-anchor="middle" class="svg-muted">MA30 上穿 MA60</text>
+
+            <!-- Breakout note -->
+            <text x="395" y="42" text-anchor="middle" class="svg-label">大盘配合 + 放量阳线突破 60/90 日均线压制</text>
+
+            <!-- Death Cross -->
+            <circle cx="534" cy="96" r="7" fill="#16a34a" />
+            <text x="534" y="56" text-anchor="middle" class="svg-label-bold" style="fill:#16a34a">死叉卖出</text>
+            <text x="534" y="72" text-anchor="middle" class="svg-muted">MA30 下穿 MA60</text>
+          </svg>
+        </div>
+      </div>
+
+      <!-- 4.2 MACD -->
+      <div class="rounded-xl border border-[var(--card-border)] bg-[var(--card)] p-4 sm:p-5 space-y-2">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="text-sm font-bold">图 4-2：MACD 指数平滑异同移动平均线（0 轴交叉 + 顶背离 / 底背离 · Ch8 P11–20）</h3>
+          <span class="text-xs font-mono text-[var(--muted-foreground)]">DIF = EMA(12)−EMA(26) ｜ DEA = MA(DIF, 9) ｜ 柱 = DIF−DEA</span>
+        </div>
+        <div class="svg-box overflow-x-auto">
+          <svg viewBox="0 0 820 310" class="min-w-[640px]">
+            <!-- Panel 1: Price -->
+            <text x="32" y="20" class="svg-label-bold">主图：股价走势（对比创新高 / 创新低）</text>
+            <path d="M 35,108 L 95,126 L 160,72 L 235,88 L 315,48 L 395,62 L 455,34 L 535,106 L 610,124 L 670,98 L 730,136 L 785,104" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" />
+
+            <!-- Price higher high arrow (Top divergence) -->
+            <line x1="315" y1="44" x2="455" y2="30" stroke="#16a34a" stroke-width="2" stroke-dasharray="4 3" />
+            <text x="385" y="24" text-anchor="middle" class="svg-label-bold" style="fill:#16a34a">顶背离：股价创新高 ↗</text>
+
+            <!-- Price lower low arrow (Bottom divergence) -->
+            <line x1="610" y1="128" x2="730" y2="140" stroke="#dc2626" stroke-width="2" stroke-dasharray="4 3" />
+            <text x="670" y="152" text-anchor="middle" class="svg-label-bold" style="fill:#dc2626">底背离：股价创新低 ↘</text>
+
+            <!-- Separator -->
+            <line x1="26" y1="164" x2="795" y2="164" class="svg-grid" />
+            <text x="32" y="182" class="svg-label-bold">副图：MACD 指标（0 轴 / 红绿能量柱 / DIF 快线 / DEA 慢线）</text>
+
+            <!-- Zero line -->
+            <line x1="30" y1="234" x2="790" y2="234" class="svg-axis" />
+            <text x="795" y="238" class="svg-label-bold">0 轴</text>
+
+            <!-- Histograms -->
+            <!-- Early negative -->
+            <rect x="65" y="234" width="10" height="26" fill="#16a34a" />
+            <rect x="85" y="234" width="10" height="32" fill="#16a34a" />
+            <rect x="105" y="234" width="10" height="14" fill="#16a34a" />
+            <!-- Wave 1 positive (tall) -->
+            <rect x="180" y="216" width="10" height="18" fill="#dc2626" />
+            <rect x="290" y="184" width="10" height="50" fill="#dc2626" />
+            <rect x="310" y="176" width="10" height="58" fill="#dc2626" />
+            <rect x="330" y="190" width="10" height="44" fill="#dc2626" />
+            <!-- Wave 2 positive (shorter -> top divergence!) -->
+            <rect x="425" y="212" width="10" height="22" fill="#dc2626" />
+            <rect x="445" y="206" width="10" height="28" fill="#dc2626" />
+            <rect x="465" y="216" width="10" height="18" fill="#dc2626" />
+            <!-- Negative huge then smaller (bottom divergence!) -->
+            <rect x="585" y="234" width="10" height="44" fill="#16a34a" />
+            <rect x="605" y="234" width="10" height="52" fill="#16a34a" />
+            <rect x="625" y="234" width="10" height="34" fill="#16a34a" />
+            <rect x="705" y="234" width="10" height="20" fill="#16a34a" />
+            <rect x="725" y="234" width="10" height="24" fill="#16a34a" />
+            <rect x="745" y="234" width="10" height="10" fill="#16a34a" />
+
+            <!-- DIF & DEA lines -->
+            <path d="M 35,256 Q 115,272 156,246 T 295,186 T 405,220 T 460,206 T 528,224 T 615,272 T 680,248 T 738,256 T 785,228" fill="none" stroke="#dc2626" stroke-width="2.2" />
+            <path d="M 35,250 Q 115,260 175,244 T 320,196 T 425,214 T 485,218 T 555,232 T 635,264 T 700,254 T 765,242" fill="none" stroke="#0284c7" stroke-width="2.2" />
+
+            <!-- Top divergence bar line -->
+            <line x1="315" y1="173" x2="450" y2="203" stroke="#16a34a" stroke-width="2" stroke-dasharray="4 3" />
+            <text x="388" y="178" text-anchor="middle" class="svg-label-bold" style="fill:#16a34a">柱峰值变小（动能衰竭）</text>
+
+            <!-- Bottom divergence bar line -->
+            <line x1="610" y1="289" x2="730" y2="262" stroke="#dc2626" stroke-width="2" stroke-dasharray="4 3" />
+            <text x="670" y="298" text-anchor="middle" class="svg-label-bold" style="fill:#dc2626">绿柱缩窄/抬升（空头衰竭）</text>
+
+            <!-- Cross signals -->
+            <circle cx="144" cy="252" r="6" fill="#dc2626" />
+            <text x="144" y="296" text-anchor="middle" class="svg-label-bold" style="fill:#dc2626">0 轴下金叉(强买)</text>
+            <circle cx="515" cy="218" r="6" fill="#16a34a" />
+            <text x="515" y="196" text-anchor="middle" class="svg-label-bold" style="fill:#16a34a">0 轴上死叉(强卖)</text>
+          </svg>
+        </div>
+        <p class="text-xs text-[var(--muted-foreground)]">提示：MACD 在单边趋势行情中准确率高，但在<strong>横盘震荡整理期</strong>金叉/死叉频繁，失误率较高（Ch8 P14, P16）。</p>
+      </div>
+
+      <!-- 4.3 KDJ & 4.4 RSI side by side -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <!-- KDJ -->
+        <div class="rounded-xl border border-[var(--card-border)] bg-[var(--card)] p-4 space-y-2">
+          <h3 class="text-sm font-bold">图 4-3：KDJ 随机震荡指标（Ch8 P21–28）</h3>
+          <p class="text-xs font-mono text-[var(--muted-foreground)]">RSV=(Pn−PL)/(PH−PL)×100 ｜ K=2/3K前+1/3RSV ｜ D=2/3D前+1/3K</p>
+          <div class="svg-box">
+            <svg viewBox="0 0 400 205">
+              <!-- Zones -->
+              <rect x="38" y="20" width="330" height="36" fill="#16a34a" fill-opacity="0.10" />
+              <rect x="38" y="140" width="330" height="36" fill="#dc2626" fill-opacity="0.10" />
+              <!-- Axes -->
+              <line x1="38" y1="56" x2="368" y2="56" stroke="#16a34a" stroke-width="1.3" stroke-dasharray="5 4" />
+              <line x1="38" y1="98" x2="368" y2="98" class="svg-grid" />
+              <line x1="38" y1="140" x2="368" y2="140" stroke="#dc2626" stroke-width="1.3" stroke-dasharray="5 4" />
+              <text x="32" y="60" text-anchor="end" class="svg-label-bold" style="fill:#16a34a">80</text>
+              <text x="32" y="102" text-anchor="end" class="svg-muted">50</text>
+              <text x="32" y="144" text-anchor="end" class="svg-label-bold" style="fill:#dc2626">20</text>
+
+              <!-- K (fast) & D (slow) -->
+              <path d="M 45,120 L 92,162 L 138,118 L 195,46 L 238,34 L 274,78 L 322,158 L 362,102" fill="none" stroke="#dc2626" stroke-width="2.2" />
+              <path d="M 45,112 L 105,148 L 155,114 L 210,58 L 252,48 L 288,82 L 336,144 L 362,118" fill="none" stroke="#0284c7" stroke-width="2.2" />
+
+              <!-- Buy / Sell signals -->
+              <circle cx="110" cy="144" r="6" fill="#dc2626" />
+              <text x="115" y="194" text-anchor="middle" class="svg-label-bold" style="fill:#dc2626">20 轴附近金叉买入</text>
+              <circle cx="252" cy="48" r="6" fill="#16a34a" />
+              <text x="245" y="16" text-anchor="middle" class="svg-label-bold" style="fill:#16a34a">80 轴附近死叉卖出</text>
+              <text x="320" y="38" class="svg-muted">超买区</text>
+              <text x="320" y="166" class="svg-muted">超卖区</text>
+            </svg>
+          </div>
+          <p class="text-xs text-[var(--muted-foreground)]">定位：以近 9 根 K 线为基础，对价格非常灵敏，<strong>不用于判断大趋势，常与 MACD 配合寻找入场点</strong>。</p>
+        </div>
+
+        <!-- RSI -->
+        <div class="rounded-xl border border-[var(--card-border)] bg-[var(--card)] p-4 space-y-2">
+          <h3 class="text-sm font-bold">图 4-4：RSI 相对强弱指标（Ch8 P29–34）</h3>
+          <p class="text-xs text-[var(--muted-foreground)]">取近 15 根 K 线收盘价（14 个涨跌差值），比较平均涨跌幅</p>
+          <div class="svg-box">
+            <svg viewBox="0 0 400 205">
+              <!-- Zones -->
+              <rect x="38" y="20" width="330" height="44" fill="#16a34a" fill-opacity="0.10" />
+              <rect x="38" y="140" width="330" height="36" fill="#dc2626" fill-opacity="0.10" />
+              <!-- Axes -->
+              <line x1="38" y1="44" x2="368" y2="44" stroke="#16a34a" stroke-width="1" stroke-dasharray="3 3" />
+              <line x1="38" y1="64" x2="368" y2="64" stroke="#16a34a" stroke-width="1.3" stroke-dasharray="5 4" />
+              <line x1="38" y1="102" x2="368" y2="102" stroke="currentColor" stroke-width="1" stroke-dasharray="4 4" stroke-opacity="0.5" />
+              <line x1="38" y1="140" x2="368" y2="140" stroke="#dc2626" stroke-width="1.3" stroke-dasharray="5 4" />
+              <text x="32" y="48" text-anchor="end" class="svg-muted">80</text>
+              <text x="32" y="68" text-anchor="end" class="svg-label-bold" style="fill:#16a34a">70</text>
+              <text x="32" y="106" text-anchor="end" class="svg-label-bold">50</text>
+              <text x="32" y="144" text-anchor="end" class="svg-label-bold" style="fill:#dc2626">30</text>
+
+              <!-- RSI line showing oversold buy + overbought divergence exit -->
+              <path d="M 45,112 L 88,162 L 118,132 L 175,78 L 222,30 L 258,74 L 298,46 L 332,76 L 364,118" fill="none" stroke="#7c3aed" stroke-width="2.6" />
+              <!-- Top divergence dashed line -->
+              <line x1="222" y1="28" x2="298" y2="44" stroke="#16a34a" stroke-width="1.8" stroke-dasharray="4 3" />
+              <text x="270" y="20" text-anchor="middle" class="svg-label-bold" style="fill:#16a34a">RSI 峰值降低（顶背离）</text>
+
+              <!-- Signals -->
+              <circle cx="109" cy="140" r="6" fill="#dc2626" />
+              <text x="118" y="194" text-anchor="middle" class="svg-label-bold" style="fill:#dc2626">拐头上穿 30 轴买入</text>
+              <circle cx="318" cy="64" r="6" fill="#16a34a" />
+              <text x="312" y="92" text-anchor="middle" class="svg-label-bold" style="fill:#16a34a">跌破 70 轴出场</text>
+            </svg>
+          </div>
+          <p class="text-xs text-[var(--muted-foreground)]">关键轴：<strong>50 轴</strong>为多空强弱分界线；从超买区跌回 <strong>70 轴</strong>代表上涨停滞，适合作为出场信号。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== SECTION 5: 价格反转形态与整理形态 ===================== -->
+    <section id="sec5" class="module-sec space-y-5">
+      <div class="border-l-4 pl-3" style="border-color: #dc2626">
+        <h2 class="text-lg font-bold">五、第 8 章 · 反转形态与整理形态全图解（Ch8 P35–P55）</h2>
+        <p class="text-xs text-[var(--muted-foreground)] mt-1">
+          反转形态预示原有大趋势终结（头肩顶/底、M 顶/W 底）；整理形态中途休整后多延续原趋势（上升/下降三角形）。<strong>量价铁律：向上突破必须放量，向下突破不必放量。</strong>
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+
+        <!-- 5.1 Head & Shoulders Top -->
+        <div class="rounded-xl border border-[var(--card-border)] bg-[var(--card)] p-4 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-sm font-bold">图 5-1：头肩顶（反转看跌 · 课件例：包钢股份）</h3>
+            <span class="text-xs font-semibold" style="color:#16a34a">Ch8 P44–45</span>
+          </div>
+          <div class="svg-box">
+            <svg viewBox="0 0 400 220">
+              <!-- Neckline -->
+              <line x1="60" y1="126" x2="365" y2="126" stroke="#0284c7" stroke-width="2" stroke-dasharray="6 4" />
+              <text x="64" y="142" class="svg-label-bold" style="fill:#0284c7">颈线（两谷底连线）</text>
+              <!-- Price -->
+              <polyline points="26,164 80,78 124,126 178,28 232,126 276,84 318,126 364,174" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" />
+              <text x="80" y="68" text-anchor="middle" class="svg-label">左肩</text>
+              <text x="178" y="20" text-anchor="middle" class="svg-label-bold">头部</text>
+              <text x="276" y="74" text-anchor="middle" class="svg-label">右肩（未创新高）</text>
+              <circle cx="318" cy="126" r="6" fill="#16a34a" />
+              <text x="352" y="114" text-anchor="middle" class="svg-label-bold" style="fill:#16a34a">跌破卖出</text>
+              <!-- Volume bars (decreasing) -->
+              <line x1="24" y1="204" x2="376" y2="204" class="svg-axis" />
+              <rect x="73" y="176" width="14" height="28" fill="#dc2626" fill-opacity="0.7" />
+              <rect x="171" y="182" width="14" height="22" fill="#dc2626" fill-opacity="0.55" />
+              <rect x="269" y="191" width="14" height="13" fill="#16a34a" fill-opacity="0.6" />
+              <text x="200" y="218" text-anchor="middle" class="svg-muted">成交量依次递减：左肩 → 头部 → 右肩缩量</text>
+            </svg>
+          </div>
+        </div>
+
+        <!-- 5.2 Head & Shoulders Bottom -->
+        <div class="rounded-xl border border-[var(--card-border)] bg-[var(--card)] p-4 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-sm font-bold">图 5-2：头肩底（反转看涨 · 课件例：万华化学）</h3>
+            <span class="text-xs font-semibold" style="color:#dc2626">Ch8 P46–47</span>
+          </div>
+          <div class="svg-box">
+            <svg viewBox="0 0 400 220">
+              <!-- Neckline -->
+              <line x1="60" y1="86" x2="365" y2="86" stroke="#0284c7" stroke-width="2" stroke-dasharray="6 4" />
+              <text x="64" y="76" class="svg-label-bold" style="fill:#0284c7">颈线（两峰顶连线）</text>
+              <!-- Price -->
+              <polyline points="26,38 80,126 124,86 178,162 232,86 276,120 318,86 364,34" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" />
+              <text x="80" y="144" text-anchor="middle" class="svg-label">左肩</text>
+              <text x="178" y="176" text-anchor="middle" class="svg-label-bold">头部（最低）</text>
+              <text x="276" y="140" text-anchor="middle" class="svg-label">右肩（未创新低）</text>
+              <circle cx="318" cy="86" r="6" fill="#dc2626" />
+              <text x="352" y="104" text-anchor="middle" class="svg-label-bold" style="fill:#dc2626">放量突破</text>
+              <!-- Volume bars (increasing on right shoulder & breakout) -->
+              <line x1="24" y1="204" x2="376" y2="204" class="svg-axis" />
+              <rect x="73" y="188" width="14" height="16" fill="#16a34a" fill-opacity="0.55" />
+              <rect x="171" y="191" width="14" height="13" fill="#16a34a" fill-opacity="0.5" />
+              <rect x="269" y="182" width="14" height="22" fill="#dc2626" fill-opacity="0.7" />
+              <rect x="311" y="168" width="14" height="36" fill="#dc2626" />
+              <text x="200" y="218" text-anchor="middle" class="svg-muted">右肩成交量回升，突破颈线需显著放量确认</text>
+            </svg>
+          </div>
+        </div>
+
+        <!-- 5.3 Double Top (M) -->
+        <div class="rounded-xl border border-[var(--card-border)] bg-[var(--card)] p-4 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-sm font-bold">图 5-3：双重顶 / M 顶（反转看跌 · 上汽集团）</h3>
+            <span class="text-xs font-semibold" style="color:#16a34a">Ch8 P48–49</span>
+          </div>
+          <div class="svg-box">
+            <svg viewBox="0 0 400 220">
+              <line x1="50" y1="114" x2="365" y2="114" stroke="#0284c7" stroke-width="2" stroke-dasharray="6 4" />
+              <text x="54" y="130" class="svg-label-bold" style="fill:#0284c7">颈线</text>
+              <polyline points="26,158 106,38 186,114 266,42 328,114 366,164" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round" />
+              <text x="106" y="28" text-anchor="middle" class="svg-label-bold">峰 1（放量）</text>
+              <text x="266" y="30" text-anchor="middle" class="svg-label-bold">峰 2（量较峰 1 少）</text>
+              <circle cx="328" cy="114" r="6" fill="#16a34a" />
+              <text x="355" y="102" text-anchor="middle" class="svg-label-bold" style="fill:#16a34a">卖点</text>
+              <line x1="24" y1="204" x2="376" y2="204" class="svg-axis" />
+              <rect x="99" y="168" width="14" height="36" fill="#dc2626" />
+              <rect x="259" y="182" width="14" height="22" fill="#16a34a" fill-opacity="0.7" />
+              <text x="200" y="218" text-anchor="middle" class="svg-muted">第二峰成交量明显减弱，跌破颈线确认下跌</text>
+            </svg>
+          </div>
+        </div>
+
+        <!-- 5.4 Double Bottom (W) -->
+        <div class="rounded-xl border border-[var(--card-border)] bg-[var(--card)] p-4 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-sm font-bold">图 5-4：双重底 / W 底（反转看涨 · 中集集团）</h3>
+            <span class="text-xs font-semibold" style="color:#dc2626">Ch8 P50–51</span>
+          </div>
+          <div class="svg-box">
+            <svg viewBox="0 0 400 220">
+              <line x1="50" y1="88" x2="365" y2="88" stroke="#0284c7" stroke-width="2" stroke-dasharray="6 4" />
+              <text x="54" y="78" class="svg-label-bold" style="fill:#0284c7">颈线</text>
+              <polyline points="26,38 106,154 186,88 266,150 328,88 366,34" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round" />
+              <text x="106" y="170" text-anchor="middle" class="svg-label">底 1（缩量）</text>
+              <text x="266" y="166" text-anchor="middle" class="svg-label">底 2（缩量）</text>
+              <circle cx="328" cy="88" r="6" fill="#dc2626" />
+              <text x="355" y="106" text-anchor="middle" class="svg-label-bold" style="fill:#dc2626">买点</text>
+              <line x1="24" y1="204" x2="376" y2="204" class="svg-axis" />
+              <rect x="99" y="190" width="14" height="14" fill="#16a34a" fill-opacity="0.55" />
+              <rect x="259" y="192" width="14" height="12" fill="#16a34a" fill-opacity="0.55" />
+              <rect x="321" y="164" width="14" height="40" fill="#dc2626" />
+              <text x="200" y="218" text-anchor="middle" class="svg-muted">双底极度缩量，突破颈线须得到成交量激增配合</text>
+            </svg>
+          </div>
+        </div>
+
+        <!-- 5.5 Ascending Triangle -->
+        <div class="rounded-xl border border-[var(--card-border)] bg-[var(--card)] p-4 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-sm font-bold">图 5-5：上升三角形整理（倾向向上突破 · 盐津铺子）</h3>
+            <span class="text-xs font-semibold" style="color:#dc2626">Ch8 P52, P55</span>
+          </div>
+          <div class="svg-box">
+            <svg viewBox="0 0 400 220">
+              <!-- Flat resistance & rising support -->
+              <line x1="40" y1="68" x2="310" y2="68" stroke="#16a34a" stroke-width="2" stroke-dasharray="6 4" />
+              <line x1="65" y1="158" x2="305" y2="72" stroke="#dc2626" stroke-width="2" stroke-dasharray="6 4" />
+              <text x="160" y="56" text-anchor="middle" class="svg-label">水平阻力线（高点相近）</text>
+              <text x="180" y="142" class="svg-muted">低点逐步抬高</text>
+              <!-- Price -->
+              <polyline points="26,142 70,70 110,140 162,70 202,108 242,70 264,86 286,70 330,28 368,20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" />
+              <circle cx="286" cy="70" r="6" fill="#dc2626" />
+              <text x="342" y="52" text-anchor="middle" class="svg-label-bold" style="fill:#dc2626">放量向上突破</text>
+              <!-- Volume -->
+              <line x1="24" y1="204" x2="376" y2="204" class="svg-axis" />
+              <rect x="65" y="176" width="12" height="28" fill="#16a34a" fill-opacity="0.6" />
+              <rect x="115" y="182" width="12" height="22" fill="#dc2626" fill-opacity="0.55" />
+              <rect x="165" y="187" width="12" height="17" fill="#16a34a" fill-opacity="0.55" />
+              <rect x="215" y="191" width="12" height="13" fill="#dc2626" fill-opacity="0.5" />
+              <rect x="282" y="162" width="14" height="42" fill="#dc2626" />
+              <text x="200" y="218" text-anchor="middle" class="svg-muted">整理期量能萎缩；向上突破必须伴随大成交量</text>
+            </svg>
+          </div>
+        </div>
+
+        <!-- 5.6 Descending Triangle -->
+        <div class="rounded-xl border border-[var(--card-border)] bg-[var(--card)] p-4 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-sm font-bold">图 5-6：下降三角形整理（倾向向下跌破 · 虹软/上汽）</h3>
+            <span class="text-xs font-semibold" style="color:#16a34a">Ch8 P52–54</span>
+          </div>
+          <div class="svg-box">
+            <svg viewBox="0 0 400 220">
+              <!-- Falling resistance & flat support -->
+              <line x1="65" y1="36" x2="305" y2="122" stroke="#16a34a" stroke-width="2" stroke-dasharray="6 4" />
+              <line x1="40" y1="126" x2="310" y2="126" stroke="#dc2626" stroke-width="2" stroke-dasharray="6 4" />
+              <text x="192" y="64" class="svg-muted">高点逐步下移</text>
+              <text x="160" y="144" text-anchor="middle" class="svg-label">水平支撑线（低点相近）</text>
+              <!-- Price -->
+              <polyline points="26,52 70,124 110,54 162,124 202,86 242,124 264,108 286,124 330,164 368,172" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" />
+              <circle cx="286" cy="124" r="6" fill="#16a34a" />
+              <text x="342" y="114" text-anchor="middle" class="svg-label-bold" style="fill:#16a34a">跌破无需放量</text>
+              <!-- Volume -->
+              <line x1="24" y1="204" x2="376" y2="204" class="svg-axis" />
+              <rect x="65" y="176" width="12" height="28" fill="#16a34a" fill-opacity="0.6" />
+              <rect x="115" y="182" width="12" height="22" fill="#dc2626" fill-opacity="0.55" />
+              <rect x="165" y="187" width="12" height="17" fill="#16a34a" fill-opacity="0.55" />
+              <rect x="215" y="191" width="12" height="13" fill="#dc2626" fill-opacity="0.5" />
+              <rect x="282" y="192" width="14" height="12" fill="#16a34a" />
+              <text x="200" y="218" text-anchor="middle" class="svg-muted">整理期振幅与成交量逐级萎缩；向下跌破不必放量</text>
+            </svg>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <footer class="pt-4 border-t border-[var(--card-border)] text-xs text-[var(--muted-foreground)] flex flex-wrap items-center justify-between gap-2">
+      <span>《证券投资学》期末备考可视化图解 · 数据严格对齐第 7–8 章课件与复习讲义 P12–P14</span>
+      <span>支持浏览器 Ctrl+P 打印或导出 PDF</span>
+    </footer>
+  </div>
+
+  <script>
+    const buttons = document.querySelectorAll('.tab-btn');
+    const sections = document.querySelectorAll('.module-sec');
+    buttons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const target = btn.dataset.filter;
+        buttons.forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+        sections.forEach(sec => {
+          sec.style.display = (target === 'all' || sec.id === target) ? '' : 'none';
+        });
+      });
+    });
+  </script>
+</body>
+</html>

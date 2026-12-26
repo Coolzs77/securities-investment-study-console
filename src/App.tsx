@@ -27,6 +27,10 @@ const SyncModal = lazy(() =>
 const HandbookCanvas = lazy(() =>
   import('./components/HandbookCanvas').then((m) => ({ default: m.HandbookCanvas }))
 );
+const KlineGuideCanvas = lazy(() =>
+  import('./components/KlineGuideCanvas').then((m) => ({ default: m.KlineGuideCanvas }))
+);
+import type { KlineGuideSectionId } from './data/klineGuideSections';
 
 import { chaptersMeta } from './data/chapters';
 import { recitationQuestions } from './data/recitation';
@@ -108,6 +112,9 @@ export function App() {
     });
   }, []);
   const [handbookAnchor, setHandbookAnchor] = useState<string>(initialNavState.handbookAnchor || 'overview');
+  const [klineSection, setKlineSection] = useState<KlineGuideSectionId>(
+    initialNavState.klineSection || 'all'
+  );
   const [handbookImmersive, setHandbookImmersive] = useState<boolean>(() => {
     try {
       return localStorage.getItem('sec_inv_handbook_immersive') === 'true';
@@ -158,6 +165,7 @@ export function App() {
           practiceCalcIndex,
           practiceCompIndex,
           handbookAnchor,
+          klineSection,
         })
       );
     } catch {
@@ -175,6 +183,7 @@ export function App() {
     practiceCalcIndex,
     practiceCompIndex,
     handbookAnchor,
+    klineSection,
   ]);
 
   const [syncModalOpen, setSyncModalOpen] = useState<boolean>(false);
@@ -584,6 +593,11 @@ export function App() {
             practiceProgress={practiceProgress}
             handbookSectionId={handbookAnchor}
             onSelectHandbookSection={handleOpenHandbook}
+            klineSectionId={klineSection}
+            onSelectKlineSection={(sec) => {
+              setCurrentMode('kline-guide');
+              setKlineSection(sec);
+            }}
             className={mobileMenuOpen ? 'fixed inset-y-0 left-0 z-[45] flex shadow-2xl' : 'flex'}
             onCloseMobile={() => setMobileMenuOpen(false)}
             isCollapsed={mobileMenuOpen ? false : isMobileViewport || leftSidebarCollapsed}
@@ -650,7 +664,7 @@ export function App() {
           className={`bg-transparent flex-1 w-full min-w-0 overflow-hidden flex flex-col ${
             isImmersiveActive
               ? 'h-[100dvh]'
-              : currentMode === 'handbook'
+              : currentMode === 'handbook' || currentMode === 'kline-guide'
               ? 'h-[calc(100dvh-3.5rem)]'
               : 'min-h-[calc(100dvh-3.5rem)] sm:h-[calc(100vh-4rem)]'
           }`}
@@ -795,6 +809,22 @@ export function App() {
             </Suspense>
           )}
 
+          {currentMode === 'kline-guide' && (
+            <Suspense
+              fallback={
+                <div className="flex-1 flex items-center justify-center text-sm text-slate-500 dark:text-slate-400">
+                  正在加载 K 线与技术分析图解…
+                </div>
+              }
+            >
+              <KlineGuideCanvas
+                activeSection={klineSection}
+                onSelectSection={setKlineSection}
+                searchQuery={searchQuery}
+              />
+            </Suspense>
+          )}
+
           {currentMode === 'mock-exam' && (
             <Suspense
               fallback={
@@ -815,11 +845,11 @@ export function App() {
           )}
         </main>
 
-        {!isImmersiveActive && currentMode !== 'handbook' && (
+        {!isImmersiveActive && currentMode !== 'handbook' && currentMode !== 'kline-guide' && (
           <RightSidebar {...rightSidebarProps} className="hidden lg:flex" />
         )}
 
-        {mobileRightDrawerOpen && currentMode !== 'handbook' && (
+        {mobileRightDrawerOpen && currentMode !== 'handbook' && currentMode !== 'kline-guide' && (
           <div className="fixed inset-0 z-[45] lg:hidden flex justify-end">
             <div
               className="fixed inset-0 z-[42] bg-slate-900/40 backdrop-blur-sm"

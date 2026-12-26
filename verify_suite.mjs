@@ -44,6 +44,8 @@ async function runTests() {
     'src/components/PracticeCanvas.tsx',
     'src/components/MockExamCanvas.tsx',
     'src/components/SyncModal.tsx',
+    'src/data/klineGuideSections.ts',
+    'src/components/KlineGuideCanvas.tsx',
     'src/App.tsx',
     'src/index.css',
   ];
@@ -82,6 +84,7 @@ async function runTests() {
 
   const leftCode = fs.readFileSync(path.join(ROOT_DIR, 'src/components/LeftSidebar.tsx'), 'utf-8');
   assert(leftCode.includes('案例与估值精讲') && !leftCode.includes('平时作业本'), 'LeftSidebar uses 案例与估值精讲');
+  assert(leftCode.includes('K线与技术图解') && leftCode.includes('kline-guide'), 'LeftSidebar includes K线与技术图解 mode');
 
   const rightCode = fs.readFileSync(path.join(ROOT_DIR, 'src/components/RightSidebar.tsx'), 'utf-8');
   assert(!rightCode.includes('terminology') && !rightCode.includes('名词'), 'RightSidebar removed obsolete 名词 tab');

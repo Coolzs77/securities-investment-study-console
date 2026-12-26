@@ -5,6 +5,7 @@ import {
   Edit3,
   Award,
   Layers,
+  TrendingUp,
   PanelLeftClose,
   PanelLeftOpen,
   CheckCircle2,
@@ -12,8 +13,9 @@ import {
 } from 'lucide-react';
 import { ChapterMeta } from '../data/types';
 import { HANDBOOK_SECTIONS } from '../data/handbookSections';
+import { KLINE_GUIDE_SECTIONS, KlineGuideSectionId } from '../data/klineGuideSections';
 
-export type AppMode = 'recitation' | 'homework' | 'practice' | 'mock-exam' | 'handbook';
+export type AppMode = 'recitation' | 'homework' | 'practice' | 'mock-exam' | 'handbook' | 'kline-guide';
 
 export interface LeftSidebarPracticeProgress {
   tabLabel: string;
@@ -42,6 +44,8 @@ interface LeftSidebarProps {
   activeQuickFilter?: 'pending' | 'done' | null;
   handbookSectionId?: string;
   onSelectHandbookSection?: (sectionId: string) => void;
+  klineSectionId?: KlineGuideSectionId;
+  onSelectKlineSection?: (sectionId: KlineGuideSectionId) => void;
 }
 
 function matchesChapterItem(
@@ -75,6 +79,8 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({
   activeQuickFilter = null,
   handbookSectionId = 'overview',
   onSelectHandbookSection,
+  klineSectionId = 'all',
+  onSelectKlineSection,
 }) => {
   const modes = [
     {
@@ -106,6 +112,12 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({
       name: '全本讲义',
       icon: BookOpenText,
       color: 'text-teal-600 dark:text-teal-400',
+    },
+    {
+      id: 'kline-guide' as AppMode,
+      name: 'K线与技术图解',
+      icon: TrendingUp,
+      color: 'text-rose-600 dark:text-rose-400',
     },
   ];
 
@@ -218,8 +230,8 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({
           })}
         </div>
 
-        {/* Interactive Progress Filter Pills (hidden in mock-exam and handbook modes) */}
-        {currentMode !== 'mock-exam' && currentMode !== 'handbook' && (
+        {/* Interactive Progress Filter Pills (hidden in mock-exam, handbook, and kline-guide modes) */}
+        {currentMode !== 'mock-exam' && currentMode !== 'handbook' && currentMode !== 'kline-guide' && (
           <>
             <div className="w-6 h-px bg-[var(--paper-border)] my-0.5" />
             <div className="flex flex-col items-center gap-2">
@@ -318,8 +330,47 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({
         </div>
       </div>
 
-      {/* Chapters Tree (Book TOC Rows) or Handbook Sections */}
-      {currentMode === 'handbook' ? (
+      {/* Chapters Tree (Book TOC Rows) or Handbook / K-line Guide Sections */}
+      {currentMode === 'kline-guide' ? (
+        <div className="flex flex-col gap-2 flex-1 min-h-0">
+          <div className="flex items-center justify-between px-1">
+            <span className="text-[11px] font-semibold text-stone-600 dark:text-stone-400">
+              图解目录 · 5 大模块
+            </span>
+          </div>
+          <div className="flex flex-col overflow-y-auto overscroll-contain pr-0.5">
+            {KLINE_GUIDE_SECTIONS.map((sec) => {
+              const isSelected = klineSectionId === sec.id;
+              return (
+                <button
+                  key={sec.id}
+                  type="button"
+                  onClick={() => {
+                    onSelectKlineSection?.(sec.id);
+                    if (onCloseMobile) onCloseMobile();
+                  }}
+                  className={`text-left px-2.5 py-2 border-b border-dashed border-stone-300/70 dark:border-stone-800/90 border-l-2 transition-colors flex items-center gap-2 text-xs cursor-pointer ${
+                    isSelected
+                      ? 'border-l-rose-600 dark:border-l-rose-400 bg-rose-500/10 font-bold text-rose-900 dark:text-rose-100'
+                      : 'border-l-transparent text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-200 hover:bg-stone-200/40 dark:hover:bg-stone-800/40'
+                  }`}
+                >
+                  <span
+                    className={`font-mono text-[10px] font-bold px-1.5 py-0.5 rounded shrink-0 leading-none ${
+                      isSelected
+                        ? 'bg-rose-600/15 text-rose-700 dark:text-rose-300'
+                        : 'bg-stone-200/70 dark:bg-stone-800 text-stone-500 dark:text-stone-400'
+                    }`}
+                  >
+                    {sec.badge}
+                  </span>
+                  <span className="truncate">{sec.shortLabel}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      ) : currentMode === 'handbook' ? (
         <div className="flex flex-col gap-2 flex-1 min-h-0">
           <div className="flex items-center justify-between px-1">
             <span className="text-[11px] font-semibold text-stone-600 dark:text-stone-400">

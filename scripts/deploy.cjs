@@ -106,7 +106,7 @@ async function main() {
   }
 
   execSync('git add -A', { cwd: rootDir, stdio: 'inherit' });
-  const commitMsg = process.env.DEPLOY_COMMIT_MSG || 'feat(v1.1.1): update website favicon and header logo to K-line trend emblem';
+  const commitMsg = process.env.DEPLOY_COMMIT_MSG || 'feat(v1.3.0): add Chapter 7-8 K-line & technical analysis SVG visual guide to console';
   try {
     execSync(`git commit -m "${commitMsg}"`, {
       cwd: rootDir,

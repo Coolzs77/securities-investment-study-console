@@ -636,3 +636,76 @@ flowchart TD
 - `node verify_suite.mjs`：**`58 passed, 0 failed.`**
 - `npm run build`：EXIT `0`（`dist/handbook/sections/` 10 个 HTML、`dist/handbook/fonts/` 20 个 `.woff2`）
 - 真机 Chrome（`vite preview --port 4175`，`scratch/sec_r2_qa.mjs`）：**`10 PASSED, 0 FAILED`**（默认 `sections/overview.html`、下拉无 `<select>`、`ch3.html` 9 个 KaTeX、`ch4.html` 1 个 KaTeX、主题 `ivory`→`parchment` 实时同步、`整本` 切 `index.html#ch4`、手机 `375×812` `scrollW=375`、0 控制台错误）。
+
+
+---
+
+## 第 6 轮 [2026-12-26 19:08]：新增第 7–8 章 K 线理论与技术分析全 SVG 图解模块并接入备考控制台
+
+### 1. 本轮需求与目标 (User Intent & Goal)
+- **原始诉求背景**：用户要求依据课程第 7–8 章课件与讲义规范绘制完整的 K 线理论、技术指标与形态图解（使用 SVG），随后进一步要求将其直接**添加到《证券投资学》备考控制台**中，方便在网页端集中查图复习与打印。
+- **预期达成指标**：
+  - 完整覆盖第 7 章（单根 K 线解剖与 9 种形态、五区域划分、锤形/上吊/射击之星/鲸吞/孕育组合、支撑压力角色互换与假突破、上升/下降趋势线、道氏理论三趋势与量价）与第 8 章（MA、MACD 含 0 轴交叉与顶底背离、KDJ、RSI、头肩顶/底、M 顶/W 底、上升/下降三角形）；
+  - 接入 `LeftSidebar` 与 `App.tsx` 作为独立「K线与技术图解」模式，自适应 7 套纸张主题与深色模式，支持模块筛选、搜索过滤与打印/导出 PDF；
+  - 同步保留独立离线 HTML 手册与交互式 Artifact 预览，完成构建、E2E、子代理视觉复检并部署至 GitHub Pages。
+
+### 2. 核心技术实现与代码改动 (Implementation & Changes)
+- **新增数据目录与图解画布组件**：
+  - [`src/data/klineGuideSections.ts`](file:///e:/workspace/securities-investment-study-console/src/data/klineGuideSections.ts)：定义 `KlineGuideSectionId` 与 5 大模块元数据（`ALL` / `01`–`05`）。
+  - [`src/components/KlineGuideCanvas.tsx`](file:///e:/workspace/securities-investment-study-console/src/components/KlineGuideCanvas.tsx)：内置全部 30 张标准矢量 SVG 图解（统一采用 A 股红涨 `#dc2626` / 绿跌 `#16a34a` 配色，标签使用 `currentColor` 自适应深浅主题，最小字号 `12px`），支持顶栏 `role="tablist"` 模块筛选、全局搜索关键词过滤与 `window.print()` 打印导出。
+- **路由与侧边栏集成**：
+  - [`src/components/LeftSidebar.tsx`](file:///e:/workspace/securities-investment-study-console/src/components/LeftSidebar.tsx)：扩展 `AppMode` 增加 `'kline-guide'`，新增「K线与技术图解」导航项（`TrendingUp` 图标）及展开态的 5 模块目录列表；折叠态自动隐藏刷题计数角标。
+  - [`src/App.tsx`](file:///e:/workspace/securities-investment-study-console/src/App.tsx)：懒加载 `KlineGuideCanvas`，在 `sec_inv_nav_state` 中持久化 `klineSection`；进入 `'kline-guide'` 模式时隐藏 `RightSidebar` 为矢量图表留出完整阅读宽度。
+- **离线单文件手册与校验脚本**：
+  - [`docs/证券投资学_第7-8章K线与技术分析全图解.html`](file:///e:/workspace/securities-investment-study-console/docs/证券投资学_第7-8章K线与技术分析全图解.html)：零外部 CDN 依赖的离线 HTML 版本（含打印样式）。
+  - [`verify_suite.mjs`](file:///e:/workspace/securities-investment-study-console/verify_suite.mjs)：新增图解数据/组件文件存在性与 `LeftSidebar` 入口断言（`61 passed, 0 failed`）。
+  - [`scripts/e2e_verify.py`](file:///e:/workspace/securities-investment-study-console/scripts/e2e_verify.py)：新增点击「K线与技术图解」后的 SVG 可见性断言（`>=28` 可见 SVG）、模块切换检查与截图归档 [`docs/images/desktop_kline_guide.png`](file:///e:/workspace/securities-investment-study-console/docs/images/desktop_kline_guide.png)。
+
+### 3. 遇到问题、根因分析与解决方案 (Issues, RCA & Fixes)
+- **问题 1：`图 4-1 (MA)` 图例间距紧凑且「MA30 下穿 MA60」与股价线交叉**
+  - **问题现象**：第一轮视觉审计子代理指出 `图 4-1` 中 `MA30 下穿 MA60` 文字压过灰色股价曲线，且顶部图例与“突破 60/90 日均线压制”标注间距过窄；同时「打印 / 导出 PDF」按钮半透明背景隐约透出底层纸张装饰印章。
+  - **具体解法**：将 `图 4-1` 的 `viewBox` 高度由 `220` 扩至 `245` 并整体下移曲线 `25px`，为 `死叉卖出` 添加虚线引线并移至曲线右上方空白区；将打印按钮底色改为不透明 `bg-[var(--paper-surface,#fbf8f1)]` 并加 `relative z-10`。
+- **问题 2：`图 4-2 (MACD)` 副图标题与红柱/快慢线重叠，且死叉圆点偏离交叉点**
+  - **问题现象**：第二轮视觉审计指出 `图 4-2` 副图标题穿过高红柱和快慢线，绿点 `0 轴上死叉(强卖)` 悬空在曲线下方，且部分红柱区间 `DIF` 与 `DEA` 相对高低关系与柱体颜色不一致。
+  - **根本原因 (RCA)**：手工估算的两条三次贝塞尔曲线未与能量柱位置严格对齐，且副图标题与曲线共享同一垂直区域。
+  - **具体解法**：将 `viewBox` 扩充至 `820×355`，在副图顶部独立排布单行 `DIF / DEA / 红柱 / 绿柱` 图例带，改用精确分段折线定义 `DIF` 与 `DEA` 并保证：红柱区严格 `DIF > DEA`、绿柱区严格 `DIF < DEA`、金叉红点精确落在 `(150, 290)`、死叉绿点精确落在 `(495, 240)`。经第三轮子代理复检，4/4 检查项全部 `PASS`。
+
+### 4. 架构与机制演进图 (Architectural Evolution Diagram)
+
+```mermaid
+flowchart LR
+    Sources["课件第7章(39页) + 第8章(55页)<br/>+ 讲义 P12–P14"] --> SVG["30 张标准矢量 SVG 图解<br/>(A股红涨绿跌 · currentColor适配)"]
+    SVG --> AppComp["src/components/KlineGuideCanvas.tsx<br/>(控制台第6模式 · 支持搜索/筛选/打印)"]
+    SVG --> Offline["docs/证券投资学_第7-8章K线与技术分析全图解.html<br/>(零CDN离线单文件)"]
+    SVG --> Art["会话 HTML Artifact<br/>(独立交互预览)"]
+```
+
+**图 1 解析（同源 SVG 资产三端交付拓扑）**：
+- **核心流向与节点拆解**：以第 7–8 章原始课件与讲义为唯一依据设计的 30 张内联 SVG 图表，分别以 React 组件形式集成到线上备考控制台、以内联 CSS 形式输出为离线 HTML 手册，并以交互式 Artifact 交付于对话侧栏。
+- **底层架构收益**：无需外部图片资源或图床，任意缩放倍率均保持矢量锐利，且在控制台内自动跟随 7 套纸张主题和深浅色切换。
+
+```mermaid
+flowchart TD
+    Click["用户点击 LeftSidebar「K线与技术图解」"] --> Lazy["React.lazy 按需加载 KlineGuideCanvas"]
+    Lazy --> Layout["隐藏 RightSidebar 释放全宽阅读空间"]
+    Layout --> Filter{"筛选维度"}
+    Filter -->|"模块 Tab (ALL/01–05)"| ShowSec["仅显示对应模块 SVG 卡片"]
+    Filter -->|"顶栏全局搜索关键词"| SearchCard["匹配标题/说明/关键词实时过滤"]
+    ShowSec & SearchCard --> Print["点击「打印 / 导出 PDF」调用 window.print()"]
+```
+
+**图 2 解析（控制台图解模式交互与渲染流）**：
+- **核心流向与节点拆解**：进入图解模式后通过 `React.lazy` 按需拆包（`KlineGuideCanvas` 独立 chunk，不拖慢首屏），同时收起右侧题号矩阵给复杂双联副图（MACD/头肩顶底）提供足够横向宽度，并复用顶栏全局搜索输入实时筛选卡片。
+- **底层架构收益**：保持既有速记/案例/专项/模考模块零耦合改动，同时为第 7–8 章技术分析提供低门槛的可视化速查入口。
+
+### 5. 优化改进与体验打磨 (Improvements & Enhancements)
+- 所有图表均采用 `min-w-[580px..640px]` + `overflow-x-auto` 容器，防止移动端窄屏把 SVG 标签挤压成不可读小字；
+- `图 4-2 (MACD)` 修正后实现“红柱严格对应 `DIF > DEA`、绿柱严格对应 `DIF < DEA`、交叉点严格对齐”，消除教科书示意常见的数据自相矛盾；
+- [`package.json`](file:///e:/workspace/securities-investment-study-console/package.json)、[`README.md`](file:///e:/workspace/securities-investment-study-console/README.md) 同步更新至 `v1.3.0`。
+
+### 6. 验证结果与可复现方法 (Verification & Reproduction)
+以下命令均在 `e:\workspace\securities-investment-study-console` 根目录执行并通过：
+1. **静态 QA 套件**：`node verify_suite.mjs` → `Summary: 61 passed, 0 failed.`
+2. **TypeScript 类型检查与生产构建**：`npx tsc --noEmit`（退出码 `0`）；`npm run build`（`dist/` 构建耗时 `5.05s`，生成独立 `KlineGuideCanvas-DpmkSb43.js` chunk）。
+3. **无头 Chrome 双端 E2E**：`python scripts/e2e_verify.py` → `[PASS] K线与技术图解 rendered (32 visible SVGs) & tab switching verified`，桌面端 `1440×900` 与移动端 `375×812` 全断言通过且 `0 app SEVERE console errors`。
+4. **视觉子代理多轮复检**：最终复检 [`kline_guide_ch8_macd.png`](file:///C:/Users/86166/.gemini/antigravity/brain/d15f79bc-dda9-490a-9f49-539fef96d7f3/scratch/kline_guide_ch8_macd.png) 确认 `图 4-2 (MACD)` 全部 4 项检查 `PASS`（零重叠、交叉圆点精确对齐、柱体颜色与快慢线严格一致）。

@@ -1,7 +1,7 @@
 # 《证券投资学》备考控制台 (Securities Investment Study Console)
 
-[![Version](https://img.shields.io/badge/version-1.1.1-blue.svg)](file:///e:/workspace/securities-investment-study-console/package.json)
-[![Updated](https://img.shields.io/badge/updated-2026--12--18-teal.svg)](file:///e:/workspace/securities-investment-study-console/DEV_JOURNAL.md)
+[![Version](https://img.shields.io/badge/version-1.3.0-blue.svg)](file:///e:/workspace/securities-investment-study-console/package.json)
+[![Updated](https://img.shields.io/badge/updated-2026--12--26-teal.svg)](file:///e:/workspace/securities-investment-study-console/DEV_JOURNAL.md)
 [![React](https://img.shields.io/badge/React-18.3.1-61dafb.svg)](https://react.dev/)
 [![Vite](https://img.shields.io/badge/Vite-6.4.6-646cff.svg)](https://vitejs.dev/)
 [![TailwindCSS](https://img.shields.io/badge/TailwindCSS-3.4.19-38bdf8.svg)](https://tailwindcss.com/)
@@ -22,6 +22,7 @@
 | **案例与估值精讲** | 14 道大题（第 6 章占 8 题） | 聚焦第 6 章两阶段 DCF、PE/PB/PS/PEG、CAPM、DDM（宁沪高速/茅台）、安全边际（福耀玻璃）及跨章综合传导 | [HomeworkCanvas](file:///e:/workspace/securities-investment-study-console/src/components/HomeworkCanvas.tsx) |
 | **题型专项** | 5 大题型（130 题） | 单选题 50 题（1.5 分）+ 判断题 40 题（1.5 分，即时判分）+ 简答题 20 题（7 分）+ **计算题 12 题（13 分，附底层直觉与计算器按键防坑提示）** + **综合分析题 8 题（15 分，附审题切入视角与分问采分点）** | [PracticeCanvas](file:///e:/workspace/securities-investment-study-console/src/components/PracticeCanvas.tsx) |
 | **期末模考** | 35 题 · 100 分标准卷 | 严格对齐最新配比：**单选 20×1.5（30分）+ 判断 10×1.5（15分）+ 简答 2×7（14分）+ 计算 2×13（26分）+ 综合分析 1×15（15分）= 100 分**，120 分钟倒计时，标明允许携带计算器 | [MockExamCanvas](file:///e:/workspace/securities-investment-study-console/src/components/MockExamCanvas.tsx) |
+| **K线与技术图解** | 5 大模块 · 30 张矢量图 | 依据第 7–8 章课件与讲义 P12–P14 绘制：单根 K 线解剖与 9 种形态、五区域与 5 类经典组合、支撑压力互换/趋势线/道氏理论、MA/MACD/KDJ/RSI 四大指标及头肩/双顶底/三角形形态；支持关键词检索、模块筛选与打印导出 PDF | [KlineGuideCanvas](file:///e:/workspace/securities-investment-study-console/src/components/KlineGuideCanvas.tsx) |
 
 ---
 
@@ -72,6 +73,10 @@ flowchart LR
 | :---: | :---: |
 | ![桌面端第6章速记](docs/images/desktop_recitation_ch6.png) | ![移动端全书速记](docs/images/mobile_recitation.png) |
 
+| 第 7–8 章 K 线与技术分析全图解（30 张 SVG） |
+| :---: |
+| ![K线与技术图解](docs/images/desktop_kline_guide.png) |
+
 ---
 
 ## 🛠️ 本地运行与校验命令
@@ -105,6 +110,7 @@ npm run deploy
 
 | 版本 | 日期 | 变更摘要 |
 | :--- | :--- | :--- |
+| **v1.3.0** | 2026-12-26 | 新增「K线与技术图解」独立控制台模块（[`KlineGuideCanvas.tsx`](file:///e:/workspace/securities-investment-study-console/src/components/KlineGuideCanvas.tsx)），涵盖第 7–8 章全部 30 张内联 SVG 矢量图解（单根 K 线、五区域与组合、支撑压力与道氏理论、MA/MACD/KDJ/RSI 四大指标、头肩/双顶底/三角形形态），支持模块筛选、搜索过滤与打印导出；同步输出离线单文件 HTML 手册 |
 | **v1.1.1** | 2026-12-18 | 将浏览器标签页 Favicon（[`public/favicon.svg`](file:///e:/workspace/securities-investment-study-console/public/favicon.svg)）与左上角导航栏 Logo 统一升级为“K 线与上升趋势折线”SVG 徽标，替换旧版内联钞票 Favicon 与“证”字方块 |
 | **v1.1.0** | 2026-12-18 | 对齐最新期末五大题型与分值（单选 20×1.5=30、判断 10×1.5=15、简答 2×7=14、计算 2×13=26、综合分析 1×15=15）；彻底移除名词解释、多选题与论述题；为计算题与综合分析题新增“底层逻辑直觉 / 计算器按键步骤与防踩坑提示 / 审题切入视角”理解型教学模块，标注允许携带计算器；升级本地存储至 `sec_inv_study_state_v2` 并保留 `v1` 自动迁移 |
 | **v1.0.0** | 2026-12-16 | 完成《证券投资学》8 章速记（67 题）、第 6 章重点估值案例精讲（14 题）、6 大专项题库及 100 分模考控制台构建、双端 E2E 验收与 GitHub Pages 部署 |

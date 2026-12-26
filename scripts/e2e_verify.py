@@ -221,6 +221,35 @@ def main():
             driver.save_screenshot(os.path.join(IMG_DIR, "desktop_mock_exam.png"))
             print("[PASS] MockExam 100-pt 5 sections (sec-choice, sec-tf, sec-short, sec-calc, sec-comp) verified")
 
+            # Navigate to K线与技术图解 (kline-guide mode)
+            kline_btn = wait.until(EC.element_to_be_clickable((By.XPATH, "//aside//button[contains(., 'K线与技术图解')]")))
+            kline_btn.click()
+            time.sleep(0.6)
+            svg_info = driver.execute_script("""
+                const svgs = Array.from(document.querySelectorAll('main svg'));
+                const visible = svgs.filter(s => { const r = s.getBoundingClientRect(); return r.width > 0 && r.height > 0; });
+                return { total: svgs.length, visible: visible.length };
+            """)
+            assert svg_info["total"] >= 28 and svg_info["visible"] >= 28, f"Expected >=28 visible SVGs in kline-guide, got {svg_info}"
+            driver.save_screenshot(os.path.join(IMG_DIR, "desktop_kline_guide.png"))
+
+            # Test switching to 四大技术指标 tab & screenshot both MA and MACD/KDJ/RSI
+            ind_tab = wait.until(EC.element_to_be_clickable((By.XPATH, "//main//button[@role='tab' and contains(., '四大技术指标')]")))
+            ind_tab.click()
+            time.sleep(0.4)
+            scratch_dir = r"C:\Users\86166\.gemini\antigravity\brain\d15f79bc-dda9-490a-9f49-539fef96d7f3\scratch"
+            os.makedirs(scratch_dir, exist_ok=True)
+            driver.execute_script("const sc = document.querySelector('main .overflow-y-auto'); if (sc) sc.scrollTop = 260;")
+            time.sleep(0.25)
+            driver.save_screenshot(os.path.join(scratch_dir, "kline_guide_ch8.png"))
+            driver.execute_script("const sc = document.querySelector('main .overflow-y-auto'); if (sc) sc.scrollTop = 650;")
+            time.sleep(0.25)
+            driver.save_screenshot(os.path.join(scratch_dir, "kline_guide_ch8_macd.png"))
+            all_tab = wait.until(EC.element_to_be_clickable((By.XPATH, "//main//button[@role='tab' and contains(., '全部模块')]")))
+            all_tab.click()
+            time.sleep(0.3)
+            print(f"[PASS] K线与技术图解 rendered ({svg_info['visible']} visible SVGs) & tab switching verified")
+
             check_severe_logs(driver, "Desktop 1440x900")
         finally:
             driver.quit()
